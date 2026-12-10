@@ -467,8 +467,13 @@ class Study:
             except Exception as e:  # noqa: BLE001
                 warn.append(f"{t['region']}: Sentinel-2 LAI failed ({e})")
                 continue
-            if d.attrs.get("note"):
-                warn.append(f"{t['region']}: {d.attrs['note']}")
+            note = d.attrs.get("note")
+            if note and not (self.points and note.startswith("only")):   # a point is a 50 m buffer by design
+                warn.append(f"{t['region']}: {note}")
+            if "error" in d and d.error.notna().any():
+                n_err = int(d.error.notna().sum())
+                first = d.error.dropna().iloc[0][:120]
+                warn.append(f"{t['region']}: {n_err} of {len(d)} dates could not be read ({first})")
             d.insert(0, "region", t["region"])
             frames.append(d)
         if not frames:

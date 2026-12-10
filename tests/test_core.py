@@ -276,6 +276,23 @@ def test_snap_lai_green_wheat_vs_bare_soil():
     assert lai.crop_adjust(np.array([3.0]), "Wheat")[0] == pytest.approx(0.0482 * 9 + 0.9161 * 3 + 0.0026)
 
 
+def test_pc_token_renewed_before_expiry(monkeypatch):
+    import datetime as dt, requests
+    from soilbuilder import lai
+    calls = []
+
+    class R:
+        def __init__(self, exp): self.exp = exp
+        def raise_for_status(self): pass
+        def json(self): return {"token": f"t{len(calls)}", "msft:expiry": self.exp}
+    now = dt.datetime.now(dt.timezone.utc)
+    exps = [(now + dt.timedelta(minutes=1)).isoformat().replace("+00:00", "Z"),
+            (now + dt.timedelta(minutes=15)).isoformat().replace("+00:00", "Z")]
+    monkeypatch.setattr(requests, "get", lambda *a, **k: calls.append(1) or R(exps[len(calls) - 1]))
+    monkeypatch.setattr(lai, "_tok", {"t": None, "exp": 0.0})
+    assert lai._token() == "t1" and lai._token() == "t2" and lai._token() == "t2" and len(calls) == 2
+
+
 def test_observed_lai_clouds_and_mask(tmp_path):
     from shapely.geometry import box
     from soilbuilder import lai

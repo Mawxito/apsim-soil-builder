@@ -82,17 +82,23 @@ def crop_adjust(lai, crop: str):
 
 
 # ------------------------------------------------------------------ Planetary Computer access
-_tok = {"t": None, "at": 0.0}
+_tok = {"t": None, "exp": 0.0}
 _tok_lock = threading.Lock()
 
 
 def _token() -> str:
+    """Anonymous Planetary Computer SAS token, renewed 2 min before its msft:expiry (about 15 min after issue)."""
     import requests
     with _tok_lock:
-        if _tok["t"] is None or time.time() - _tok["at"] > 1800:
+        if _tok["t"] is None or time.time() > _tok["exp"] - 120:
             r = requests.get(PC_SAS.format(collection=COLLECTION), timeout=60)
             r.raise_for_status()
-            _tok.update(t=r.json()["token"], at=time.time())
+            js = r.json()
+            try:
+                exp = dt.datetime.fromisoformat(js["msft:expiry"].replace("Z", "+00:00")).timestamp()
+            except (KeyError, ValueError):
+                exp = time.time() + 600
+            _tok.update(t=js["token"], exp=exp)
         return _tok["t"]
 
 
