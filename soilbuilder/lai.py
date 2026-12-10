@@ -254,8 +254,12 @@ def observed_lai(geom4326, mask_spec, start, end, s, cells=None, soil_grid=None,
     """One row per Sentinel-2 date over the region's crop pixels (kept or not)."""
     grid = analysis_grid(geom4326, float(s.lai_resolution))
     mask = region_mask(geom4326, grid, mask_spec, cells, soil_grid)
+    note = None
+    if not mask.any():                       # no crop pixel (e.g. WorldCover misses the fields): whole region
+        mask = region_mask(geom4326, grid, (None, 1, None, (), "none"))
+        note = "no crop pixel under the mask: the whole region is used"
     if not mask.any():
-        raise ValueError("no crop pixel in the region on the 20 m grid")
+        raise ValueError("region smaller than one 20 m pixel")
     items = (search_fn or search)(geom4326.bounds, start, end, float(s.lai_max_cloud))
     by_day: dict[str, list] = {}
     for it in items:
@@ -280,7 +284,11 @@ def observed_lai(geom4326, mask_spec, start, end, s, cells=None, soil_grid=None,
 
     with ThreadPoolExecutor(max(1, int(s.lai_workers))) as ex:
         rows = list(ex.map(one, days))
-    return pd.DataFrame(rows)
+    d = pd.DataFrame(rows)
+    d.attrs["note"] = note
+    if int(mask.sum()) < 25:
+        d.attrs["note"] = (note + "; " if note else "") + f"only {int(mask.sum())} crop pixels: curve not representative"
+    return d
 
 
 # ------------------------------------------------------------------ simulated vs observed

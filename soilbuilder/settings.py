@@ -81,6 +81,8 @@ class Settings:
     lai_resolution: int = 20                # m (the vercye default model)
     lai_crop_adjust: bool = False           # vercye wheat/maize LAI correction
     lai_workers: int = 6                    # dates read in parallel
+    lai_daily_report: bool = True           # daily 'DailyLAI' report in the ready-to-run .apsimx
+    lai_at_build: bool = False              # fetch the Sentinel-2 LAI at the end of Build soils (a few minutes)
     # ----------------------------------------------------------------- 10 ready-to-run simulations
     simulations: bool = True                # also write <Region>.apsimx + .met, ready to open and Run in APSIM
     weather: str = "nasa_power"             # "nasa_power" (one .met per region) or "template" (keep its weather)

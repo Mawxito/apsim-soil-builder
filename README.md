@@ -86,7 +86,7 @@ With R and euptf2 installed, the Alsace primary is euptfv2: PAW 175–262 mm per
 
 ## 4. Tests
 
-Run `pytest -q`: 38 offline tests. They cover the reference PTF values, the workbook rules, location to region, difficult soils, the selection rule, layer fitting, APSIM nodes and checks, insertion into .apsimx, a full synthetic run, point mode, the web API, climate zones, soil clusters, and the Sentinel-2 LAI (SNAP network, cloud masking, simulated vs observed).
+Run `pytest -q`: 39 offline tests. They cover the reference PTF values, the workbook rules, location to region, difficult soils, the selection rule, layer fitting, APSIM nodes and checks, insertion into .apsimx, a full synthetic run, point mode, the web API, climate zones, soil clusters, and the Sentinel-2 LAI (SNAP network, cloud masking, simulated vs observed).
 
 Not tested from the build environment, which has no access to ISRIC or Planetary Computer: the live SoilGrids COG download, WorldCover, and opening the files in APSIM 2025.11.7927.
 
@@ -139,7 +139,7 @@ With `subregions = "clusters"`, each region is split into `subregion_k` sub-regi
    - `lai_dates.csv`: every date, with clear fraction, tiles and cloud.
    - `lai_log.json`.
 
-The `.apsimx` of step 10 carry a daily report **DailyLAI** (`[Clock].Today`, `[Wheat].LAI`, Zadok stage). After running them in APSIM, use **Compare with APSIM output (.db)** to upload the `.db` files, or run `compare-lai STUDY --db …`. The simulated LAI is weighted by each soil's crop share (`weight_used`) to give one curve per region, matched to the observed dates. This writes `lai_sim.csv`, `lai_compare.csv` and `lai_metrics.csv` (RMSE, bias, r, observed and simulated peak). The **LAI** tab draws both curves, with the observed p25–p75 range. Settings, under "LAI settings" in the LAI box or with `run --set`: `lai_start`, `lai_end` (`auto` uses the simulation period), `lai_max_cloud`, `lai_min_valid`, `lai_resolution`, `lai_crop_adjust` and `lai_workers`. One season over a 100 km² region reads about 60–100 dates, which takes a few minutes. Contains modified Copernicus Sentinel data.
+The `.apsimx` of step 10 carry a daily report **DailyLAI** (`[Clock].Today`, `[Wheat].LAI`, Zadok stage). After running them in APSIM, use **Compare with APSIM output (.db)** to upload the `.db` files, or run `compare-lai STUDY --db …`. The simulated LAI is weighted by each soil's crop share (`weight_used`) to give one curve per region, matched to the observed dates. This writes `lai_sim.csv`, `lai_compare.csv` and `lai_metrics.csv` (RMSE, bias, r, observed and simulated peak). The **LAI** tab draws both curves, with the observed p25–p75 range. Settings, under "LAI settings" in the LAI box or with `run --set`: `lai_start`, `lai_end` (`auto` uses the simulation period), `lai_max_cloud`, `lai_min_valid`, `lai_resolution`, `lai_crop_adjust`, `lai_workers`, `lai_daily_report` (DailyLAI report in the `.apsimx`, on by default) and `lai_at_build` (fetch the LAI at the end of Build soils, off by default because it adds a few minutes). A region with no crop pixel under the mask (for example WorldCover missing the fields) uses the whole region, and one with fewer than 25 crop pixels gets a warning. For wheat alone, give the RPG wheat parcels as the mask: WorldCover keeps every crop, so near Colmar the mean curve peaks with maize in July. One season over a 100 km² region reads about 60–100 dates, which takes a few minutes. Contains modified Copernicus Sentinel data.
 
 ## Licence, data and citations
 

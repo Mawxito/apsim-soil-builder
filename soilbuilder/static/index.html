@@ -141,6 +141,8 @@
           <div class="row"><label>Min clear crop share</label><input data-k="lai_min_valid" type="number" step="0.05" min="0" max="1"></div>
           <div class="row"><label>Start / end</label><input data-k="lai_start" placeholder="auto"><input data-k="lai_end" placeholder="auto"></div>
           <div class="row"><label>vercye crop correction</label><input data-k="lai_crop_adjust" type="checkbox"></div>
+          <div class="row"><label>Daily LAI report in .apsimx</label><input data-k="lai_daily_report" type="checkbox"></div>
+          <div class="row" title="Adds a few minutes to Build soils"><label>Fetch LAI at Build</label><input data-k="lai_at_build" type="checkbox"></div>
         </details>
         <label class="file small" title="The .db APSIM writes next to the .apsimx after Run">Compare with APSIM output (.db)<input id="dbFile" type="file" accept=".db" multiple hidden></label>
       </div>

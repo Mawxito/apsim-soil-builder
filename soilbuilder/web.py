@@ -18,6 +18,11 @@ from pathlib import Path
 
 import numpy as np
 
+try:  # module level: with "from __future__ import annotations" FastAPI resolves UploadFile in the module globals
+    from fastapi import File, UploadFile
+except ImportError:  # pragma: no cover  (CLI without the web extras)
+    File = UploadFile = None
+
 from . import __version__, ptf_regions, ptfs, soilgrids
 from .pipeline import STEPS, Study
 

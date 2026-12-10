@@ -258,6 +258,13 @@ class Study:
             say(10, "weather and simulations", 0)
             sims = self._simulations(nodes, w[w.exported], kept, log, lambda f: say(10, "NASA POWER weather", f))
             done(10, **sims)
+            if s.lai_at_build:
+                try:
+                    info = self.fetch_lai(lambda m, f: say(10, m, f))
+                    log["steps"]["11 Sentinel-2 LAI"] = info
+                    log.setdefault("warnings", []).extend(info["warnings"])
+                except Exception as e:  # noqa: BLE001  the soils are done; LAI can be fetched again later
+                    log.setdefault("warnings", []).append(f"Sentinel-2 LAI not fetched ({e})")
         say(10 if s.simulations else 9, "done", 1.0)
         return self._finish(log)
 
@@ -460,6 +467,8 @@ class Study:
             except Exception as e:  # noqa: BLE001
                 warn.append(f"{t['region']}: Sentinel-2 LAI failed ({e})")
                 continue
+            if d.attrs.get("note"):
+                warn.append(f"{t['region']}: {d.attrs['note']}")
             d.insert(0, "region", t["region"])
             frames.append(d)
         if not frames:

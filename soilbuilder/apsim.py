@@ -315,7 +315,8 @@ def build_simulations(out: Path, nodes: dict, weights: pd.DataFrame, template_pa
             _replace(sim, nodes[r.soil_id])
             sim["Name"] = f"{rs}__{r.soil_id}"
             configure_sim(sim, info.get("met"), info["start"], info["end"], mg)
-            add_daily_lai(sim, s.crop)
+            if getattr(s, "lai_daily_report", True):
+                add_daily_lai(sim, s.crop)
             rest.insert(pos + k, sim)
             legend.append(dict(file=f"{rs}.apsimx", simulation=sim["Name"], region=region, soil_id=r.soil_id,
                                soil_class=r.soil_class, weight=round(float(r.weight), 4),

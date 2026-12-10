@@ -240,6 +240,12 @@ def test_pipeline_end_to_end(tmp_path, monkeypatch):
     _fake_apsim_db(tmp_path / "out.db", leg, obs)
     res = st.compare_lai([tmp_path / "out.db"])
     assert res["pairs"] == len(obs) and all(m["rmse"] == 0.5 for m in res["metrics"])
+    # LAI fetched at Build when asked; no DailyLAI report when switched off
+    st.settings.update(dict(lai_at_build=True, lai_daily_report=False))
+    log = st.run()
+    assert log["steps"]["11 Sentinel-2 LAI"]["regions"] == 2
+    assert "DailyLAI" not in (sim_dir / "west.apsimx").read_text()
+    st.settings.update(dict(lai_at_build=False, lai_daily_report=True))
     # custom APSIM layers + k-means + forced primary
     st.settings.update(dict(layers_mm=[[0, 300], [300, 1000], [1000, 2000]], classifier="kmeans", kmeans_k=3,
                             ptf_primary="ensemble_median"))
@@ -270,7 +276,7 @@ def test_snap_lai_green_wheat_vs_bare_soil():
     assert lai.crop_adjust(np.array([3.0]), "Wheat")[0] == pytest.approx(0.0482 * 9 + 0.9161 * 3 + 0.0026)
 
 
-def test_observed_lai_clouds_and_mask():
+def test_observed_lai_clouds_and_mask(tmp_path):
     from shapely.geometry import box
     from soilbuilder import lai
     s = Settings()
@@ -295,6 +301,15 @@ def test_observed_lai_clouds_and_mask():
     assert d.loc["2024-04-01"].kept and 2 < d.loc["2024-04-01"].lai_median < 6
     assert not d.loc["2024-04-11"].kept and d.loc["2024-04-11"].clear_frac == 0
     assert d.loc["2024-04-01"].n_crop_px > 300
+    # no crop pixel under the mask: whole region, with a note
+    from rasterio.transform import from_origin
+    import rasterio
+    with rasterio.open(tmp_path / "m.tif", "w", driver="GTiff", width=10, height=10, count=1, dtype="uint8",
+                       crs="EPSG:4326", transform=from_origin(7.29, 48.11, 0.002, 0.002)) as dst:
+        dst.write(np.zeros((1, 10, 10), "uint8"))
+    d = lai.observed_lai(geom, (str(tmp_path / "m.tif"), 1, None, (), "study mask"), "2024-03-01", "2024-07-31",
+                         s, search_fn=lambda *a: items, reader_factory=factory)
+    assert "whole region" in d.attrs["note"] and d.kept.any()
 
 
 def test_point_mode(tmp_path, monkeypatch):
@@ -333,6 +348,16 @@ def test_web_api(tmp_path):
     r = c.get("/api/locate", params=dict(lat=48.6, lon=7.6)).json()
     assert r["plan"]["region"] == pr.EU
     assert c.get(f"/api/studies/{sid}").json()["settings"]["dul_kpa"] == 10
+
+
+def test_web_uploads(tmp_path):
+    from fastapi.testclient import TestClient
+    from soilbuilder.web import create_app
+    c = TestClient(create_app(tmp_path), raise_server_exceptions=False)
+    sid = c.post("/api/studies", json={"name": "up"}).json()["id"]
+    assert c.post(f"/api/studies/{sid}/template", files={"file": ("x.apsimx", b"{}")}).status_code == 400
+    r = c.post(f"/api/studies/{sid}/apsim_db", files=[("files", ("a.db", b"x"))])
+    assert r.status_code == 400 and "Sentinel-2" in r.text
 
 
 def test_region_masks_raster_and_rpg_parcels(tmp_path):
