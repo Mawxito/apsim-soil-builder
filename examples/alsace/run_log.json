@@ -1,0 +1,161 @@
+{
+ "steps": {
+  "01 request": {
+   "seconds": 0.1,
+   "regions": [
+    "Collines de loess",
+    "Plaine de l'Ill et du Rhin",
+    "Collines sous-vosgiennes",
+    "Jura alsacien et Alsace Bossue",
+    "Massif vosgien"
+   ]
+  },
+  "02 SoilGrids": {
+   "seconds": 1.1,
+   "failed": {
+    "cec_5-15cm": "CURL error: CONNECT tunnel failed, response 403",
+    "cec_60-100cm": "CURL error: CONNECT tunnel failed, response 403",
+    "cec_15-30cm": "CURL error: CONNECT tunnel failed, response 403",
+    "cec_0-5cm": "CURL error: CONNECT tunnel failed, response 403",
+    "cec_30-60cm": "CURL error: CONNECT tunnel failed, response 403",
+    "cec_100-200cm": "CURL error: CONNECT tunnel failed, response 403"
+   },
+   "grid": [
+    616,
+    746
+   ],
+   "res_m": 250
+  },
+  "03 crop mask": {
+   "seconds": 2.8,
+   "check": [
+    {
+     "region": "Collines de loess",
+     "crop_ha_mask": 2556.6,
+     "crop_ha_soilgrid": 2556.6,
+     "rel_error_pct": -0.0,
+     "source": "ble_alsace_10m_cog.tif"
+    },
+    {
+     "region": "Plaine de l'Ill et du Rhin",
+     "crop_ha_mask": 910.6,
+     "crop_ha_soilgrid": 910.6,
+     "rel_error_pct": 0.0,
+     "source": "ble_alsace_10m_cog.tif"
+    },
+    {
+     "region": "Collines sous-vosgiennes",
+     "crop_ha_mask": 394.3,
+     "crop_ha_soilgrid": 394.3,
+     "rel_error_pct": -0.0,
+     "source": "ble_alsace_10m_cog.tif"
+    },
+    {
+     "region": "Jura alsacien et Alsace Bossue",
+     "crop_ha_mask": 624.2,
+     "crop_ha_soilgrid": 624.2,
+     "rel_error_pct": -0.0,
+     "source": "ble_alsace_10m_cog.tif"
+    },
+    {
+     "region": "Massif vosgien",
+     "crop_ha_mask": 0.0,
+     "crop_ha_soilgrid": 0.0,
+     "rel_error_pct": NaN,
+     "source": "ble_alsace_10m_cog.tif"
+    }
+   ]
+  },
+  "04 main soils": {
+   "seconds": 3.2,
+   "kept": 12,
+   "classes": 35,
+   "crop_lost_on_nodata_ha": {
+    "Collines de loess": 28.6,
+    "Collines sous-vosgiennes": 5.3,
+    "Jura alsacien et Alsace Bossue": 1.4,
+    "Plaine de l'Ill et du Rhin": 16.7
+   }
+  },
+  "06 hydraulics": {
+   "seconds": 3.8,
+   "plans": {
+    "R1S1": "rosetta3",
+    "R1S2": "rosetta3",
+    "R1S3": "rosetta3",
+    "R1S4": "rosetta3",
+    "R2S1": "rosetta3",
+    "R2S2": "rosetta3",
+    "R3S1": "rosetta3",
+    "R3S2": "rosetta3",
+    "R3S3": "rosetta3",
+    "R4S1": "rosetta3",
+    "R4S2": "rosetta3",
+    "R4S3": "rosetta3"
+   }
+  },
+  "08 APSIM layers": {
+   "seconds": 3.9,
+   "layers": "SoilGrids 6 layers"
+  },
+  "09 APSIM files": {
+   "seconds": 3.9,
+   "files": 22,
+   "errors": []
+  }
+ },
+ "tool": "soil_builder 2.0.0",
+ "python": "3.13.18",
+ "packages": {
+  "numpy": "2.5.3",
+  "pandas": "3.0.5",
+  "rasterio": "1.5.2",
+  "geopandas": "1.2.1",
+  "rosetta-soil": "0.3.2"
+ },
+ "settings": {
+  "name": "study",
+  "crop": "Wheat",
+  "extra_crops": [],
+  "region_column": "region",
+  "selection": "cover",
+  "top_n": 5,
+  "props": [
+   "clay",
+   "sand",
+   "silt",
+   "soc",
+   "bdod",
+   "cfvo",
+   "phh2o",
+   "cec"
+  ],
+  "use_wv_layers": false,
+  "resolution_m": 250,
+  "margin_km": 5.0,
+  "source": "vrt",
+  "crop_mask_value": 1,
+  "mask_fallback": "worldcover",
+  "min_crop_ha": 0.5,
+  "area_tolerance": 0.02,
+  "classifier": "texture",
+  "kmeans_k": 6,
+  "min_cover": 0.8,
+  "max_soils": 5,
+  "min_share": 0.05,
+  "ptf_region": "auto",
+  "ptf_primary": "auto",
+  "ptf_ensemble_min": 3,
+  "dul_kpa": 33.0,
+  "dul_kpa_ferralitic": 10.0,
+  "oc_to_om": 1.724,
+  "plough_mix_soc": true,
+  "cf_correction": false,
+  "detect_difficult": true,
+  "layers_mm": null,
+  "apsim_version_note": "APSIM NG 2025.11.7927 (vercye_ops validated version)",
+  "soil_cn_ratio": 12.0
+ },
+ "finished": "2026-12-09T15:31:57",
+ "workbook": "data/ptf_by_region.xlsx (PTF par r\u00e9gion APSIM SoilGrids, 18 Oct 2026)"
+}

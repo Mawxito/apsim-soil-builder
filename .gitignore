@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+# studies and downloaded data (rebuilt by the app)
+studies/
+*.tif
+*.tiff
+*.gpkg-journal
+# local backups and secrets
+backup_*/
+.env
+.DS_Store

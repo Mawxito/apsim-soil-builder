@@ -1,0 +1,412 @@
+"use strict";
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const api = async (url, opt = {}) => {
+  const r = await fetch(url, opt.body && !(opt.body instanceof FormData)
+    ? { ...opt, headers: { "Content-Type": "application/json" }, body: JSON.stringify(opt.body) } : opt);
+  if (!r.ok) { const t = await r.text(); let m = t; try { m = JSON.parse(t).detail } catch {} throw new Error(m) }
+  return r.json();
+};
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmt = (v, d = 3) => v == null || Number.isNaN(v) ? "–" : (+v).toFixed(d);
+let toastT;
+const toast = m => { let t = $(".toast"); if (!t) { t = document.createElement("div"); t.className = "toast"; document.body.append(t) }
+  t.textContent = m; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 3500) };
+
+const S = { meta: null, sid: null, study: null, mode: "file", corner: null, pts: [], tab: "soils", soil: null, poll: null };
+
+/* ---------------------------------------------------------------- theme + map */
+// Background map: CARTO light/dark (free key since Sept 2026, carto.com/basemaps/apikey), else OpenStreetMap.
+const mapKey = () => (localStorage.getItem("mapKey") || "").trim();
+function tileOpts() {
+  const k = mapKey(), t = document.documentElement.dataset.theme;
+  return k ? { url: `https://basemaps.cartocdn.com/rastertiles/${t === "dark" ? "dark_all" : "light_all"}/{z}/{x}/{y}{r}.png?key=${encodeURIComponent(k)}`,
+               attribution: "© OpenStreetMap contributors © CARTO", cls: "" }
+           : { url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", attribution: "© OpenStreetMap contributors",
+               cls: t === "dark" ? "osm-dark" : "" };
+}
+const map = L.map("map", { zoomControl: true, worldCopyJump: true }).setView([20, 10], 2);
+let base = null;
+function setBase() {
+  const o = tileOpts();
+  if (base) map.removeLayer(base);
+  base = L.tileLayer(o.url, { attribution: o.attribution, maxZoom: 18, className: o.cls }).addTo(map);
+  base.bringToBack();
+}
+setBase();
+/* SoilGrids overlay (ISRIC WMS, as on soilgrids.org) and the 250 m pixel grid, each toggled from the map */
+const SG = { wms: null, grid: L.geoJSON(null, { style: { color: "#888", weight: .6, opacity: .8, interactive: false } }) };
+const sgCtl = L.control({ position: "topright" });
+sgCtl.onAdd = () => {
+  const d = L.DomUtil.create("div", "sgctl");
+  d.innerHTML = `<label><input type="checkbox" id="sgOn"> SoilGrids</label>
+    <select id="sgProp">${["clay", "sand", "silt", "soc", "bdod", "phh2o", "cec", "cfvo", "nitrogen"].map(p => `<option>${p}</option>`).join("")}</select>
+    <select id="sgDepth">${["0-5cm", "5-15cm", "15-30cm", "30-60cm", "60-100cm", "100-200cm"].map(p => `<option>${p}</option>`).join("")}</select>
+    <label><input type="checkbox" id="sgGrid"> 250 m grid</label><span id="sgHint" class="hint"></span>`;
+  L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d);
+  return d;
+};
+sgCtl.addTo(map);
+function sgWms() {
+  if (SG.wms) { map.removeLayer(SG.wms); SG.wms = null }
+  if (!$("#sgOn").checked) return;
+  const p = $("#sgProp").value, dpt = $("#sgDepth").value;
+  SG.wms = L.tileLayer.wms(`https://maps.isric.org/mapserv?map=/map/${p}.map`, {
+    layers: `${p}_${dpt}_mean`, format: "image/png", transparent: true, version: "1.3.0", opacity: .65,
+    attribution: "SoilGrids 2.0 © ISRIC (CC-BY 4.0)" }).addTo(map);
+}
+async function sgGrid() {
+  SG.grid.clearLayers(); $("#sgHint").textContent = "";
+  if (!$("#sgGrid").checked) { map.removeLayer(SG.grid); return }
+  if (!map.hasLayer(SG.grid)) SG.grid.addTo(map);
+  if (map.getZoom() < 11) { $("#sgHint").textContent = " zoom in"; return }
+  const b = map.getBounds();
+  const r = await api(`/api/sggrid?w=${b.getWest()}&s=${b.getSouth()}&e=${b.getEast()}&n=${b.getNorth()}`);
+  if (r.too_many) { $("#sgHint").textContent = " zoom in"; return }
+  SG.grid.addData(r);
+}
+$("#sgOn").onchange = sgWms; $("#sgProp").onchange = sgWms; $("#sgDepth").onchange = sgWms;
+$("#sgGrid").onchange = sgGrid; map.on("moveend", () => { if ($("#sgGrid").checked) sgGrid() });
+$("#mapKeyBtn").onclick = () => {
+  const i = $("#mapKey"); i.hidden = !i.hidden; i.value = mapKey(); if (!i.hidden) i.focus();
+};
+$("#mapKey").onchange = e => { localStorage.setItem("mapKey", e.target.value.trim()); e.target.hidden = true; setBase(); };
+const SUBCOL = ["#c8553d", "#2f6690", "#e0a458", "#588157", "#8e5572", "#3a7ca5", "#bc6c25", "#6d597a", "#81b29a", "#d4a373"];
+const subColor = name => { const all = (S.study?.results?.subregions || []).map(x => x.region); return SUBCOL[Math.max(0, all.indexOf(name)) % SUBCOL.length] };
+const layers = { subs: L.geoJSON(null, { style: f => ({ color: subColor(f.properties.region), weight: 0, fillOpacity: .55 }),
+    onEachFeature: (f, l) => l.bindTooltip(`${esc(f.properties.region)} · ${fmt(f.properties.crop_ha, 0)} ha`, { sticky: true }) }).addTo(map),
+  regions: L.geoJSON(null).addTo(map), pts: L.layerGroup().addTo(map), soils: L.layerGroup().addTo(map), draft: L.layerGroup().addTo(map) };
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function setTheme(t) {
+  document.documentElement.dataset.theme = t; localStorage.setItem("theme", t);
+  setBase(); styleRegions(); if (S.study) render();
+}
+$("#theme").onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+function styleRegions() { layers.regions.setStyle({ color: css("--accent"), weight: 1.5, fillOpacity: .08 }) }
+
+map.on("click", async e => {
+  const { lat, lng } = e.latlng;
+  if (S.mode === "draw") {
+    if (!S.corner) { S.corner = e.latlng; layers.draft.clearLayers(); L.circleMarker(e.latlng, { radius: 3, color: css("--accent") }).addTo(layers.draft); return }
+    const b = L.latLngBounds(S.corner, e.latlng); S.corner = null; layers.draft.clearLayers();
+    const name = $("#drawName").value.trim() || "area";
+    const gj = { type: "FeatureCollection", features: [{ type: "Feature", properties: { region: name },
+      geometry: { type: "Polygon", coordinates: [[[b.getWest(), b.getSouth()], [b.getEast(), b.getSouth()], [b.getEast(), b.getNorth()], [b.getWest(), b.getNorth()], [b.getWest(), b.getSouth()]]] } }] };
+    await api(`/api/studies/${S.sid}/regions/geojson`, { method: "POST", body: gj });
+    return load();
+  }
+  if (S.mode === "points") { S.pts.push({ name: `P${S.pts.length + 1}`, lat: +lat.toFixed(5), lon: +lng.toFixed(5) }); drawPts(); return }
+  const r = await api(`/api/locate?lat=${lat}&lon=${lng}`);
+  L.popup().setLatLng(e.latlng).setContent(placeHtml(r)).openOn(map);
+});
+function placeHtml(r) {
+  const p = r.place, pl = r.plan;
+  if (!pl) return `<b>${fmt(p.lat, 3)}, ${fmt(p.lon, 3)}</b><br>${esc(p.note)}`;
+  return `<b>${esc(p.country)}</b> · ${esc(pl.region)}<br>Primary PTF: <b>${esc(ptfName(pl.primary))}</b><br>
+    <span class="muted">Ensemble: ${pl.ensemble.map(ptfName).map(esc).join(", ")}<br>Workbook 1st choice: ${esc(pl.first_choice)}
+    · confidence ${esc(pl.confidence)}</span>${p.note ? `<br><span class="muted">${esc(p.note)}</span>` : ""}`;
+}
+const ptfName = id => id === "ensemble_median" ? "ensemble median" : (S.meta?.ptfs.find(p => p.id === id)?.name || id);
+
+/* ---------------------------------------------------------------- studies */
+async function studies(select) {
+  const list = await api("/api/studies");
+  if (!list.length) { const r = await api("/api/studies", { method: "POST", body: { name: "study" } }); return studies(r.id) }
+  $("#study").innerHTML = list.map(s => `<option value="${s.id}">${esc(s.name)}${s.done ? "" : " ·"}</option>`).join("");
+  S.sid = select || localStorage.getItem("study") || list[0].id;
+  if (!list.find(s => s.id === S.sid)) S.sid = list[0].id;
+  $("#study").value = S.sid; load(true);
+}
+$("#study").onchange = e => { S.sid = e.target.value; load(true) };
+$("#newStudy").onclick = async () => { const n = prompt("Study name", "study"); if (!n) return;
+  const r = await api("/api/studies", { method: "POST", body: { name: n } }); studies(r.id) };
+$("#delStudy").onclick = async () => { if (!confirm("Delete this study and its files?")) return;
+  await api(`/api/studies/${S.sid}`, { method: "DELETE" }); localStorage.removeItem("study"); studies() };
+
+async function load(fit) {
+  localStorage.setItem("study", S.sid);
+  S.study = await api(`/api/studies/${S.sid}`);
+  const st = S.study, s = st.settings;
+  $$("[data-k]").forEach(el => { const v = s[el.dataset.k]; if (el.type === "checkbox") el.checked = !!v; else el.value = v ?? "" });
+  subOpt();
+  $("#maskPath").value = st.mask_file || "";
+  $("#layersMm").value = (s.layers_mm || []).map(l => l.join("-")).join(",");
+  $("#extraCrops").value = (s.extra_crops || []).join(", ");
+  $("#maskCodes").value = (s.mask_codes || []).join(", ");
+  regionMasks();
+  $("#tplName").textContent = st.template_file ? "Template: inputs/template.apsimx (click to replace)" : "Optional .apsimx (default: ApsimX Wheat example)";
+  layers.regions.clearLayers(); layers.pts.clearLayers(); layers.soils.clearLayers();
+  if (st.regions) { layers.regions.addData(st.regions); styleRegions();
+    layers.regions.eachLayer(l => l.bindTooltip(esc(l.feature.properties.region), { sticky: true }));
+    if (fit) map.fitBounds(layers.regions.getBounds(), { padding: [20, 20] }) }
+  S.pts = st.points ? st.points.map(p => ({ ...p })) : [];
+  if (st.points) { setMode("points"); drawPts(); if (fit && S.pts.length) map.fitBounds(L.latLngBounds(S.pts.map(p => [p.lat, p.lon])).pad(.5), { maxZoom: 8 }) }
+  else if (st.regions && S.mode === "points") setMode("file");
+  $("#areaInfo").innerHTML = st.regions ? `<b>${st.regions.features.length}</b> region(s): ${st.regions.features.map(f => esc(f.properties.region)).join(", ")}`
+    : st.points ? `<b>${st.points.length}</b> point(s)` : "No area yet.";
+  $('[data-step="1"]').classList.toggle("done", !!(st.regions || st.points));
+  $('[data-step="2"]').classList.toggle("done", !!st.mask_file);
+  $('[data-step="4"]').classList.toggle("done", !!st.template_file);
+  const hasSims = !!(st.results && (st.results.simulations || []).length);
+  $("#simZip").classList.toggle("hidden", !hasSims);
+  if (hasSims) $("#simZip").href = `/api/studies/${S.sid}/zip?what=simulations`;
+  if (st.job?.state === "running") watch();
+  render();
+}
+
+/* ---------------------------------------------------------------- inputs */
+$$("#areaMode button").forEach(b => b.onclick = () => setMode(b.dataset.m));
+function setMode(m) {
+  S.mode = m; S.corner = null; layers.draft.clearLayers();
+  $$("#areaMode button").forEach(b => b.classList.toggle("on", b.dataset.m === m));
+  $$("[data-p]").forEach(p => p.classList.toggle("hidden", p.dataset.p !== m));
+  map.getContainer().style.cursor = m === "file" ? "" : "crosshair";
+}
+function drawPts() {
+  layers.pts.clearLayers();
+  S.pts.forEach(p => L.circleMarker([p.lat, p.lon], { radius: 5, color: css("--accent"), fillOpacity: .8 }).bindTooltip(esc(p.name)).addTo(layers.pts));
+  $("#pointList").innerHTML = S.pts.map((p, i) => `<li><span contenteditable data-i="${i}">${esc(p.name)}</span>
+    <span class="muted">${p.lat}, ${p.lon}</span><button data-del="${i}" class="ghost">×</button></li>`).join("");
+  $$("#pointList [data-del]").forEach(b => b.onclick = () => { S.pts.splice(+b.dataset.del, 1); drawPts() });
+  $$("#pointList [contenteditable]").forEach(el => el.onblur = () => { S.pts[+el.dataset.i].name = el.textContent.trim() || `P${+el.dataset.i + 1}` });
+}
+$("#savePoints").onclick = async () => { if (!S.pts.length) return toast("Click the map to add points first.");
+  await api(`/api/studies/${S.sid}/points`, { method: "POST", body: S.pts }); toast("Points saved."); load() };
+
+async function upload(url, file, extra = "") {
+  const fd = new FormData(); fd.append("file", file);
+  return api(url + extra, { method: "POST", body: fd });
+}
+function dropzone(label, input, fn) {
+  input.onchange = () => input.files[0] && fn(input.files[0]);
+  label.ondragover = e => { e.preventDefault(); label.classList.add("over") };
+  label.ondragleave = () => label.classList.remove("over");
+  label.ondrop = e => { e.preventDefault(); label.classList.remove("over"); e.dataTransfer.files[0] && fn(e.dataTransfer.files[0]) };
+}
+dropzone($("#dropRegions"), $("#regionsFile"), async f => {
+  try { const col = $("#regionColumn").value.trim();
+    await upload(`/api/studies/${S.sid}/regions/file`, f, col ? `?column=${encodeURIComponent(col)}` : ""); load(true) }
+  catch (e) { toast(e.message) } });
+dropzone($("#dropTpl"), $("#tplFile"), async f => { try { await upload(`/api/studies/${S.sid}/template`, f); toast("Template saved."); load() } catch (e) { toast(e.message) } });
+
+$("#maskPath").onchange = async e => {
+  try { const r = await api(`/api/studies/${S.sid}/mask`, { method: "POST", body: { path: e.target.value } });
+    $("#maskInfo").innerHTML = !r.info ? "No mask: fallback used." : r.info.kind === "parcels"
+      ? `Parcels · ${esc(r.info.crs)} · ${r.info.features} features · columns: ${r.info.columns.slice(0, 8).map(esc).join(", ")}`
+      : `${esc(r.info.crs)} · ${fmt(r.info.res, 1)} m · ${r.info.size.join(" × ")} px`;
+    $('[data-step="2"]').classList.toggle("done", !!r.mask_file) }
+  catch (err) { $("#maskInfo").textContent = err.message } };
+
+function subOpt() { $$(".sub-opt").forEach(e => e.classList.toggle("hidden", $('[data-k="subregions"]').value !== "clusters")) }
+$$("[data-k]").forEach(el => el.onchange = async () => {
+  if (el.dataset.k === "subregions") subOpt();
+  let v = el.type === "checkbox" ? el.checked : el.type === "number" ? +el.value : el.value;
+  if (el.dataset.k === "resolution_m") v = +v;
+  try { await api(`/api/studies/${S.sid}/settings`, { method: "POST", body: { [el.dataset.k]: v } }) } catch (e) { toast(e.message) } });
+$("#layersMm").onchange = async e => {
+  const t = e.target.value.trim();
+  const v = t ? t.split(",").map(x => x.split("-").map(Number)) : null;
+  try { await api(`/api/studies/${S.sid}/settings`, { method: "POST", body: { layers_mm: v } }) } catch (err) { toast(err.message) } };
+$("#maskCodes").onchange = async e => {
+  const v = e.target.value.split(",").map(x => x.trim()).filter(Boolean);
+  await api(`/api/studies/${S.sid}/settings`, { method: "POST", body: { mask_codes: v } }) };
+
+/* per-region masks */
+function regionMasks() {
+  const st = S.study, names = st.regions ? st.regions.features.map(f => f.properties.region) : [];
+  $("#regionMasks").classList.toggle("hidden", !names.length);
+  const cur = $("#rmRegion").value;
+  $("#rmRegion").innerHTML = names.map(n => `<option>${esc(n)}</option>`).join("");
+  if (names.includes(cur)) $("#rmRegion").value = cur;
+  const rm = st.region_masks || {};
+  $("#rmList").innerHTML = names.map(n => { const m = rm[n];
+    return `<li><b>${esc(n)}</b>: ${m ? esc(m.path.split("/").pop()) + (m.codes?.length ? ` · ${esc(m.column)} ∈ {${m.codes.map(esc).join(", ")}}` : "") : `<span class="muted">${st.mask_file ? "study mask" : "fallback (" + esc(st.settings.mask_fallback) + ")"}</span>`}</li>` }).join("");
+  fillRm();
+}
+function fillRm() {
+  const m = (S.study.region_masks || {})[$("#rmRegion").value] || {};
+  $("#rmPath").value = m.path || ""; $("#rmValue").value = m.value ?? ""; $("#rmColumn").value = m.column || "";
+  $("#rmCodes").value = (m.codes || []).join(", ");
+}
+$("#rmRegion").onchange = fillRm;
+async function saveRm(clear) {
+  const body = { region: $("#rmRegion").value, path: clear ? "" : $("#rmPath").value.trim(),
+    value: +$("#rmValue").value || null, column: $("#rmColumn").value.trim() || null, codes: $("#rmCodes").value };
+  try { const r = await api(`/api/studies/${S.sid}/region_mask`, { method: "POST", body });
+    toast(clear ? "Region mask removed." : r.info ? `Mask set: ${r.info.kind}, ${r.info.crs}` + (r.info.features ? `, ${r.info.features} parcels` : "") : "Saved.");
+    load() } catch (e) { toast(e.message) } }
+$("#rmSave").onclick = () => saveRm(false);
+$("#rmClear").onclick = () => saveRm(true);
+
+$("#extraCrops").onchange = async e => {
+  const v = e.target.value.split(",").map(x => x.trim()).filter(Boolean);
+  await api(`/api/studies/${S.sid}/settings`, { method: "POST", body: { extra_crops: v } }) };
+
+/* ---------------------------------------------------------------- run */
+$("#run").onclick = async () => {
+  try { await api(`/api/studies/${S.sid}/run`, { method: "POST", body: {} }); watch() } catch (e) { toast(e.message) } };
+function watch() {
+  clearInterval(S.poll); $("#run").disabled = true;
+  S.poll = setInterval(async () => {
+    const j = await api(`/api/studies/${S.sid}/status`);
+    $("#bar").style.width = `${Math.round(100 * (j.fraction || 0))}%`;
+    $("#runMsg").textContent = j.state === "error" ? `Error: ${j.error}` : j.message || "";
+    if (j.state !== "running") { clearInterval(S.poll); $("#run").disabled = false;
+      if (j.state === "done") { $("#bar").style.width = "100%"; toast((j.warnings || []).length ? `Done with ${j.warnings.length} warning(s).` : "Soils built."); load() } }
+  }, 700);
+}
+
+/* ---------------------------------------------------------------- results */
+$$("#tabs button").forEach(b => b.onclick = () => { S.tab = b.dataset.t; $$("#tabs button").forEach(x => x.classList.toggle("on", x === b)); render() });
+const kept = () => (S.study?.results?.soils || []).filter(s => s.kept);
+const plans = () => S.study?.results?.plans || {};
+const checkOf = id => (S.study?.results?.checks || []).find(c => c.soil_id === id);
+const tagFor = st => `<span class="tag ${st === "OK" ? "ok" : st === "ERROR" ? "err" : "warn"}">${st || "–"}</span>`;
+
+function render() {
+  const r = S.study?.results || {};
+  layers.soils.clearLayers();
+  kept().forEach(s => s.lat != null && L.circleMarker([s.lat, s.lon], { radius: 4 + 8 * Math.sqrt(s.weight), color: css("--dul"), weight: 1, fillOpacity: .35 })
+    .bindTooltip(`${esc(s.soil_id)} · ${esc(s.soil_class)} · ${(100 * s.weight).toFixed(0)} %`).on("click", () => { S.soil = s.soil_id; S.tab = "profile"; syncTabs(); render() }).addTo(layers.soils));
+  const subKey = r.subregions ? S.sid + ":" + r.subregions.map(x => x.region + x.crop_ha).join() : "";
+  if (subKey !== S.subKey) {
+    S.subKey = subKey; layers.subs.clearLayers();
+    if (subKey) fetch(`/api/studies/${S.sid}/file?path=subregions.geojson&t=${Date.now()}`).then(x => x.ok ? x.json() : null)
+      .then(gj => { if (gj && S.subKey === subKey) layers.subs.addData(gj) });
+  }
+  const out = $("#out");
+  if (S.tab === "ranking") return out.innerHTML = rankingHtml();
+  if (!r.soils) return out.innerHTML = `<p class="empty">No results yet. Choose an area, then <b>Build soils</b>.</p>`;
+  out.innerHTML = { soils: soilsHtml, profile: profileHtml, ptf: ptfHtml, checks: checksHtml, files: filesHtml }[S.tab]();
+  $$("tr[data-soil]", out).forEach(tr => tr.onclick = () => { S.soil = tr.dataset.soil; S.tab = "profile"; syncTabs(); render() });
+  const sel = $("#soilSel"); if (sel) sel.onchange = e => { S.soil = e.target.value; render() };
+}
+const syncTabs = () => $$("#tabs button").forEach(x => x.classList.toggle("on", x.dataset.t === S.tab));
+
+function soilsHtml() {
+  const rows = kept(), P = plans(), log = S.study.results.log || {};
+  const warn = (log.warnings || []).map(w => `<li>${esc(w)}</li>`).join("");
+  const crop = (S.study.results.crop || []).map(c => `<tr><td>${esc(c.region)}</td><td class="num">${fmt(c.crop_ha_mask, 0)}</td>
+    <td class="num">${fmt(c.crop_ha_soilgrid, 0)}</td><td class="num">${c.rel_error_pct == null ? "–" : fmt(c.rel_error_pct, 2) + " %"}</td><td>${esc(c.source)}</td><td>${esc(c.mask_origin || "")}</td></tr>`).join("");
+  return `${warn ? `<ul class="reasons">${warn}</ul>` : ""}
+  <table><thead><tr><th>Soil</th><th>Region</th><th>Class (0–30 / 30–100 cm)</th><th class="num">Crop ha</th><th class="num">Weight</th>
+  <th>Primary PTF</th><th>Difficult</th><th class="num">PAW mm</th><th>Check</th></tr></thead><tbody>
+  ${rows.map(s => { const p = P[s.soil_id] || {}; const paw = (S.study.results.layers || []).filter(l => l.soil_id === s.soil_id).reduce((a, l) => a + l.PAW_mm, 0);
+    return `<tr class="click${S.soil === s.soil_id ? " sel" : ""}" data-soil="${s.soil_id}"><td><b>${s.soil_id}</b></td><td>${esc(s.region)}</td><td>${esc(s.soil_class)}</td>
+    <td class="num">${fmt(s.crop_ha, 0)}</td><td class="num">${fmt(s.weight, 3)}</td><td>${esc(ptfName(p.primary_used))}</td>
+    <td>${p.difficult && p.difficult !== "none" ? `<span class="tag warn">${esc(p.difficult)}</span>` : "–"}</td><td class="num">${fmt(paw, 0)}</td>
+    <td>${tagFor(checkOf(s.soil_id)?.status)}</td></tr>` }).join("")}</tbody></table>
+  ${subsHtml()}
+  ${crop ? `<h2 style="margin-top:18px">Crop area check</h2><table><thead><tr><th>Region</th><th class="num">ha (mask)</th><th class="num">ha (soil grid)</th><th class="num">Δ</th><th>Source</th><th>Mask</th></tr></thead><tbody>${crop}</tbody></table>` : ""}`;
+}
+
+function subsHtml() {
+  const R = S.study.results.subregions || []; if (!R.length) return "";
+  const v = (x, k) => x[k] == null ? "–" : fmt(x[k], 0) + " %";
+  return `<h2 style="margin-top:18px">Sub-regions (clusters)</h2><table><thead><tr><th>Sub-region</th><th>Region</th><th>Dominant texture</th>
+  <th class="num">Clay 0–30</th><th class="num">Sand 0–30</th><th class="num">Clay 30–100</th><th class="num">Crop ha</th><th class="num">Share</th></tr></thead><tbody>
+  ${R.map(x => `<tr><td><span class="swatch" style="background:${subColor(x.region)}"></span>${esc(x.region)}</td><td>${esc(x.parent_region)}</td><td>${esc(x.dominant_texture)}</td>
+  <td class="num">${v(x, "clay_0-30_pct")}</td><td class="num">${v(x, "sand_0-30_pct")}</td><td class="num">${v(x, "clay_30-100_pct")}</td>
+  <td class="num">${fmt(x.crop_ha, 0)}</td><td class="num">${fmt(100 * x.parent_share, 0)} %</td></tr>`).join("")}</tbody></table>`;
+}
+
+function profileHtml() {
+  const ks = kept(); if (!ks.length) return `<p class="empty">No soil.</p>`;
+  if (!ks.find(s => s.soil_id === S.soil)) S.soil = ks[0].soil_id;
+  const id = S.soil, s = ks.find(k => k.soil_id === id), p = plans()[id] || {}, c = checkOf(id) || {};
+  const L = (S.study.results.layers || []).filter(l => l.soil_id === id);
+  const E = (S.study.results.ptf || []).filter(l => l.soil_id === id);
+  const opts = ks.map(k => `<option value="${k.soil_id}"${k.soil_id === id ? " selected" : ""}>${k.soil_id} · ${esc(k.region)} · ${esc(k.soil_class)}</option>`).join("");
+  return `<div class="grid2"><div>
+    <select id="soilSel" style="margin-bottom:8px">${opts}</select>
+    <div class="legend"><span><i style="background:var(--ll)"></i>LL15</span><span><i style="background:var(--dul)"></i>DUL</span>
+    <span><i style="background:var(--sat)"></i>SAT</span><span class="muted">bands = PTF ensemble range</span></div>
+    ${chart(L, E)}</div><div>
+    <dl class="kv"><dt>Region</dt><dd>${esc(s.region)} · weight ${fmt(s.weight, 3)}</dd>
+      <dt>PTF region</dt><dd>${esc(p.region)} ${p.country ? `(${esc(p.country)})` : ""} · confidence ${esc(p.confidence)}</dd>
+      <dt>Primary</dt><dd><b>${esc(ptfName(p.primary_used))}</b> · DUL at ${p.dul_kpa} kPa</dd>
+      <dt>Ensemble</dt><dd>${(p.ensemble_used || []).map(ptfName).map(esc).join(", ")}</dd>
+      <dt>Difficult soil</dt><dd>${esc(p.difficult)} ${(p.difficult_reasons || []).map(esc).join("; ")}</dd>
+      <dt>APSIM check</dt><dd>${tagFor(c.status)}</dd></dl>
+    <ul class="reasons">${[...(p.reasons || []), ...(p.flags || []), ...(c.fixes || []), ...(c.warnings || []), ...(c.errors || [])].map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+  </div></div>
+  <table style="margin-top:12px"><thead><tr><th>Layer (mm)</th><th class="num">BD</th><th class="num">AirDry</th><th class="num">LL15</th><th class="num">DUL</th>
+  <th class="num">SAT</th><th class="num">KS mm/d</th><th class="num">KL</th><th class="num">C %</th><th class="num">pH</th><th class="num">Clay</th><th class="num">Sand</th><th class="num">PAW mm</th></tr></thead>
+  <tbody>${L.map(l => `<tr><td>${l.top_mm}–${l.bottom_mm}</td><td class="num">${fmt(l.BD, 2)}</td><td class="num">${fmt(l.AirDry)}</td><td class="num">${fmt(l.LL15)}</td>
+  <td class="num">${fmt(l.DUL)}</td><td class="num">${fmt(l.SAT)}</td><td class="num">${fmt(l.KS, 0)}</td><td class="num">${fmt(l.KL, 2)}</td><td class="num">${fmt(l.Carbon_pct, 2)}</td>
+  <td class="num">${fmt(l.pH, 1)}</td><td class="num">${fmt(l.clay, 0)}</td><td class="num">${fmt(l.sand, 0)}</td><td class="num">${fmt(l.PAW_mm, 0)}</td></tr>`).join("")}</tbody></table>`;
+}
+
+function chart(L, E) {
+  if (!L.length) return "";
+  const W = 400, H = 300, m = { l: 44, r: 10, t: 22, b: 10 }, maxD = Math.max(...L.map(l => l.bottom_mm));
+  const xMax = Math.min(0.7, Math.ceil(10 * Math.max(...L.map(l => l.SAT)) + 1) / 10);
+  const x = v => m.l + (W - m.l - m.r) * v / xMax, y = d => m.t + (H - m.t - m.b) * d / maxD;
+  const step = k => L.map(l => `${x(l[k])},${y(l.top_mm)} ${x(l[k])},${y(l.bottom_mm)}`).join(" ");
+  const band = (k, col) => L.map(l => { const v = E.filter(e => e.top_cm * 10 === l.top_mm || (e.top_cm * 10 >= l.top_mm && e.bottom_cm * 10 <= l.bottom_mm)).map(e => e[k]);
+    if (!v.length) return ""; const a = Math.min(...v), b = Math.max(...v);
+    return `<rect x="${x(a)}" y="${y(l.top_mm)}" width="${Math.max(1, x(b) - x(a))}" height="${y(l.bottom_mm) - y(l.top_mm)}" fill="${col}" opacity=".16"/>` }).join("");
+  let ticks = ""; for (let v = 0; v <= xMax + 1e-9; v += 0.1) ticks += `<line class="axis" x1="${x(v)}" x2="${x(v)}" y1="${m.t}" y2="${H - m.b}"/><text x="${x(v)}" y="${m.t - 8}" text-anchor="middle">${v.toFixed(1)}</text>`;
+  let dt = ""; for (let d = 0; d <= maxD; d += maxD > 1000 ? 500 : 200) dt += `<text x="${m.l - 6}" y="${y(d) + 4}" text-anchor="end">${d}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Water limits by depth">${ticks}${dt}
+    ${band("LL15", css("--ll"))}${band("DUL", css("--dul"))}
+    <polyline points="${step("LL15")}" fill="none" stroke="${css("--ll")}" stroke-width="2"/>
+    <polyline points="${step("DUL")}" fill="none" stroke="${css("--dul")}" stroke-width="2"/>
+    <polyline points="${step("SAT")}" fill="none" stroke="${css("--sat")}" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="${m.l}" y="${H - 1}" font-size="10">depth (mm) · θ (m³/m³)</text></svg>`;
+}
+
+function ptfHtml() {
+  const E = S.study.results.ptf || [], ids = [...new Set(E.map(e => e.ptf))], soils = [...new Set(E.map(e => e.soil_id))];
+  const paw = (sid, pid) => E.filter(e => e.soil_id === sid && e.ptf === pid).reduce((a, e) => a + e.PAW_mm, 0);
+  return `<p class="hint">Plant-available water of the profile (mm) for each PTF of the ensemble. The primary PTF is in bold. The spread is the soil uncertainty to propagate.</p>
+  <table><thead><tr><th>Soil</th>${ids.map(i => `<th class="num">${esc(ptfName(i))}</th>`).join("")}<th class="num">spread</th></tr></thead><tbody>
+  ${soils.map(s => { const v = ids.map(i => E.some(e => e.soil_id === s && e.ptf === i) ? paw(s, i) : null), ok = v.filter(x => x != null);
+    const prim = plans()[s]?.primary_used;
+    return `<tr class="click" data-soil="${s}"><td>${s}</td>${v.map((x, k) => `<td class="num">${ids[k] === prim ? "<b>" : ""}${fmt(x, 0)}${ids[k] === prim ? "</b>" : ""}</td>`).join("")}
+    <td class="num">${ok.length ? fmt(Math.max(...ok) - Math.min(...ok), 0) : "–"}</td></tr>` }).join("")}</tbody></table>`;
+}
+
+function checksHtml() {
+  const C = S.study.results.checks || [], T = S.study.results.trace || {};
+  return `<table><thead><tr><th>Soil</th><th>Status</th><th>Fixes, warnings, errors</th></tr></thead><tbody>
+  ${C.map(c => `<tr class="click" data-soil="${c.soil_id}"><td>${c.soil_id}</td><td>${tagFor(c.status)}</td><td style="white-space:normal">${[...c.errors, ...c.warnings, ...c.fixes].map(esc).join("<br>") || "–"}</td></tr>`).join("")}
+  </tbody></table><h2 style="margin-top:18px">Traceability of APSIM parameters</h2>
+  <table><thead><tr><th>Parameter</th><th>Source</th><th>Rule</th></tr></thead><tbody>
+  ${Object.entries(T).map(([k, v]) => `<tr><td>${esc(k)}</td><td><span class="tag">${esc(v.source)}</span></td><td style="white-space:normal">${esc(v.rule)}</td></tr>`).join("")}</tbody></table>`;
+}
+
+function filesHtml() {
+  const f = p => `<a href="/api/studies/${S.sid}/file?path=${encodeURIComponent(p)}">${esc(p)}</a>`;
+  const ks = kept(), regions = [...new Set(ks.map(k => k.region))], safe = s => s.replace(/[^A-Za-z0-9_]+/g, "_").replace(/^_|_$/g, "");
+  const sims = S.study.results.simulations || [];
+  return `<p><a href="/api/studies/${S.sid}/zip?what=simulations"><b>APSIM simulations, ready to run (.zip)</b></a> · <a href="/api/studies/${S.sid}/zip">Everything (.zip)</a></p>
+  <table><thead><tr><th>For</th><th>Files</th></tr></thead><tbody>
+  ${sims.length ? `<tr><td>Run in APSIM</td><td style="white-space:normal">${[...new Set(sims.map(x => x.file))].map(x => f(`apsimx/simulations/${x}`)).join("<br>")}<br>${[...new Set(sims.map(x => x.weather).filter(x => x !== "template"))].map(x => f(`apsimx/simulations/${x}`)).join(" · ")}<br>${f("apsimx/simulations/legend.csv")}</td></tr>` : ""}
+  <tr><td>vercye_ops, option 1</td><td style="white-space:normal">${regions.map(r => f(`apsimx/${safe(r)}_template.apsimx`)).join("<br>")}<br>${f("apsimx/vercye_template_paths.yaml")}</td></tr>
+  <tr><td>vercye_ops, option 2</td><td style="white-space:normal">${ks.map(k => f(`apsimx/${safe(k.region)}__${k.soil_id}_template.apsimx`)).join("<br>")}<br>${f("apsimx/soil_weights.csv")}</td></tr>
+  <tr><td>APSIM GUI</td><td style="white-space:normal">${regions.map(r => f(`apsimx/${safe(r)}_all_soils.apsimx`)).join("<br>")}</td></tr>
+  <tr><td>Soil nodes</td><td>${f("apsim/soils.json")} · ${f("apsim/apsim_layers.csv")}</td></tr>
+  <tr><td>Traceability</td><td>${f("ptf_plans.json")} · ${f("apsim/checks.json")} · ${f("apsim/traceability.json")} · ${f("run_log.json")}</td></tr>
+  <tr><td>Intermediate</td><td>${f("soils_by_region.csv")} · ${f("soil_profiles.csv")} · ${f("ptf_layers.csv")} · ${f("paw_by_ptf.csv")}</td></tr>
+  </tbody></table>`;
+}
+
+function rankingHtml() {
+  const R = S.meta?.ranking || [];
+  return `<p class="hint">From the workbook “PTF par région APSIM SoilGrids”. Executable = computed by this tool; the others are skipped, with the reason in each soil's plan.</p>
+  ${S.meta?.euptf === "ok" ? `<p class="hint">euptfv2 (Europe): R + euptf2 found, used as first choice.</p>`
+    : `<p class="hint">euptfv2 (Europe, 1st choice) needs ${S.meta?.euptf === "no_r" ? "R (cloud.r-project.org) and then" : ""} the R package euptf2: run <code>python -m soilbuilder setup-r</code>, then restart. Until then Europe uses the next executable PTF.</p>`}
+  <table><thead><tr><th>Region</th><th>Rank</th><th>PTF</th><th class="num">Score /24</th><th>Executable</th><th>Remark</th></tr></thead><tbody>
+  ${R.map(r => `<tr><td>${esc(r.region)}</td><td>${esc(r.rank)}</td><td>${esc(r.ptf)}</td><td class="num">${r.score ?? "–"}</td>
+  <td>${r.executable ? '<span class="tag ok">yes</span>' : '<span class="tag">no</span>'}</td><td style="white-space:normal">${esc(r.remark)}</td></tr>`).join("")}</tbody></table>`;
+}
+
+/* ---------------------------------------------------------------- start */
+(async () => {
+  S.meta = await api("/api/meta");
+  $("#ptfRegion").innerHTML = `<option value="auto">auto (from location)</option>` + S.meta.regions.map(r => `<option>${esc(r)}</option>`).join("");
+  $("#ptfPrimary").innerHTML = `<option value="auto">auto (workbook ranking)</option><option value="ensemble_median">ensemble median</option>` +
+    S.meta.ptfs.filter(p => p.executable).map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
+  studies();
+})();

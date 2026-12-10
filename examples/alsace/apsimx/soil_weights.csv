@@ -1,0 +1,13 @@
+region,soil_id,soil_class,weight,PAW_mm_profile,exported
+Collines de loess,R1S1,clay loam / clay loam,0.5357999801635742,323.6,True
+Collines de loess,R1S2,silty clay loam / silty clay loam,0.3197999894618988,328.8,True
+Collines de loess,R1S3,silt loam / clay loam,0.08070000261068344,332.3,True
+Collines de loess,R1S4,silty clay loam / clay loam,0.06360000371932983,328.6,True
+Collines sous-vosgiennes,R3S1,clay loam / clay loam,0.8026000261306763,313.8,True
+Collines sous-vosgiennes,R3S2,loam / loam,0.12489999830722809,316.4,True
+Collines sous-vosgiennes,R3S3,silty clay loam / silty clay loam,0.07249999791383743,319.8,True
+Jura alsacien et Alsace Bossue,R4S1,silty clay loam / silty clay loam,0.737500011920929,303.5,True
+Jura alsacien et Alsace Bossue,R4S2,silty clay loam / silty clay,0.15049999952316284,301.8,True
+Jura alsacien et Alsace Bossue,R4S3,clay loam / silty clay loam,0.1120000034570694,296.7,True
+Plaine de l'Ill et du Rhin,R2S1,clay loam / clay loam,0.6517000198364258,306.9,True
+Plaine de l'Ill et du Rhin,R2S2,loam / clay loam,0.3483000099658966,309.8,True

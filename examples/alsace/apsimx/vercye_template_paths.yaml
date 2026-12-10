@@ -1,0 +1,8 @@
+# vercye_ops config.yaml, option 1 (dominant soil per region). Region names must match
+# the cleaned names of your shapefile (cleaned_region_name_vercye).
+APSIM_TEMPLATE_PATHS_FILTER_COL_NAME: cleaned_region_name_vercye
+APSIM_TEMPLATE_PATHS:
+  Collines_de_loess: "<path>/Collines_de_loess_template.apsimx"
+  Collines_sous_vosgiennes: "<path>/Collines_sous_vosgiennes_template.apsimx"
+  Jura_alsacien_et_Alsace_Bossue: "<path>/Jura_alsacien_et_Alsace_Bossue_template.apsimx"
+  Plaine_de_l_Ill_et_du_Rhin: "<path>/Plaine_de_l_Ill_et_du_Rhin_template.apsimx"

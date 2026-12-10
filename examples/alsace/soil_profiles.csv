@@ -1,0 +1,505 @@
+soil_id,region,soil_class,depth,top_cm,bottom_cm,property,unit,p10,median,p90,n_pixels,crop_ha
+R1S1,Collines de loess,clay loam / clay loam,0-5cm,0,5,clay,%,27.4725,29.3,31.4,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,0-5cm,0,5,sand,%,20.7,22.4,24.8751,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,0-5cm,0,5,silt,%,45.5,48.0,50.4853,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,0-5cm,0,5,soc,g/kg,42.1302,48.2,57.3,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,0-5cm,0,5,bdod,g/cm3,1.26,1.28,1.31,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,0-5cm,0,5,cfvo,vol %,8.1,9.1,10.5,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,0-5cm,0,5,phh2o,pH,6.5,6.6,6.8,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,5-15cm,5,15,clay,%,27.9593,30.0,32.4,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,5-15cm,5,15,sand,%,19.0,20.8892,23.7,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,5-15cm,5,15,silt,%,46.0,48.7,51.4,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,5-15cm,5,15,soc,g/kg,16.4,19.0,22.6445,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,5-15cm,5,15,bdod,g/cm3,1.33,1.34,1.35,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,5-15cm,5,15,cfvo,vol %,9.2,10.0,11.8,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,5-15cm,5,15,phh2o,pH,6.7,6.9,7.0,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,15-30cm,15,30,clay,%,27.1271,28.9,31.5,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,15-30cm,15,30,sand,%,21.4,23.2,25.4079,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,15-30cm,15,30,silt,%,45.2,47.5056,50.0,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,15-30cm,15,30,soc,g/kg,12.7,14.426,19.2,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,15-30cm,15,30,bdod,g/cm3,1.37,1.38,1.4,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,15-30cm,15,30,cfvo,vol %,8.7,10.1,11.7,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,15-30cm,15,30,phh2o,pH,6.6,6.8,7.0,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,30-60cm,30,60,clay,%,28.2832,30.1,32.9,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,30-60cm,30,60,sand,%,20.8521,22.7,24.9,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,30-60cm,30,60,silt,%,44.5599,46.9,49.3,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,30-60cm,30,60,soc,g/kg,6.3866,7.8,10.3,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,30-60cm,30,60,bdod,g/cm3,1.43,1.45,1.48,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,30-60cm,30,60,cfvo,vol %,10.0,11.3,14.6021,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,30-60cm,30,60,phh2o,pH,6.6,6.8,6.9,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,60-100cm,60,100,clay,%,28.2,29.9,32.3,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,60-100cm,60,100,sand,%,20.9376,22.8187,24.9,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,60-100cm,60,100,silt,%,44.2,47.0,49.5,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,60-100cm,60,100,soc,g/kg,4.0,4.6,7.0,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,60-100cm,60,100,bdod,g/cm3,1.45,1.46,1.5,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,60-100cm,60,100,cfvo,vol %,11.5,13.2,19.2,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,60-100cm,60,100,phh2o,pH,6.6,6.8,6.9,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,100-200cm,100,200,clay,%,27.5018,29.4,31.971,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,100-200cm,100,200,sand,%,22.4,24.408,26.9,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,100-200cm,100,200,silt,%,43.2331,45.7,48.349,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,100-200cm,100,200,soc,g/kg,3.0,3.5,5.8,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,100-200cm,100,200,bdod,g/cm3,1.46,1.47,1.52,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,100-200cm,100,200,cfvo,vol %,14.0,15.9,20.0,547,1082.4
+R1S1,Collines de loess,clay loam / clay loam,100-200cm,100,200,phh2o,pH,6.8,6.9,7.0,547,1082.4
+R1S2,Collines de loess,silty clay loam / silty clay loam,0-5cm,0,5,clay,%,27.7,29.9,31.7,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,0-5cm,0,5,sand,%,16.7,18.6186,20.2202,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,0-5cm,0,5,silt,%,48.9,51.7,54.3,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,0-5cm,0,5,soc,g/kg,43.6891,47.9,53.8119,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,0-5cm,0,5,bdod,g/cm3,1.26,1.28,1.3,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,0-5cm,0,5,cfvo,vol %,8.1,9.4,10.8,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,0-5cm,0,5,phh2o,pH,6.5,6.7,6.8,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,5-15cm,5,15,clay,%,28.6,31.9,34.2342,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,5-15cm,5,15,sand,%,14.8953,16.8,18.3183,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,5-15cm,5,15,silt,%,49.0,51.7518,54.6454,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,5-15cm,5,15,soc,g/kg,16.6,19.5,22.2152,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,5-15cm,5,15,bdod,g/cm3,1.33,1.34,1.35,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,5-15cm,5,15,cfvo,vol %,9.0,10.1,11.3261,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,5-15cm,5,15,phh2o,pH,6.7,6.9,7.1,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,15-30cm,15,30,clay,%,27.5102,30.5,33.3,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,15-30cm,15,30,sand,%,16.9,18.8074,20.0,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,15-30cm,15,30,silt,%,47.6034,51.0507,54.1132,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,15-30cm,15,30,soc,g/kg,12.9,14.4,17.3,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,15-30cm,15,30,bdod,g/cm3,1.36,1.38,1.4,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,15-30cm,15,30,cfvo,vol %,8.4,10.5,12.2,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,15-30cm,15,30,phh2o,pH,6.7,6.9,7.0,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,30-60cm,30,60,clay,%,28.4,30.9,34.1267,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,30-60cm,30,60,sand,%,16.7471,18.5,19.6,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,30-60cm,30,60,silt,%,47.2266,50.7,53.5,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,30-60cm,30,60,soc,g/kg,6.3,7.7,11.0,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,30-60cm,30,60,bdod,g/cm3,1.44,1.46,1.49,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,30-60cm,30,60,cfvo,vol %,9.8,12.6418,16.0,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,30-60cm,30,60,phh2o,pH,6.6,6.8,6.9,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,60-100cm,60,100,clay,%,28.3586,30.6306,33.2,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,60-100cm,60,100,sand,%,17.0,18.8,19.8,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,60-100cm,60,100,silt,%,47.6477,50.8,53.5159,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,60-100cm,60,100,soc,g/kg,3.9,4.8,7.0,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,60-100cm,60,100,bdod,g/cm3,1.46,1.48,1.51,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,60-100cm,60,100,cfvo,vol %,11.2,16.5,21.4,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,60-100cm,60,100,phh2o,pH,6.7,6.8,6.9,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,100-200cm,100,200,clay,%,28.017,30.2342,33.0255,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,100-200cm,100,200,sand,%,18.3183,20.3,21.7,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,100-200cm,100,200,silt,%,46.2,49.5,52.4,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,100-200cm,100,200,soc,g/kg,2.7,3.4,5.8143,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,100-200cm,100,200,bdod,g/cm3,1.46,1.49,1.52,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,100-200cm,100,200,cfvo,vol %,14.1,17.9,22.7,336,646.1
+R1S2,Collines de loess,silty clay loam / silty clay loam,100-200cm,100,200,phh2o,pH,6.8,6.9,7.0,336,646.1
+R1S3,Collines de loess,silt loam / clay loam,0-5cm,0,5,clay,%,25.1827,26.4164,27.4,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,0-5cm,0,5,sand,%,20.8104,22.1149,23.5,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,0-5cm,0,5,silt,%,49.9501,51.7,52.8781,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,0-5cm,0,5,soc,g/kg,42.3584,50.137,58.045,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,0-5cm,0,5,bdod,g/cm3,1.25,1.27,1.28,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,0-5cm,0,5,cfvo,vol %,8.096,9.1142,11.1,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,0-5cm,0,5,phh2o,pH,6.5,6.7,6.8,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,5-15cm,5,15,clay,%,25.4616,26.6,27.4,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,5-15cm,5,15,sand,%,19.6,20.8768,22.9147,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,5-15cm,5,15,silt,%,50.9994,52.7,53.7108,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,5-15cm,5,15,soc,g/kg,16.7599,19.1,21.1194,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,5-15cm,5,15,bdod,g/cm3,1.33,1.34,1.35,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,5-15cm,5,15,cfvo,vol %,9.1537,10.3615,12.7545,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,5-15cm,5,15,phh2o,pH,6.7,6.9,7.0,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,15-30cm,15,30,clay,%,25.0782,26.1,26.8,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,15-30cm,15,30,sand,%,21.3462,22.9,24.5203,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,15-30cm,15,30,silt,%,49.8285,50.757,52.6274,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,15-30cm,15,30,soc,g/kg,14.6,17.9863,21.6376,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,15-30cm,15,30,bdod,g/cm3,1.37,1.39,1.4,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,15-30cm,15,30,cfvo,vol %,8.5182,10.1,11.267,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,15-30cm,15,30,phh2o,pH,6.7,6.8,6.9,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,30-60cm,30,60,clay,%,27.2,28.1939,29.0517,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,30-60cm,30,60,sand,%,20.6676,22.0943,23.4955,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,30-60cm,30,60,silt,%,48.426,49.5438,51.4384,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,30-60cm,30,60,soc,g/kg,7.1676,10.5042,14.1355,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,30-60cm,30,60,bdod,g/cm3,1.43,1.44,1.46,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,30-60cm,30,60,cfvo,vol %,9.7,11.0247,12.5,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,30-60cm,30,60,phh2o,pH,6.6,6.8,6.9,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,60-100cm,60,100,clay,%,27.129,28.4,29.0,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,60-100cm,60,100,sand,%,20.7,22.0026,23.5941,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,60-100cm,60,100,silt,%,48.0,49.4,51.3072,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,60-100cm,60,100,soc,g/kg,4.5,7.2991,10.2824,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,60-100cm,60,100,bdod,g/cm3,1.44,1.46,1.4718,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,60-100cm,60,100,cfvo,vol %,11.9474,13.2,14.1676,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,60-100cm,60,100,phh2o,pH,6.7,6.8,6.9,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,100-200cm,100,200,clay,%,26.8,27.767,28.6,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,100-200cm,100,200,sand,%,21.8,23.5554,25.8334,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,100-200cm,100,200,silt,%,46.6573,48.7612,51.1,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,100-200cm,100,200,soc,g/kg,3.3,6.1045,9.1793,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,100-200cm,100,200,bdod,g/cm3,1.45,1.47,1.48,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,100-200cm,100,200,cfvo,vol %,14.09,15.5,16.5645,81,163.0
+R1S3,Collines de loess,silt loam / clay loam,100-200cm,100,200,phh2o,pH,6.8,6.9,7.0,81,163.0
+R1S4,Collines de loess,silty clay loam / clay loam,0-5cm,0,5,clay,%,27.9774,29.2522,31.2015,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,0-5cm,0,5,sand,%,18.4705,19.5,20.5,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,0-5cm,0,5,silt,%,49.8008,51.3869,52.3,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,0-5cm,0,5,soc,g/kg,43.995,48.694,55.2746,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,0-5cm,0,5,bdod,g/cm3,1.26,1.28,1.31,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,0-5cm,0,5,cfvo,vol %,8.0656,9.0,10.6653,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,0-5cm,0,5,phh2o,pH,6.4541,6.6,6.8,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,5-15cm,5,15,clay,%,28.6225,30.5,34.0267,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,5-15cm,5,15,sand,%,16.8832,17.8491,18.5836,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,5-15cm,5,15,silt,%,49.4228,51.6,53.2821,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,5-15cm,5,15,soc,g/kg,16.7797,19.8957,23.5,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,5-15cm,5,15,bdod,g/cm3,1.3323,1.35,1.36,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,5-15cm,5,15,cfvo,vol %,9.3173,10.1,12.6,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,5-15cm,5,15,phh2o,pH,6.7,6.8,7.0,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,15-30cm,15,30,clay,%,27.8753,29.2,30.7097,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,15-30cm,15,30,sand,%,19.7131,20.4147,21.2,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,15-30cm,15,30,silt,%,49.3011,50.4,51.7482,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,15-30cm,15,30,soc,g/kg,12.5,13.9724,18.6079,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,15-30cm,15,30,bdod,g/cm3,1.37,1.39,1.4079,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,15-30cm,15,30,cfvo,vol %,8.6,10.3,12.2392,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,15-30cm,15,30,phh2o,pH,6.6,6.8,7.0,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,30-60cm,30,60,clay,%,28.3996,29.3287,31.1079,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,30-60cm,30,60,sand,%,19.9,20.325,21.4,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,30-60cm,30,60,silt,%,48.0925,49.9529,51.1,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,30-60cm,30,60,soc,g/kg,6.3198,7.7144,10.4714,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,30-60cm,30,60,bdod,g/cm3,1.44,1.45,1.4837,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,30-60cm,30,60,cfvo,vol %,9.9648,11.659,15.8292,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,30-60cm,30,60,phh2o,pH,6.6,6.8,6.9,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,60-100cm,60,100,clay,%,28.3,29.1619,31.3,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,60-100cm,60,100,sand,%,20.2,20.8,21.6912,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,60-100cm,60,100,silt,%,47.7434,49.7647,51.1,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,60-100cm,60,100,soc,g/kg,4.0,4.7,7.226,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,60-100cm,60,100,bdod,g/cm3,1.45,1.47,1.51,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,60-100cm,60,100,cfvo,vol %,10.6613,12.598,20.6291,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,60-100cm,60,100,phh2o,pH,6.6,6.8,7.0,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,100-200cm,100,200,clay,%,27.7,28.7494,31.1795,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,100-200cm,100,200,sand,%,21.2488,22.4,23.8,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,100-200cm,100,200,silt,%,46.5139,48.5142,50.3,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,100-200cm,100,200,soc,g/kg,2.946,3.4,5.8488,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,100-200cm,100,200,bdod,g/cm3,1.46,1.48,1.53,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,100-200cm,100,200,cfvo,vol %,13.4293,15.4,21.1,70,128.5
+R1S4,Collines de loess,silty clay loam / clay loam,100-200cm,100,200,phh2o,pH,6.8,6.8993,7.1,70,128.5
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,0-5cm,0,5,clay,%,27.8923,29.9061,32.3209,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,0-5cm,0,5,sand,%,25.0,27.0,29.6317,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,0-5cm,0,5,silt,%,40.2,43.1584,45.8245,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,0-5cm,0,5,soc,g/kg,42.5427,51.4317,61.3946,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,0-5cm,0,5,bdod,g/cm3,1.24,1.27,1.29,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,0-5cm,0,5,cfvo,vol %,10.9,13.1,18.0,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,0-5cm,0,5,phh2o,pH,6.5,6.7,6.9,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,5-15cm,5,15,clay,%,28.1,30.6222,32.9279,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,5-15cm,5,15,sand,%,24.7,26.8,29.6069,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,5-15cm,5,15,silt,%,40.3198,42.3,44.9,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,5-15cm,5,15,soc,g/kg,18.0,20.6,26.8,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,5-15cm,5,15,bdod,g/cm3,1.31,1.33,1.35,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,5-15cm,5,15,cfvo,vol %,12.7,15.2,20.6602,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,5-15cm,5,15,phh2o,pH,6.7,7.0,7.2,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,15-30cm,15,30,clay,%,27.3164,29.7211,32.7551,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,15-30cm,15,30,sand,%,25.5,27.6,29.8,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,15-30cm,15,30,silt,%,40.163,42.0556,44.9,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,15-30cm,15,30,soc,g/kg,13.1,16.5891,20.6837,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,15-30cm,15,30,bdod,g/cm3,1.37,1.38,1.4,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,15-30cm,15,30,cfvo,vol %,11.1,13.0,17.7755,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,15-30cm,15,30,phh2o,pH,6.7,7.0,7.2,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,30-60cm,30,60,clay,%,29.3227,31.572,34.9,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,30-60cm,30,60,sand,%,24.9,27.0,28.9729,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,30-60cm,30,60,silt,%,38.6,41.1,43.4159,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,30-60cm,30,60,soc,g/kg,7.2,9.5,12.4,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,30-60cm,30,60,bdod,g/cm3,1.44,1.45,1.47,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,30-60cm,30,60,cfvo,vol %,11.547,13.2,17.4,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,30-60cm,30,60,phh2o,pH,6.8,6.9,7.1,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,60-100cm,60,100,clay,%,29.1263,31.5,34.6578,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,60-100cm,60,100,sand,%,24.9909,27.4,29.1,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,60-100cm,60,100,silt,%,38.4689,41.1349,43.068,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,60-100cm,60,100,soc,g/kg,4.5,6.5,11.221,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,60-100cm,60,100,bdod,g/cm3,1.4584,1.48,1.5,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,60-100cm,60,100,cfvo,vol %,11.7882,14.5,16.275,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,60-100cm,60,100,phh2o,pH,6.8,6.9,7.0,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,100-200cm,100,200,clay,%,28.7,30.8,33.1388,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,100-200cm,100,200,sand,%,27.3,29.3,32.0024,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,100-200cm,100,200,silt,%,37.2957,39.7,42.1,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,100-200cm,100,200,soc,g/kg,3.4,5.5,9.9162,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,100-200cm,100,200,bdod,g/cm3,1.47,1.49,1.52,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,100-200cm,100,200,cfvo,vol %,13.3,15.9214,17.897,250,498.8
+R2S1,Plaine de l'Ill et du Rhin,clay loam / clay loam,100-200cm,100,200,phh2o,pH,6.8,7.0,7.2,250,498.8
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,0-5cm,0,5,clay,%,24.5088,26.4952,28.5316,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,0-5cm,0,5,sand,%,26.3,28.8,30.3671,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,0-5cm,0,5,silt,%,42.8,44.8326,47.0958,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,0-5cm,0,5,soc,g/kg,39.8534,44.7,49.2341,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,0-5cm,0,5,bdod,g/cm3,1.26,1.29,1.31,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,0-5cm,0,5,cfvo,vol %,10.7513,12.524,14.4,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,0-5cm,0,5,phh2o,pH,6.6,6.7,6.9,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,5-15cm,5,15,clay,%,23.8593,25.4905,27.4896,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,5-15cm,5,15,sand,%,26.841,29.2,30.3,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,5-15cm,5,15,silt,%,43.6084,45.6646,48.2773,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,5-15cm,5,15,soc,g/kg,17.6441,19.6924,24.2571,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,5-15cm,5,15,bdod,g/cm3,1.33,1.34,1.35,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,5-15cm,5,15,cfvo,vol %,12.2594,14.3,16.5313,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,5-15cm,5,15,phh2o,pH,6.9,7.1,7.2,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,15-30cm,15,30,clay,%,23.8834,25.1,26.5005,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,15-30cm,15,30,sand,%,27.2463,29.3653,30.7717,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,15-30cm,15,30,silt,%,44.0,45.7,47.8668,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,15-30cm,15,30,soc,g/kg,12.2,13.4,17.7516,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,15-30cm,15,30,bdod,g/cm3,1.38,1.39,1.4,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,15-30cm,15,30,cfvo,vol %,10.4,12.0,13.2,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,15-30cm,15,30,phh2o,pH,6.9,7.1,7.2,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,30-60cm,30,60,clay,%,27.323,28.5,29.6658,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,30-60cm,30,60,sand,%,26.3241,28.3,29.6754,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,30-60cm,30,60,silt,%,41.7686,43.2,45.1549,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,30-60cm,30,60,soc,g/kg,6.6386,9.7,11.218,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,30-60cm,30,60,bdod,g/cm3,1.44,1.45,1.47,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,30-60cm,30,60,cfvo,vol %,10.8,12.4,13.5407,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,30-60cm,30,60,phh2o,pH,6.8,7.0,7.1,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,60-100cm,60,100,clay,%,27.2,28.4695,29.6827,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,60-100cm,60,100,sand,%,26.1546,28.2,29.5949,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,60-100cm,60,100,silt,%,41.8214,43.5,45.5,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,60-100cm,60,100,soc,g/kg,4.1,6.8,8.6,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,60-100cm,60,100,bdod,g/cm3,1.47,1.48,1.5,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,60-100cm,60,100,cfvo,vol %,12.0,13.1,14.7,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,60-100cm,60,100,phh2o,pH,6.8,6.9,7.0,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,100-200cm,100,200,clay,%,26.6244,28.1,29.3,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,100-200cm,100,200,sand,%,27.5,30.3,33.2003,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,100-200cm,100,200,silt,%,38.7533,41.5901,44.6372,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,100-200cm,100,200,soc,g/kg,3.1,5.6,7.5835,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,100-200cm,100,200,bdod,g/cm3,1.48,1.49,1.5,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,100-200cm,100,200,cfvo,vol %,13.9,15.1,16.1,141,266.5
+R2S2,Plaine de l'Ill et du Rhin,loam / clay loam,100-200cm,100,200,phh2o,pH,6.8,6.9,7.1,141,266.5
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,0-5cm,0,5,clay,%,27.794,29.8,31.2,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,0-5cm,0,5,sand,%,23.2041,25.7889,27.0741,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,0-5cm,0,5,silt,%,42.7946,44.7,46.9,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,0-5cm,0,5,soc,g/kg,38.0085,41.3,47.6,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,0-5cm,0,5,bdod,g/cm3,1.25,1.28,1.3064,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,0-5cm,0,5,cfvo,vol %,9.4798,10.3,11.2,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,0-5cm,0,5,phh2o,pH,6.6,6.6,6.7175,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,5-15cm,5,15,clay,%,27.8693,29.017,30.3696,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,5-15cm,5,15,sand,%,23.0,25.7,27.2,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,5-15cm,5,15,silt,%,43.2828,45.5467,48.5,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,5-15cm,5,15,soc,g/kg,18.2,20.1,23.3467,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,5-15cm,5,15,bdod,g/cm3,1.32,1.34,1.35,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,5-15cm,5,15,cfvo,vol %,10.1263,10.9,11.6,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,5-15cm,5,15,phh2o,pH,6.8,6.9,7.0,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,15-30cm,15,30,clay,%,26.9,28.5,29.9,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,15-30cm,15,30,sand,%,24.8343,26.6809,27.8652,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,15-30cm,15,30,silt,%,43.0,45.1,46.8,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,15-30cm,15,30,soc,g/kg,13.2,14.7816,17.4773,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,15-30cm,15,30,bdod,g/cm3,1.37,1.39,1.41,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,15-30cm,15,30,cfvo,vol %,10.9,11.9,12.6,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,15-30cm,15,30,phh2o,pH,6.7,6.9,7.0,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,30-60cm,30,60,clay,%,27.3,28.3293,30.457,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,30-60cm,30,60,sand,%,24.5,27.0253,28.3915,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,30-60cm,30,60,silt,%,42.6973,44.5207,46.5058,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,30-60cm,30,60,soc,g/kg,6.3148,7.3,9.4014,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,30-60cm,30,60,bdod,g/cm3,1.44,1.45,1.47,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,30-60cm,30,60,cfvo,vol %,11.9391,13.1,16.2112,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,30-60cm,30,60,phh2o,pH,6.7,6.8,6.9,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,60-100cm,60,100,clay,%,27.5978,28.4715,30.3,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,60-100cm,60,100,sand,%,24.5,26.8,28.2253,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,60-100cm,60,100,silt,%,43.0,44.7368,47.1396,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,60-100cm,60,100,soc,g/kg,4.0119,4.8,6.4974,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,60-100cm,60,100,bdod,g/cm3,1.46,1.48,1.4961,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,60-100cm,60,100,cfvo,vol %,13.4,15.3,18.9391,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,60-100cm,60,100,phh2o,pH,6.7,6.8,6.9,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,100-200cm,100,200,clay,%,27.4,28.742,30.5,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,100-200cm,100,200,sand,%,26.3183,29.1911,30.6841,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,100-200cm,100,200,silt,%,40.0,42.5,44.3619,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,100-200cm,100,200,soc,g/kg,3.0,3.9,5.3725,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,100-200cm,100,200,bdod,g/cm3,1.47,1.48,1.5,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,100-200cm,100,200,cfvo,vol %,16.3749,18.2584,20.2,114,255.4
+R3S1,Collines sous-vosgiennes,clay loam / clay loam,100-200cm,100,200,phh2o,pH,6.8,6.9,7.1,114,255.4
+R3S2,Collines sous-vosgiennes,loam / loam,0-5cm,0,5,clay,%,25.5133,27.4894,28.6393,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,0-5cm,0,5,sand,%,23.0996,24.6246,27.5612,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,0-5cm,0,5,silt,%,45.2815,47.2335,49.4481,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,0-5cm,0,5,soc,g/kg,37.9756,42.4948,45.375,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,0-5cm,0,5,bdod,g/cm3,1.27,1.2895,1.3193,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,0-5cm,0,5,cfvo,vol %,8.406,9.6341,10.3768,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,0-5cm,0,5,phh2o,pH,6.5031,6.6,6.7,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,5-15cm,5,15,clay,%,25.7672,26.3646,26.8909,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,5-15cm,5,15,sand,%,23.1409,24.3,28.0844,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,5-15cm,5,15,silt,%,45.8297,48.8,50.5386,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,5-15cm,5,15,soc,g/kg,18.2834,19.4829,22.8868,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,5-15cm,5,15,bdod,g/cm3,1.3416,1.35,1.3691,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,5-15cm,5,15,cfvo,vol %,10.0179,10.5,11.4492,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,5-15cm,5,15,phh2o,pH,6.7012,6.8,6.9,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,15-30cm,15,30,clay,%,25.4258,26.2,26.6502,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,15-30cm,15,30,sand,%,25.0141,26.281,28.0453,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,15-30cm,15,30,silt,%,45.2,47.7202,49.0106,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,15-30cm,15,30,soc,g/kg,13.1564,13.6252,15.1539,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,15-30cm,15,30,bdod,g/cm3,1.39,1.4097,1.4194,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,15-30cm,15,30,cfvo,vol %,9.7303,11.7052,12.5,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,15-30cm,15,30,phh2o,pH,6.7,6.8,6.9,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,30-60cm,30,60,clay,%,25.8835,26.5216,26.9609,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,30-60cm,30,60,sand,%,24.8748,26.0258,29.1883,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,30-60cm,30,60,silt,%,44.471,47.4512,48.579,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,30-60cm,30,60,soc,g/kg,5.5962,6.5078,7.2696,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,30-60cm,30,60,bdod,g/cm3,1.45,1.46,1.4707,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,30-60cm,30,60,cfvo,vol %,10.0818,12.833,14.1663,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,30-60cm,30,60,phh2o,pH,6.6012,6.7299,6.8,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,60-100cm,60,100,clay,%,25.8337,26.5743,27.173,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,60-100cm,60,100,sand,%,24.8064,25.7691,28.8102,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,60-100cm,60,100,silt,%,44.5626,47.0907,49.2814,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,60-100cm,60,100,soc,g/kg,3.9,4.8,5.0631,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,60-100cm,60,100,bdod,g/cm3,1.47,1.48,1.49,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,60-100cm,60,100,cfvo,vol %,11.5332,15.4653,16.7026,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,60-100cm,60,100,phh2o,pH,6.7,6.8,6.8385,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,100-200cm,100,200,clay,%,26.3777,27.288,27.9833,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,100-200cm,100,200,sand,%,26.7955,28.055,30.9125,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,100-200cm,100,200,silt,%,42.0241,43.6879,46.1072,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,100-200cm,100,200,soc,g/kg,3.0152,3.5807,4.7182,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,100-200cm,100,200,bdod,g/cm3,1.47,1.4896,1.5,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,100-200cm,100,200,cfvo,vol %,14.7424,18.087,19.4,14,39.7
+R3S2,Collines sous-vosgiennes,loam / loam,100-200cm,100,200,phh2o,pH,6.8018,6.9558,7.0,14,39.7
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,0-5cm,0,5,clay,%,28.3407,28.9163,31.5111,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,0-5cm,0,5,sand,%,18.2708,19.5802,20.4432,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,0-5cm,0,5,silt,%,49.8979,51.2337,52.7428,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,0-5cm,0,5,soc,g/kg,38.8088,46.2763,50.4002,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,0-5cm,0,5,bdod,g/cm3,1.2609,1.3,1.3145,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,0-5cm,0,5,cfvo,vol %,8.748,9.0628,9.5646,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,0-5cm,0,5,phh2o,pH,6.4998,6.6,6.7,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,5-15cm,5,15,clay,%,29.0996,31.5554,32.5702,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,5-15cm,5,15,sand,%,16.5918,17.914,18.9,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,5-15cm,5,15,silt,%,49.7702,50.7652,52.7521,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,5-15cm,5,15,soc,g/kg,18.88,19.8953,23.9182,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,5-15cm,5,15,bdod,g/cm3,1.33,1.35,1.36,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,5-15cm,5,15,cfvo,vol %,9.8404,10.2424,10.7082,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,5-15cm,5,15,phh2o,pH,6.7,6.9,7.1,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,15-30cm,15,30,clay,%,29.838,31.5134,33.0352,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,15-30cm,15,30,sand,%,18.8055,19.4148,19.7,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,15-30cm,15,30,silt,%,47.8295,48.8908,50.6564,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,15-30cm,15,30,soc,g/kg,12.6584,13.2,17.49,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,15-30cm,15,30,bdod,g/cm3,1.356,1.39,1.4,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,15-30cm,15,30,cfvo,vol %,10.1539,11.2402,11.8487,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,15-30cm,15,30,phh2o,pH,6.6996,6.8,7.0,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,30-60cm,30,60,clay,%,29.7491,30.9576,32.7822,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,30-60cm,30,60,sand,%,18.7072,19.548,20.0,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,30-60cm,30,60,silt,%,47.4354,49.6521,50.4335,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,30-60cm,30,60,soc,g/kg,5.2,6.2762,8.9579,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,30-60cm,30,60,bdod,g/cm3,1.4396,1.4725,1.5058,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,30-60cm,30,60,cfvo,vol %,13.0726,16.8159,18.1151,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,30-60cm,30,60,phh2o,pH,6.7279,6.8,6.9,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,60-100cm,60,100,clay,%,28.8,30.9384,31.9764,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,60-100cm,60,100,sand,%,19.1455,19.5644,19.9,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,60-100cm,60,100,silt,%,48.5433,49.527,51.7247,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,60-100cm,60,100,soc,g/kg,3.6,4.1644,5.6,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,60-100cm,60,100,bdod,g/cm3,1.49,1.51,1.5495,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,60-100cm,60,100,cfvo,vol %,14.9665,20.9433,21.9,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,60-100cm,60,100,phh2o,pH,6.6998,6.8,6.8277,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,100-200cm,100,200,clay,%,27.8721,29.826,32.1276,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,100-200cm,100,200,sand,%,19.9741,20.6479,21.0,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,100-200cm,100,200,silt,%,47.4573,49.4274,51.3487,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,100-200cm,100,200,soc,g/kg,2.8062,4.2078,4.9525,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,100-200cm,100,200,bdod,g/cm3,1.49,1.51,1.5595,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,100-200cm,100,200,cfvo,vol %,17.4065,21.7036,22.5,13,23.1
+R3S3,Collines sous-vosgiennes,silty clay loam / silty clay loam,100-200cm,100,200,phh2o,pH,6.8,6.819,6.9265,13,23.1
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,0-5cm,0,5,clay,%,30.4791,33.4,36.1015,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,0-5cm,0,5,sand,%,15.9,17.9034,19.98,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,0-5cm,0,5,silt,%,45.3716,48.7,52.9358,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,0-5cm,0,5,soc,g/kg,44.3,54.4522,67.0449,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,0-5cm,0,5,bdod,g/cm3,1.23,1.29,1.32,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,0-5cm,0,5,cfvo,vol %,4.0,10.9405,12.8528,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,0-5cm,0,5,phh2o,pH,6.3,6.4,6.6,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,5-15cm,5,15,clay,%,31.3215,34.5301,39.1125,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,5-15cm,5,15,sand,%,14.2,16.4,18.0071,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,5-15cm,5,15,silt,%,45.0835,48.5645,52.5498,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,5-15cm,5,15,soc,g/kg,21.1,25.6,30.2,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,5-15cm,5,15,bdod,g/cm3,1.33,1.35,1.37,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,5-15cm,5,15,cfvo,vol %,4.1,11.9,13.6,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,5-15cm,5,15,phh2o,pH,6.5,6.8,7.0,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,15-30cm,15,30,clay,%,31.2,34.2181,37.1553,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,15-30cm,15,30,sand,%,15.1,17.4,18.9102,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,15-30cm,15,30,silt,%,45.5854,48.3683,52.6755,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,15-30cm,15,30,soc,g/kg,13.3,16.0,23.1237,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,15-30cm,15,30,bdod,g/cm3,1.35,1.37,1.39,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,15-30cm,15,30,cfvo,vol %,4.1,12.9,16.2,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,15-30cm,15,30,phh2o,pH,6.5,6.7,6.9,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,30-60cm,30,60,clay,%,31.8843,36.8,38.9457,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,30-60cm,30,60,sand,%,14.1782,16.2642,17.8766,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,30-60cm,30,60,silt,%,44.8,47.3645,51.4341,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,30-60cm,30,60,soc,g/kg,5.2523,6.3,11.3706,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,30-60cm,30,60,bdod,g/cm3,1.46,1.49,1.52,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,30-60cm,30,60,cfvo,vol %,5.3,13.2835,19.8,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,30-60cm,30,60,phh2o,pH,6.4438,6.7,7.0,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,60-100cm,60,100,clay,%,33.1373,37.6,39.8,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,60-100cm,60,100,sand,%,13.8,15.8,17.5,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,60-100cm,60,100,silt,%,44.1,47.059,51.7,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,60-100cm,60,100,soc,g/kg,3.0,4.2,8.2359,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,60-100cm,60,100,bdod,g/cm3,1.5,1.53,1.5907,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,60-100cm,60,100,cfvo,vol %,6.8897,15.0149,23.0045,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,60-100cm,60,100,phh2o,pH,6.5238,6.9,7.1,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,100-200cm,100,200,clay,%,33.4853,37.3626,39.5288,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,100-200cm,100,200,sand,%,14.5,16.8902,18.7187,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,100-200cm,100,200,silt,%,43.6018,46.4407,49.7,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,100-200cm,100,200,soc,g/kg,2.4222,3.2,8.9,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,100-200cm,100,200,bdod,g/cm3,1.5226,1.55,1.6,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,100-200cm,100,200,cfvo,vol %,8.1578,16.8595,24.0,196,367.9
+R4S1,Jura alsacien et Alsace Bossue,silty clay loam / silty clay loam,100-200cm,100,200,phh2o,pH,6.6,6.9,7.2,196,367.9
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,0-5cm,0,5,clay,%,31.1091,34.1614,37.1,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,0-5cm,0,5,sand,%,16.3,18.3298,19.627,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,0-5cm,0,5,silt,%,43.8148,46.8794,52.3712,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,0-5cm,0,5,soc,g/kg,51.2884,58.5633,64.5247,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,0-5cm,0,5,bdod,g/cm3,1.26,1.29,1.32,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,0-5cm,0,5,cfvo,vol %,9.9951,11.5,12.5933,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,0-5cm,0,5,phh2o,pH,6.3763,6.4,6.6,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,5-15cm,5,15,clay,%,33.2375,35.6721,39.7,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,5-15cm,5,15,sand,%,13.9,16.2089,17.7401,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,5-15cm,5,15,silt,%,43.7359,47.7982,52.3547,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,5-15cm,5,15,soc,g/kg,21.0748,23.033,27.8997,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,5-15cm,5,15,bdod,g/cm3,1.34,1.35,1.3727,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,5-15cm,5,15,cfvo,vol %,11.3629,12.2315,13.3091,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,5-15cm,5,15,phh2o,pH,6.6,6.8,6.9,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,15-30cm,15,30,clay,%,32.386,34.5962,37.8,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,15-30cm,15,30,sand,%,14.9,17.2513,19.1906,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,15-30cm,15,30,silt,%,44.7797,47.4147,52.4313,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,15-30cm,15,30,soc,g/kg,12.8817,14.4313,17.7147,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,15-30cm,15,30,bdod,g/cm3,1.35,1.36,1.38,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,15-30cm,15,30,cfvo,vol %,11.4923,13.9694,15.2932,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,15-30cm,15,30,phh2o,pH,6.6,6.8,6.8604,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,30-60cm,30,60,clay,%,39.517,40.3,41.237,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,30-60cm,30,60,sand,%,12.4414,15.4223,16.7121,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,30-60cm,30,60,silt,%,42.5638,44.66,47.6,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,30-60cm,30,60,soc,g/kg,5.6,5.9,8.8,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,30-60cm,30,60,bdod,g/cm3,1.46,1.47,1.49,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,30-60cm,30,60,cfvo,vol %,11.8103,16.3388,19.4,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,30-60cm,30,60,phh2o,pH,6.6,6.8,6.9,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,60-100cm,60,100,clay,%,40.8117,41.6893,42.3,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,60-100cm,60,100,sand,%,11.5826,14.3311,16.4836,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,60-100cm,60,100,silt,%,41.4195,44.4649,46.9331,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,60-100cm,60,100,soc,g/kg,3.3872,3.736,5.4419,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,60-100cm,60,100,bdod,g/cm3,1.49,1.5002,1.53,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,60-100cm,60,100,cfvo,vol %,12.5483,20.1523,22.5,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,60-100cm,60,100,phh2o,pH,6.7,7.0,7.1,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,100-200cm,100,200,clay,%,40.2105,41.384,42.8957,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,100-200cm,100,200,sand,%,12.2561,14.848,17.7142,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,100-200cm,100,200,silt,%,40.9441,43.7,46.2762,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,100-200cm,100,200,soc,g/kg,2.5,2.9,3.262,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,100-200cm,100,200,bdod,g/cm3,1.53,1.54,1.55,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,100-200cm,100,200,cfvo,vol %,14.7707,21.6327,24.0103,37,75.0
+R4S2,Jura alsacien et Alsace Bossue,silty clay loam / silty clay,100-200cm,100,200,phh2o,pH,6.7,7.1,7.2,37,75.0
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,0-5cm,0,5,clay,%,32.3213,33.6191,34.3297,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,0-5cm,0,5,sand,%,20.9029,21.2831,21.9885,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,0-5cm,0,5,silt,%,43.923,45.2811,46.6526,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,0-5cm,0,5,soc,g/kg,50.7401,56.0675,63.7914,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,0-5cm,0,5,bdod,g/cm3,1.195,1.32,1.335,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,0-5cm,0,5,cfvo,vol %,6.2182,10.7653,11.8885,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,0-5cm,0,5,phh2o,pH,6.3,6.4,6.6,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,5-15cm,5,15,clay,%,32.5,34.3089,35.9404,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,5-15cm,5,15,sand,%,18.8693,19.0437,20.7942,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,5-15cm,5,15,silt,%,44.4354,46.2071,47.384,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,5-15cm,5,15,soc,g/kg,20.6374,24.4988,33.5529,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,5-15cm,5,15,bdod,g/cm3,1.2937,1.37,1.38,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,5-15cm,5,15,cfvo,vol %,6.1933,11.5513,12.7355,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,5-15cm,5,15,phh2o,pH,6.6,6.8,6.9,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,15-30cm,15,30,clay,%,31.0208,33.5499,34.9913,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,15-30cm,15,30,sand,%,20.3238,20.8148,21.5801,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,15-30cm,15,30,silt,%,44.4,45.2,48.2813,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,15-30cm,15,30,soc,g/kg,13.6376,18.1536,25.5874,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,15-30cm,15,30,bdod,g/cm3,1.3419,1.38,1.39,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,15-30cm,15,30,cfvo,vol %,6.179,12.6,13.4564,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,15-30cm,15,30,phh2o,pH,6.6,6.7058,6.8642,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,30-60cm,30,60,clay,%,34.9847,37.5756,38.2,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,30-60cm,30,60,sand,%,18.0,18.7,19.4219,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,30-60cm,30,60,silt,%,42.9892,43.9524,46.173,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,30-60cm,30,60,soc,g/kg,5.7802,6.6377,12.9447,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,30-60cm,30,60,bdod,g/cm3,1.46,1.4818,1.5143,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,30-60cm,30,60,cfvo,vol %,9.4086,13.2364,14.907,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,30-60cm,30,60,phh2o,pH,6.7,6.8,6.9,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,60-100cm,60,100,clay,%,35.4842,39.3052,40.3184,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,60-100cm,60,100,sand,%,17.615,18.4063,19.1172,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,60-100cm,60,100,silt,%,40.6406,42.419,45.0546,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,60-100cm,60,100,soc,g/kg,3.3913,4.355,9.0249,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,60-100cm,60,100,bdod,g/cm3,1.51,1.52,1.6125,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,60-100cm,60,100,cfvo,vol %,10.8875,12.9548,18.7352,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,60-100cm,60,100,phh2o,pH,6.7,6.9,7.0,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,100-200cm,100,200,clay,%,35.5,38.31,40.9,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,100-200cm,100,200,sand,%,18.6,19.2836,20.9471,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,100-200cm,100,200,silt,%,38.1046,42.0451,45.4299,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,100-200cm,100,200,soc,g/kg,2.7456,3.7,7.7422,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,100-200cm,100,200,bdod,g/cm3,1.5333,1.54,1.63,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,100-200cm,100,200,cfvo,vol %,11.6158,15.1721,19.6715,23,55.9
+R4S3,Jura alsacien et Alsace Bossue,clay loam / silty clay loam,100-200cm,100,200,phh2o,pH,6.8,7.0,7.0711,23,55.9

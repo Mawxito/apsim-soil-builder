@@ -1,0 +1,6 @@
+region,crop_ha_mask,crop_ha_soilgrid,rel_error_pct,source
+Collines de loess,2556.6,2556.6,-0.0,ble_alsace_10m_cog.tif
+Plaine de l'Ill et du Rhin,910.6,910.6,0.0,ble_alsace_10m_cog.tif
+Collines sous-vosgiennes,394.3,394.3,-0.0,ble_alsace_10m_cog.tif
+Jura alsacien et Alsace Bossue,624.2,624.2,-0.0,ble_alsace_10m_cog.tif
+Massif vosgien,0.0,0.0,,ble_alsace_10m_cog.tif

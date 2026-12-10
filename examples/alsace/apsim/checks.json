@@ -1,0 +1,86 @@
+[
+ {
+  "soil_id": "R1S1",
+  "status": "OK",
+  "errors": [],
+  "warnings": [],
+  "fixes": []
+ },
+ {
+  "soil_id": "R1S2",
+  "status": "OK",
+  "errors": [],
+  "warnings": [],
+  "fixes": []
+ },
+ {
+  "soil_id": "R1S3",
+  "status": "OK",
+  "errors": [],
+  "warnings": [],
+  "fixes": []
+ },
+ {
+  "soil_id": "R1S4",
+  "status": "OK",
+  "errors": [],
+  "warnings": [],
+  "fixes": []
+ },
+ {
+  "soil_id": "R2S1",
+  "status": "OK",
+  "errors": [],
+  "warnings": [],
+  "fixes": []
+ },
+ {
+  "soil_id": "R2S2",
+  "status": "OK",
+  "errors": [],
+  "warnings": [],
+  "fixes": []
+ },
+ {
+  "soil_id": "R3S1",
+  "status": "OK",
+  "errors": [],
+  "warnings": [],
+  "fixes": []
+ },
+ {
+  "soil_id": "R3S2",
+  "status": "OK",
+  "errors": [],
+  "warnings": [],
+  "fixes": []
+ },
+ {
+  "soil_id": "R3S3",
+  "status": "OK",
+  "errors": [],
+  "warnings": [],
+  "fixes": []
+ },
+ {
+  "soil_id": "R4S1",
+  "status": "OK",
+  "errors": [],
+  "warnings": [],
+  "fixes": []
+ },
+ {
+  "soil_id": "R4S2",
+  "status": "OK",
+  "errors": [],
+  "warnings": [],
+  "fixes": []
+ },
+ {
+  "soil_id": "R4S3",
+  "status": "OK",
+  "errors": [],
+  "warnings": [],
+  "fixes": []
+ }
+]

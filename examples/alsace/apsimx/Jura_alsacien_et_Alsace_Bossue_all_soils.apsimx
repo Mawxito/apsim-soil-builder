@@ -1,0 +1,2663 @@
+{
+ "$type": "Models.Core.Simulations, Models",
+ "Version": 168,
+ "Name": "Simulations",
+ "ResourceName": null,
+ "Children": [
+  {
+   "$type": "Models.Core.Simulation, Models",
+   "Descriptors": null,
+   "Name": "Jura_alsacien_et_Alsace_Bossue__R4S1",
+   "ResourceName": null,
+   "Children": [
+    {
+     "$type": "Models.Clock, Models",
+     "Start": "1900-01-01T00:00:00",
+     "End": "2000-12-31T00:00:00",
+     "Name": "Clock",
+     "ResourceName": null,
+     "Children": [],
+     "Enabled": true,
+     "ReadOnly": false
+    },
+    {
+     "$type": "Models.Summary, Models",
+     "Verbosity": 100,
+     "Name": "Summary",
+     "ResourceName": null,
+     "Children": [],
+     "Enabled": true,
+     "ReadOnly": false
+    },
+    {
+     "$type": "Models.Climate.Weather, Models",
+     "ConstantsFile": null,
+     "FileName": "%root%/Examples/WeatherFiles/Dalby.met",
+     "ExcelWorkSheetName": "",
+     "Name": "Weather",
+     "ResourceName": null,
+     "Children": [],
+     "Enabled": true,
+     "ReadOnly": false
+    },
+    {
+     "$type": "Models.Soils.Arbitrator.SoilArbitrator, Models",
+     "Name": "SoilArbitrator",
+     "ResourceName": null,
+     "Children": [],
+     "Enabled": true,
+     "ReadOnly": false
+    },
+    {
+     "$type": "Models.MicroClimate, Models",
+     "a_interception": 0.0,
+     "b_interception": 1.0,
+     "c_interception": 0.0,
+     "d_interception": 0.0,
+     "SoilHeatFluxFraction": 0.4,
+     "MinimumHeightDiffForNewLayer": 0.0,
+     "NightInterceptionFraction": 0.5,
+     "ReferenceHeight": 2.0,
+     "Name": "MicroClimate",
+     "ResourceName": null,
+     "Children": [],
+     "Enabled": true,
+     "ReadOnly": false
+    },
+    {
+     "$type": "Models.Core.Zone, Models",
+     "Area": 1.0,
+     "Slope": 0.0,
+     "AspectAngle": 0.0,
+     "Altitude": 50.0,
+     "Name": "Field",
+     "ResourceName": null,
+     "Children": [
+      {
+       "$type": "Models.Report, Models",
+       "VariableNames": [
+        "[Clock].Today",
+        "[Wheat].LAI",
+        "[Wheat].Phenology.Zadok.Stage",
+        "[Wheat].Phenology.CurrentStageName",
+        "[Wheat].AboveGround.Wt",
+        "[Wheat].AboveGround.N",
+        "[Wheat].Grain.Total.Wt*10 as Yield",
+        "[Wheat].Grain.Protein",
+        "[Wheat].Grain.Size",
+        "[Wheat].Grain.Number",
+        "[Wheat].Grain.Total.Wt",
+        "[Wheat].Grain.Total.N",
+        "[Wheat].Total.Wt"
+       ],
+       "EventNames": [
+        "[Wheat].Harvesting"
+       ],
+       "GroupByVariableName": null,
+       "Name": "Report",
+       "ResourceName": null,
+       "Children": [],
+       "Enabled": true,
+       "ReadOnly": false
+      },
+      {
+       "$type": "Models.Fertiliser, Models",
+       "Name": "Fertiliser",
+       "ResourceName": "Fertiliser",
+       "Children": [],
+       "Enabled": true,
+       "ReadOnly": false
+      },
+      {
+       "$type": "Models.Soils.Soil, Models",
+       "RecordNumber": 0,
+       "ASCOrder": null,
+       "ASCSubOrder": null,
+       "SoilType": "silty clay loam / silty clay loam",
+       "LocalName": "R4S1",
+       "Site": "Jura alsacien et Alsace Bossue",
+       "NearestTown": null,
+       "Region": "Jura alsacien et Alsace Bossue",
+       "State": null,
+       "Country": "France",
+       "NaturalVegetation": null,
+       "ApsoilNumber": null,
+       "Latitude": 48.5125,
+       "Longitude": 7.2094,
+       "LocationAccuracy": "crop-weighted centroid of the soil class",
+       "YearOfSampling": 0,
+       "DataSource": "SoilGrids 2.0 (ISRIC, 250 m, mean); crop-weighted median of the soil class under the crop mask; study 'study'",
+       "Comments": "PTF rosetta3 (region 'Europe', DUL 33 kPa); ensemble rosetta3, hypres_1999, saxton_rawls_2006; difficult soil: none; crop weight 0.738. Non-PTF parameters are defaults to calibrate (see traceability.json). soil_builder.",
+       "Name": "Soil",
+       "ResourceName": null,
+       "Children": [
+        {
+         "$type": "Models.Soils.Physical, Models",
+         "Thickness": [
+          50.0,
+          100.0,
+          150.0,
+          300.0,
+          400.0,
+          1000.0
+         ],
+         "ParticleSizeClay": [
+          33.4,
+          34.7,
+          34.2,
+          36.6,
+          37.4,
+          37.1
+         ],
+         "ParticleSizeSand": [
+          17.9,
+          16.5,
+          17.4,
+          16.2,
+          15.7,
+          16.8
+         ],
+         "ParticleSizeSilt": [
+          48.7,
+          48.8,
+          48.4,
+          47.2,
+          46.8,
+          46.1
+         ],
+         "Rocks": [
+          0.109,
+          0.119,
+          0.129,
+          0.133,
+          0.15,
+          0.169
+         ],
+         "Texture": null,
+         "BD": [
+          1.29,
+          1.35,
+          1.37,
+          1.49,
+          1.53,
+          1.55
+         ],
+         "AirDry": [
+          0.086,
+          0.087,
+          0.138,
+          0.178,
+          0.18,
+          0.179
+         ],
+         "LL15": [
+          0.171,
+          0.174,
+          0.172,
+          0.178,
+          0.18,
+          0.179
+         ],
+         "DUL": [
+          0.363,
+          0.355,
+          0.349,
+          0.333,
+          0.327,
+          0.323
+         ],
+         "SAT": [
+          0.462,
+          0.449,
+          0.443,
+          0.416,
+          0.407,
+          0.4
+         ],
+         "KS": [
+          174.899,
+          123.554,
+          112.19,
+          57.644,
+          46.374,
+          42.431
+         ],
+         "BDMetadata": null,
+         "AirDryMetadata": null,
+         "LL15Metadata": null,
+         "DULMetadata": null,
+         "SATMetadata": null,
+         "KSMetadata": null,
+         "RocksMetadata": null,
+         "TextureMetadata": null,
+         "ParticleSizeSandMetadata": null,
+         "ParticleSizeSiltMetadata": null,
+         "ParticleSizeClayMetadata": null,
+         "Name": "Physical",
+         "ResourceName": null,
+         "Children": [
+          {
+           "$type": "Models.Soils.SoilCrop, Models",
+           "LL": [
+            0.171,
+            0.174,
+            0.172,
+            0.178,
+            0.18,
+            0.179
+           ],
+           "KL": [
+            0.06,
+            0.06,
+            0.06,
+            0.06,
+            0.04,
+            0.015
+           ],
+           "XF": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+           ],
+           "LLMetadata": null,
+           "KLMetadata": null,
+           "XFMetadata": null,
+           "Name": "WheatSoil",
+           "ResourceName": null,
+           "Children": [],
+           "Enabled": true,
+           "ReadOnly": false
+          }
+         ],
+         "Enabled": true,
+         "ReadOnly": false
+        },
+        {
+         "$type": "Models.WaterModel.WaterBalance, Models",
+         "SummerDate": "1-May",
+         "SummerU": 5.0,
+         "SummerCona": 5.0,
+         "WinterDate": "1-Oct",
+         "WinterU": 5.0,
+         "WinterCona": 5.0,
+         "DiffusConst": 40.0,
+         "DiffusSlope": 16.0,
+         "Salb": 0.12,
+         "CN2Bare": 73.0,
+         "CNRed": 20.0,
+         "CNCov": 0.8,
+         "DischargeWidth": "NaN",
+         "CatchmentArea": "NaN",
+         "PSIDul": -100.0,
+         "Thickness": [
+          50.0,
+          100.0,
+          150.0,
+          300.0,
+          400.0,
+          1000.0
+         ],
+         "SWCON": [
+          0.3,
+          0.3,
+          0.3,
+          0.3,
+          0.3,
+          0.3
+         ],
+         "KLAT": null,
+         "Name": "SoilWater",
+         "ResourceName": "WaterBalance",
+         "Children": [],
+         "Enabled": true,
+         "ReadOnly": false
+        },
+        {
+         "$type": "Models.Soils.Organic, Models",
+         "FOMCNRatio": 40.0,
+         "Thickness": [
+          50.0,
+          100.0,
+          150.0,
+          300.0,
+          400.0,
+          1000.0
+         ],
+         "Carbon": [
+          2.561,
+          2.561,
+          2.561,
+          0.63,
+          0.42,
+          0.32
+         ],
+         "CarbonUnits": 0,
+         "SoilCNRatio": [
+          12.0,
+          12.0,
+          12.0,
+          12.0,
+          12.0,
+          12.0
+         ],
+         "FBiom": [
+          0.04,
+          0.037,
+          0.02,
+          0.02,
+          0.018,
+          0.01
+         ],
+         "FInert": [
+          0.4,
+          0.433,
+          0.6,
+          0.8,
+          1.0,
+          1.0
+         ],
+         "FOM": [
+          347.1,
+          333.0,
+          270.3,
+          164.0,
+          91.5,
+          28.5
+         ],
+         "CarbonMetadata": null,
+         "FOMMetadata": null,
+         "Name": "Organic",
+         "ResourceName": null,
+         "Children": [],
+         "Enabled": true,
+         "ReadOnly": false
+        },
+        {
+         "$type": "Models.Soils.Chemical, Models",
+         "Thickness": [
+          50.0,
+          100.0,
+          150.0,
+          300.0,
+          400.0,
+          1000.0
+         ],
+         "PH": [
+          6.4,
+          6.8,
+          6.7,
+          6.7,
+          6.9,
+          6.9
+         ],
+         "PHUnits": 0,
+         "EC": null,
+         "ESP": null,
+         "CEC": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         "ECMetadata": null,
+         "CLMetadata": null,
+         "ESPMetadata": null,
+         "PHMetadata": null,
+         "Name": "Chemical",
+         "ResourceName": null,
+         "Children": [],
+         "Enabled": true,
+         "ReadOnly": false
+        },
+        {
+         "$type": "Models.Soils.Water, Models",
+         "Thickness": [
+          50.0,
+          100.0,
+          150.0,
+          300.0,
+          400.0,
+          1000.0
+         ],
+         "InitialValues": [
+          0.363,
+          0.355,
+          0.349,
+          0.333,
+          0.327,
+          0.323
+         ],
+         "InitialPAWmm": 303.6,
+         "RelativeTo": "LL15",
+         "FilledFromTop": false,
+         "Name": "Water",
+         "ResourceName": null,
+         "Children": [],
+         "Enabled": true,
+         "ReadOnly": false
+        },
+        {
+         "$type": "Models.Soils.CERESSoilTemperature, Models",
+         "Name": "Temperature",
+         "ResourceName": null,
+         "Children": [],
+         "Enabled": true,
+         "ReadOnly": false
+        },
+        {
+         "$type": "Models.Soils.Nutrients.Nutrient, Models",
+         "Name": "Nutrient",
+         "ResourceName": "Nutrient",
+         "Children": [],
+         "Enabled": true,
+         "ReadOnly": false
+        },
+        {
+         "$type": "Models.Soils.Solute, Models",
+         "Thickness": [
+          50.0,
+          100.0,
+          150.0,
+          300.0,
+          400.0,
+          1000.0
+         ],
+         "InitialValues": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+         ],
+         "InitialValuesUnits": 0,
+         "WaterTableConcentration": 0.0,
+         "D0": 0.0,
+         "Exco": null,
+         "FIP": null,
+         "DepthConstant": 0.0,
+         "MaxDepthSoluteAccessible": 0.0,
+         "RunoffEffectivenessAtMovingSolute": 0.0,
+         "MaxEffectiveRunoff": 0.0,
+         "Name": "NO3",
+         "ResourceName": null,
+         "Children": [],
+         "Enabled": true,
+         "ReadOnly": false
+        },
+        {
+         "$type": "Models.Soils.Solute, Models",
+         "Thickness": [
+          50.0,
+          100.0,
+          150.0,
+          300.0,
+          400.0,
+          1000.0
+         ],
+         "InitialValues": [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+         ],
+         "InitialValuesUnits": 0,
+         "WaterTableConcentration": 0.0,
+         "D0": 0.0,
+         "Exco": null,
+         "FIP": null,
+         "DepthConstant": 0.0,
+         "MaxDepthSoluteAccessible": 0.0,
+         "RunoffEffectivenessAtMovingSolute": 0.0,
+         "MaxEffectiveRunoff": 0.0,
+         "Name": "NH4",
+         "ResourceName": null,
+         "Children": [],
+         "Enabled": true,
+         "ReadOnly": false
+        },
+        {
+         "$type": "Models.Soils.Solute, Models",
+         "Thickness": [
+          50.0,
+          100.0,
+          150.0,
+          300.0,
+          400.0,
+          1000.0
+         ],
+         "InitialValues": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+         ],
+         "InitialValuesUnits": 1,
+         "WaterTableConcentration": 0.0,
+         "D0": 0.0,
+         "Exco": null,
+         "FIP": null,
+         "DepthConstant": 0.0,
+         "MaxDepthSoluteAccessible": 0.0,
+         "RunoffEffectivenessAtMovingSolute": 0.0,
+         "MaxEffectiveRunoff": 0.0,
+         "Name": "Urea",
+         "ResourceName": null,
+         "Children": [],
+         "Enabled": true,
+         "ReadOnly": false
+        }
+       ],
+       "Enabled": true,
+       "ReadOnly": false
+      },
+      {
+       "$type": "Models.Surface.SurfaceOrganicMatter, Models",
+       "SurfOM": [],
+       "Canopies": [],
+       "InitialResidueName": "wheat_stubble",
+       "InitialResidueType": "wheat",
+       "InitialResidueMass": 500.0,
+       "InitialStandingFraction": 0.0,
+       "InitialCPR": 0.0,
+       "InitialCNR": 100.0,
+       "Name": "SurfaceOrganicMatter",
+       "ResourceName": "SurfaceOrganicMatter",
+       "Children": [],
+       "Enabled": true,
+       "ReadOnly": false
+      },
+      {
+       "$type": "Models.PMF.Plant, Models",
+       "Name": "Wheat",
+       "ResourceName": "Wheat",
+       "Children": [],
+       "Enabled": true,
+       "ReadOnly": false
+      },
+      {
+       "$type": "Models.Manager, Models",
+       "CodeArray": [
+        "using Models.Interfaces;",
+        "using APSIM.Shared.Utilities;",
+        "using Models.Utilities;",
+        "using Models.Soils;",
+        "using Models.PMF;",
+        "using Models.Core;",
+        "using System;",
+        "using System.Linq;",
+        "using Models.Climate;",
+        "",
+        "namespace Models",
+        "{",
+        "    [Serializable]",
+        "    public class Script : Model",
+        "    {",
+        "        [Link] private Clock Clock;",
+        "        [Link] private Fertiliser Fertiliser;",
+        "        [Link] private Summary Summary;",
+        "        [Link] private Soil Soil;",
+        "        private Accumulator accumulatedRain;",
+        "        [Link]",
+        "        private ISoilWater waterBalance;",
+        "        ",
+        "        [Description(\"Crop\")]",
+        "        public IPlant Crop { get; set; }",
+        "",
+        "        [Description(\"Start of sowing window (d-mmm)\")]",
+        "        public string StartDate { get; set; }",
+        "",
+        "        [Description(\"End of sowing window (d-mmm)\")]",
+        "        public string EndDate { get; set; }",
+        "",
+        "        [Description(\"Minimum extractable soil water for sowing (mm)\")]",
+        "        public double MinESW { get; set; }",
+        "",
+        "        [Description(\"Accumulated rainfall required for sowing (mm)\")]",
+        "        public double MinRain { get; set; }",
+        "",
+        "        [Description(\"Duration of rainfall accumulation (d)\")]",
+        "        public int RainDays { get; set; }",
+        "",
+        "        [Display(Type = DisplayType.CultivarName)]",
+        "        [Description(\"Cultivar to be sown\")]",
+        "        public string CultivarName { get; set; }",
+        "",
+        "        [Description(\"Sowing depth (mm)\")]",
+        "        public double SowingDepth { get; set; }",
+        "",
+        "        [Description(\"Row spacing (mm)\")]",
+        "        public double RowSpacing { get; set; }",
+        "",
+        "        [Description(\"Plant population (/m2)\")]",
+        "        public double Population { get; set; }",
+        "        ",
+        "        ",
+        "        [EventSubscribe(\"StartOfSimulation\")]",
+        "        private void OnSimulationCommencing(object sender, EventArgs e)",
+        "        {",
+        "            accumulatedRain = new Accumulator(this, \"[Weather].Rain\", RainDays);",
+        "        }",
+        "",
+        "        [EventSubscribe(\"DoManagement\")]",
+        "        private void OnDoManagement(object sender, EventArgs e)",
+        "        {",
+        "            accumulatedRain.Update();",
+        "            ",
+        "            if (DateUtilities.WithinDates(StartDate, Clock.Today, EndDate) &&",
+        "                !Crop.IsAlive &&",
+        "                MathUtilities.Sum(waterBalance.ESW) > MinESW &&",
+        "                accumulatedRain.Sum > MinRain)",
+        "            {",
+        "                Crop.Sow(population: Population, cultivar: CultivarName, depth: SowingDepth, rowSpacing: RowSpacing);    ",
+        "            }",
+        "        }",
+        "    }",
+        "}"
+       ],
+       "Parameters": [
+        {
+         "Key": "Crop",
+         "Value": "Wheat"
+        },
+        {
+         "Key": "StartDate",
+         "Value": "1-may"
+        },
+        {
+         "Key": "EndDate",
+         "Value": "10-jul"
+        },
+        {
+         "Key": "MinESW",
+         "Value": "100.0"
+        },
+        {
+         "Key": "MinRain",
+         "Value": "25.0"
+        },
+        {
+         "Key": "RainDays",
+         "Value": "7"
+        },
+        {
+         "Key": "CultivarName",
+         "Value": "Hartog"
+        },
+        {
+         "Key": "SowingDepth",
+         "Value": "30.0"
+        },
+        {
+         "Key": "RowSpacing",
+         "Value": "250.0"
+        },
+        {
+         "Key": "Population",
+         "Value": "120.0"
+        }
+       ],
+       "Name": "Sow using a variable rule",
+       "ResourceName": null,
+       "Children": [],
+       "Enabled": true,
+       "ReadOnly": false
+      },
+      {
+       "$type": "Models.Manager, Models",
+       "CodeArray": [
+        "using Models.Soils;",
+        "using System;",
+        "using System.Linq;",
+        "using Models.Core;",
+        "using Models.PMF;",
+        "namespace Models",
+        "{",
+        "    [Serializable]",
+        "    public class Script : Model",
+        "    {",
+        "        [Link] Clock Clock;",
+        "        [Link] Fertiliser Fertiliser;",
+        "        ",
+        "        [Description(\"Crop to be fertilised\")]",
+        "        public IPlant Crop { get; set; }",
+        "",
+        "        [Description(\"Type of fertiliser to apply? \")] ",
+        "        public Fertiliser.Types FertiliserType { get; set; }",
+        "    ",
+        "        [Description(\"Amount of fertiliser to be applied (kg/ha)\")]",
+        "        public double Amount { get; set; }",
+        "        ",
+        "        [EventSubscribe(\"Sowing\")]",
+        "        private void OnSowing(object sender, EventArgs e)",
+        "        {",
+        "            Model crop = sender as Model;",
+        "            if (Crop != null && crop.Name.ToLower() == (Crop as IModel).Name.ToLower())",
+        "                Fertiliser.Apply(Amount: Amount, Type: FertiliserType);",
+        "        }",
+        "    }",
+        "}"
+       ],
+       "Parameters": [
+        {
+         "Key": "Crop",
+         "Value": "Wheat"
+        },
+        {
+         "Key": "FertiliserType",
+         "Value": "NO3N"
+        },
+        {
+         "Key": "Amount",
+         "Value": "160.0"
+        }
+       ],
+       "Name": "Fertilise at sowing",
+       "ResourceName": null,
+       "Children": [],
+       "Enabled": true,
+       "ReadOnly": false
+      },
+      {
+       "$type": "Models.Manager, Models",
+       "CodeArray": [
+        "using APSIM.Shared.Utilities;",
+        "using Models.Utilities;",
+        "using Models.Soils;",
+        "using Models.PMF;",
+        "using Models.Core;",
+        "using System;",
+        "using System.Linq;",
+        "",
+        "namespace Models",
+        "{",
+        "    [Serializable] ",
+        "    public class Script : Model",
+        "    {",
+        "        [Description(\"Crop\")]",
+        "        public IPlant Crop { get; set; }",
+        "        ",
+        "        [EventSubscribe(\"DoManagement\")]",
+        "        private void OnDoManagement(object sender, EventArgs e)",
+        "        {",
+        "            if (Crop.IsReadyForHarvesting)",
+        "            {",
+        "                Crop.Harvest();",
+        "                Crop.EndCrop();",
+        "            }",
+        "        }",
+        "    }",
+        "}",
+        "       "
+       ],
+       "Parameters": [
+        {
+         "Key": "Crop",
+         "Value": "Wheat"
+        }
+       ],
+       "Name": "Harvest",
+       "ResourceName": null,
+       "Children": [],
+       "Enabled": true,
+       "ReadOnly": false
+      }
+     ],
+     "Enabled": true,
+     "ReadOnly": false
+    },
+    {
+     "$type": "Models.Graph, Models",
+     "Caption": null,
+     "Axis": [
+      {
+       "$type": "APSIM.Shared.Graphing.Axis, APSIM.Shared",
+       "Title": "Date",
+       "Position": 3,
+       "Inverted": false,
+       "CrossesAtZero": false,
+       "Minimum": null,
+       "Maximum": null,
+       "Interval": null
+      },
+      {
+       "$type": "APSIM.Shared.Graphing.Axis, APSIM.Shared",
+       "Title": null,
+       "Position": 0,
+       "Inverted": false,
+       "CrossesAtZero": false,
+       "Minimum": null,
+       "Maximum": null,
+       "Interval": null
+      }
+     ],
+     "LegendPosition": 0,
+     "LegendOrientation": 0,
+     "AnnotationLocation": 0,
+     "DisabledSeries": null,
+     "LegendOutsideGraph": false,
+     "Name": "Graph",
+     "ResourceName": null,
+     "Children": [
+      {
+       "$type": "Models.Series, Models",
+       "Type": 1,
+       "XAxis": 3,
+       "YAxis": 0,
+       "ColourArgb": -16777216,
+       "FactorToVaryColours": null,
+       "FactorToVaryMarkers": null,
+       "FactorToVaryLines": null,
+       "Marker": 0,
+       "MarkerSize": 0,
+       "Line": 0,
+       "LineThickness": 0,
+       "TableName": "Report",
+       "XFieldName": "Clock.Today",
+       "YFieldName": "Wheat.Grain.Total.Wt",
+       "X2FieldName": null,
+       "Y2FieldName": null,
+       "ShowInLegend": false,
+       "IncludeSeriesNameInLegend": false,
+       "Cumulative": false,
+       "CumulativeX": false,
+       "Filter": null,
+       "Name": "Series",
+       "ResourceName": null,
+       "Children": [],
+       "Enabled": true,
+       "ReadOnly": false
+      }
+     ],
+     "Enabled": true,
+     "ReadOnly": false
+    }
+   ],
+   "Enabled": true,
+   "ReadOnly": false
+  },
+  {
+   "$type": "Models.Core.Simulation, Models",
+   "Descriptors": null,
+   "Name": "Jura_alsacien_et_Alsace_Bossue__R4S2",
+   "ResourceName": null,
+   "Children": [
+    {
+     "$type": "Models.Clock, Models",
+     "Start": "1900-01-01T00:00:00",
+     "End": "2000-12-31T00:00:00",
+     "Name": "Clock",
+     "ResourceName": null,
+     "Children": [],
+     "Enabled": true,
+     "ReadOnly": false
+    },
+    {
+     "$type": "Models.Summary, Models",
+     "Verbosity": 100,
+     "Name": "Summary",
+     "ResourceName": null,
+     "Children": [],
+     "Enabled": true,
+     "ReadOnly": false
+    },
+    {
+     "$type": "Models.Climate.Weather, Models",
+     "ConstantsFile": null,
+     "FileName": "%root%/Examples/WeatherFiles/Dalby.met",
+     "ExcelWorkSheetName": "",
+     "Name": "Weather",
+     "ResourceName": null,
+     "Children": [],
+     "Enabled": true,
+     "ReadOnly": false
+    },
+    {
+     "$type": "Models.Soils.Arbitrator.SoilArbitrator, Models",
+     "Name": "SoilArbitrator",
+     "ResourceName": null,
+     "Children": [],
+     "Enabled": true,
+     "ReadOnly": false
+    },
+    {
+     "$type": "Models.MicroClimate, Models",
+     "a_interception": 0.0,
+     "b_interception": 1.0,
+     "c_interception": 0.0,
+     "d_interception": 0.0,
+     "SoilHeatFluxFraction": 0.4,
+     "MinimumHeightDiffForNewLayer": 0.0,
+     "NightInterceptionFraction": 0.5,
+     "ReferenceHeight": 2.0,
+     "Name": "MicroClimate",
+     "ResourceName": null,
+     "Children": [],
+     "Enabled": true,
+     "ReadOnly": false
+    },
+    {
+     "$type": "Models.Core.Zone, Models",
+     "Area": 1.0,
+     "Slope": 0.0,
+     "AspectAngle": 0.0,
+     "Altitude": 50.0,
+     "Name": "Field",
+     "ResourceName": null,
+     "Children": [
+      {
+       "$type": "Models.Report, Models",
+       "VariableNames": [
+        "[Clock].Today",
+        "[Wheat].LAI",
+        "[Wheat].Phenology.Zadok.Stage",
+        "[Wheat].Phenology.CurrentStageName",
+        "[Wheat].AboveGround.Wt",
+        "[Wheat].AboveGround.N",
+        "[Wheat].Grain.Total.Wt*10 as Yield",
+        "[Wheat].Grain.Protein",
+        "[Wheat].Grain.Size",
+        "[Wheat].Grain.Number",
+        "[Wheat].Grain.Total.Wt",
+        "[Wheat].Grain.Total.N",
+        "[Wheat].Total.Wt"
+       ],
+       "EventNames": [
+        "[Wheat].Harvesting"
+       ],
+       "GroupByVariableName": null,
+       "Name": "Report",
+       "ResourceName": null,
+       "Children": [],
+       "Enabled": true,
+       "ReadOnly": false
+      },
+      {
+       "$type": "Models.Fertiliser, Models",
+       "Name": "Fertiliser",
+       "ResourceName": "Fertiliser",
+       "Children": [],
+       "Enabled": true,
+       "ReadOnly": false
+      },
+      {
+       "$type": "Models.Soils.Soil, Models",
+       "RecordNumber": 0,
+       "ASCOrder": null,
+       "ASCSubOrder": null,
+       "SoilType": "silty clay loam / silty clay",
+       "LocalName": "R4S2",
+       "Site": "Jura alsacien et Alsace Bossue",
+       "NearestTown": null,
+       "Region": "Jura alsacien et Alsace Bossue",
+       "State": null,
+       "Country": "France",
+       "NaturalVegetation": null,
+       "ApsoilNumber": null,
+       "Latitude": 48.9054,
+       "Longitude": 7.15,
+       "LocationAccuracy": "crop-weighted centroid of the soil class",
+       "YearOfSampling": 0,
+       "DataSource": "SoilGrids 2.0 (ISRIC, 250 m, mean); crop-weighted median of the soil class under the crop mask; study 'study'",
+       "Comments": "PTF rosetta3 (region 'Europe', DUL 33 kPa); ensemble rosetta3, hypres_1999, saxton_rawls_2006; difficult soil: none; crop weight 0.150. Non-PTF parameters are defaults to calibrate (see traceability.json). soil_builder.",
+       "Name": "Soil",
+       "ResourceName": null,
+       "Children": [
+        {
+         "$type": "Models.Soils.Physical, Models",
+         "Thickness": [
+          50.0,
+          100.0,
+          150.0,
+          300.0,
+          400.0,
+          1000.0
+         ],
+         "ParticleSizeClay": [
+          34.4,
+          35.8,
+          34.9,
+          40.1,
+          41.5,
+          41.4
+         ],
+         "ParticleSizeSand": [
+          18.4,
+          16.3,
+          17.4,
+          15.4,
+          14.3,
+          14.9
+         ],
+         "ParticleSizeSilt": [
+          47.2,
+          48.0,
+          47.8,
+          44.5,
+          44.3,
+          43.7
+         ],
+         "Rocks": [
+          0.115,
+          0.122,
+          0.14,
+          0.163,
+          0.202,
+          0.216
+         ],
+         "Texture": null,
+         "BD": [
+          1.29,
+          1.35,
+          1.36,
+          1.47,
+          1.5,
+          1.54
+         ],
+         "AirDry": [
+          0.087,
+          0.088,
+          0.139,
+          0.187,
+          0.19,
+          0.19
+         ],
+         "LL15": [
+          0.174,
+          0.177,
+          0.174,
+          0.187,
+          0.19,
+          0.19
+         ],
+         "DUL": [
+          0.363,
+          0.356,
+          0.352,
+          0.341,
+          0.339,
+          0.332
+         ],
+         "SAT": [
+          0.464,
+          0.451,
+          0.447,
+          0.428,
+          0.422,
+          0.411
+         ],
+         "KS": [
+          173.787,
+          122.175,
+          117.568,
+          62.493,
+          52.599,
+          43.014
+         ],
+         "BDMetadata": null,
+         "AirDryMetadata": null,
+         "LL15Metadata": null,
+         "DULMetadata": null,
+         "SATMetadata": null,
+         "KSMetadata": null,
+         "RocksMetadata": null,
+         "TextureMetadata": null,
+         "ParticleSizeSandMetadata": null,
+         "ParticleSizeSiltMetadata": null,
+         "ParticleSizeClayMetadata": null,
+         "Name": "Physical",
+         "ResourceName": null,
+         "Children": [
+          {
+           "$type": "Models.Soils.SoilCrop, Models",
+           "LL": [
+            0.174,
+            0.177,
+            0.174,
+            0.187,
+            0.19,
+            0.19
+           ],
+           "KL": [
+            0.06,
+            0.06,
+            0.06,
+            0.06,
+            0.04,
+            0.015
+           ],
+           "XF": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+           ],
+           "LLMetadata": null,
+           "KLMetadata": null,
+           "XFMetadata": null,
+           "Name": "WheatSoil",
+           "ResourceName": null,
+           "Children": [],
+           "Enabled": true,
+           "ReadOnly": false
+          }
+         ],
+         "Enabled": true,
+         "ReadOnly": false
+        },
+        {
+         "$type": "Models.WaterModel.WaterBalance, Models",
+         "SummerDate": "1-May",
+         "SummerU": 5.0,
+         "SummerCona": 5.0,
+         "WinterDate": "1-Oct",
+         "WinterU": 5.0,
+         "WinterCona": 5.0,
+         "DiffusConst": 40.0,
+         "DiffusSlope": 16.0,
+         "Salb": 0.12,
+         "CN2Bare": 73.0,
+         "CNRed": 20.0,
+         "CNCov": 0.8,
+         "DischargeWidth": "NaN",
+         "CatchmentArea": "NaN",
+         "PSIDul": -100.0,
+         "Thickness": [
+          50.0,
+          100.0,
+          150.0,
+          300.0,
+          400.0,
+          1000.0
+         ],
+         "SWCON": [
+          0.3,
+          0.3,
+          0.3,
+          0.3,
+          0.3,
+          0.3
+         ],
+         "KLAT": null,
+         "Name": "SoilWater",
+         "ResourceName": "WaterBalance",
+         "Children": [],
+         "Enabled": true,
+         "ReadOnly": false
+        },
+        {
+         "$type": "Models.Soils.Organic, Models",
+         "FOMCNRatio": 40.0,
+         "Thickness": [
+          50.0,
+          100.0,
+          150.0,
+          300.0,
+          400.0,
+          1000.0
+         ],
+         "Carbon": [
+          2.465,
+          2.465,
+          2.465,
+          0.59,
+          0.374,
+          0.29
+         ],
+         "CarbonUnits": 0,
+         "SoilCNRatio": [
+          12.0,
+          12.0,
+          12.0,
+          12.0,
+          12.0,
+          12.0
+         ],
+         "FBiom": [
+          0.04,
+          0.037,
+          0.02,
+          0.02,
+          0.018,
+          0.01
+         ],
+         "FInert": [
+          0.4,
+          0.433,
+          0.6,
+          0.8,
+          1.0,
+          1.0
+         ],
+         "FOM": [
+          347.1,
+          333.0,
+          270.3,
+          164.0,
+          91.5,
+          28.5
+         ],
+         "CarbonMetadata": null,
+         "FOMMetadata": null,
+         "Name": "Organic",
+         "ResourceName": null,
+         "Children": [],
+         "Enabled": true,
+         "ReadOnly": false
+        },
+        {
+         "$type": "Models.Soils.Chemical, Models",
+         "Thickness": [
+          50.0,
+          100.0,
+          150.0,
+          300.0,
+          400.0,
+          1000.0
+         ],
+         "PH": [
+          6.4,
+          6.8,
+          6.8,
+          6.8,
+          7.0,
+          7.1
+         ],
+         "PHUnits": 0,
+         "EC": null,
+         "ESP": null,
+         "CEC": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         "ECMetadata": null,
+         "CLMetadata": null,
+         "ESPMetadata": null,
+         "PHMetadata": null,
+         "Name": "Chemical",
+         "ResourceName": null,
+         "Children": [],
+         "Enabled": true,
+         "ReadOnly": false
+        },
+        {
+         "$type": "Models.Soils.Water, Models",
+         "Thickness": [
+          50.0,
+          100.0,
+          150.0,
+          300.0,
+          400.0,
+          1000.0
+         ],
+         "InitialValues": [
+          0.363,
+          0.356,
+          0.352,
+          0.341,
+          0.339,
+          0.332
+         ],
+         "InitialPAWmm": 301.9,
+         "RelativeTo": "LL15",
+         "FilledFromTop": false,
+         "Name": "Water",
+         "ResourceName": null,
+         "Children": [],
+         "Enabled": true,
+         "ReadOnly": false
+        },
+        {
+         "$type": "Models.Soils.CERESSoilTemperature, Models",
+         "Name": "Temperature",
+         "ResourceName": null,
+         "Children": [],
+         "Enabled": true,
+         "ReadOnly": false
+        },
+        {
+         "$type": "Models.Soils.Nutrients.Nutrient, Models",
+         "Name": "Nutrient",
+         "ResourceName": "Nutrient",
+         "Children": [],
+         "Enabled": true,
+         "ReadOnly": false
+        },
+        {
+         "$type": "Models.Soils.Solute, Models",
+         "Thickness": [
+          50.0,
+          100.0,
+          150.0,
+          300.0,
+          400.0,
+          1000.0
+         ],
+         "InitialValues": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+         ],
+         "InitialValuesUnits": 0,
+         "WaterTableConcentration": 0.0,
+         "D0": 0.0,
+         "Exco": null,
+         "FIP": null,
+         "DepthConstant": 0.0,
+         "MaxDepthSoluteAccessible": 0.0,
+         "RunoffEffectivenessAtMovingSolute": 0.0,
+         "MaxEffectiveRunoff": 0.0,
+         "Name": "NO3",
+         "ResourceName": null,
+         "Children": [],
+         "Enabled": true,
+         "ReadOnly": false
+        },
+        {
+         "$type": "Models.Soils.Solute, Models",
+         "Thickness": [
+          50.0,
+          100.0,
+          150.0,
+          300.0,
+          400.0,
+          1000.0
+         ],
+         "InitialValues": [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+         ],
+         "InitialValuesUnits": 0,
+         "WaterTableConcentration": 0.0,
+         "D0": 0.0,
+         "Exco": null,
+         "FIP": null,
+         "DepthConstant": 0.0,
+         "MaxDepthSoluteAccessible": 0.0,
+         "RunoffEffectivenessAtMovingSolute": 0.0,
+         "MaxEffectiveRunoff": 0.0,
+         "Name": "NH4",
+         "ResourceName": null,
+         "Children": [],
+         "Enabled": true,
+         "ReadOnly": false
+        },
+        {
+         "$type": "Models.Soils.Solute, Models",
+         "Thickness": [
+          50.0,
+          100.0,
+          150.0,
+          300.0,
+          400.0,
+          1000.0
+         ],
+         "InitialValues": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+         ],
+         "InitialValuesUnits": 1,
+         "WaterTableConcentration": 0.0,
+         "D0": 0.0,
+         "Exco": null,
+         "FIP": null,
+         "DepthConstant": 0.0,
+         "MaxDepthSoluteAccessible": 0.0,
+         "RunoffEffectivenessAtMovingSolute": 0.0,
+         "MaxEffectiveRunoff": 0.0,
+         "Name": "Urea",
+         "ResourceName": null,
+         "Children": [],
+         "Enabled": true,
+         "ReadOnly": false
+        }
+       ],
+       "Enabled": true,
+       "ReadOnly": false
+      },
+      {
+       "$type": "Models.Surface.SurfaceOrganicMatter, Models",
+       "SurfOM": [],
+       "Canopies": [],
+       "InitialResidueName": "wheat_stubble",
+       "InitialResidueType": "wheat",
+       "InitialResidueMass": 500.0,
+       "InitialStandingFraction": 0.0,
+       "InitialCPR": 0.0,
+       "InitialCNR": 100.0,
+       "Name": "SurfaceOrganicMatter",
+       "ResourceName": "SurfaceOrganicMatter",
+       "Children": [],
+       "Enabled": true,
+       "ReadOnly": false
+      },
+      {
+       "$type": "Models.PMF.Plant, Models",
+       "Name": "Wheat",
+       "ResourceName": "Wheat",
+       "Children": [],
+       "Enabled": true,
+       "ReadOnly": false
+      },
+      {
+       "$type": "Models.Manager, Models",
+       "CodeArray": [
+        "using Models.Interfaces;",
+        "using APSIM.Shared.Utilities;",
+        "using Models.Utilities;",
+        "using Models.Soils;",
+        "using Models.PMF;",
+        "using Models.Core;",
+        "using System;",
+        "using System.Linq;",
+        "using Models.Climate;",
+        "",
+        "namespace Models",
+        "{",
+        "    [Serializable]",
+        "    public class Script : Model",
+        "    {",
+        "        [Link] private Clock Clock;",
+        "        [Link] private Fertiliser Fertiliser;",
+        "        [Link] private Summary Summary;",
+        "        [Link] private Soil Soil;",
+        "        private Accumulator accumulatedRain;",
+        "        [Link]",
+        "        private ISoilWater waterBalance;",
+        "        ",
+        "        [Description(\"Crop\")]",
+        "        public IPlant Crop { get; set; }",
+        "",
+        "        [Description(\"Start of sowing window (d-mmm)\")]",
+        "        public string StartDate { get; set; }",
+        "",
+        "        [Description(\"End of sowing window (d-mmm)\")]",
+        "        public string EndDate { get; set; }",
+        "",
+        "        [Description(\"Minimum extractable soil water for sowing (mm)\")]",
+        "        public double MinESW { get; set; }",
+        "",
+        "        [Description(\"Accumulated rainfall required for sowing (mm)\")]",
+        "        public double MinRain { get; set; }",
+        "",
+        "        [Description(\"Duration of rainfall accumulation (d)\")]",
+        "        public int RainDays { get; set; }",
+        "",
+        "        [Display(Type = DisplayType.CultivarName)]",
+        "        [Description(\"Cultivar to be sown\")]",
+        "        public string CultivarName { get; set; }",
+        "",
+        "        [Description(\"Sowing depth (mm)\")]",
+        "        public double SowingDepth { get; set; }",
+        "",
+        "        [Description(\"Row spacing (mm)\")]",
+        "        public double RowSpacing { get; set; }",
+        "",
+        "        [Description(\"Plant population (/m2)\")]",
+        "        public double Population { get; set; }",
+        "        ",
+        "        ",
+        "        [EventSubscribe(\"StartOfSimulation\")]",
+        "        private void OnSimulationCommencing(object sender, EventArgs e)",
+        "        {",
+        "            accumulatedRain = new Accumulator(this, \"[Weather].Rain\", RainDays);",
+        "        }",
+        "",
+        "        [EventSubscribe(\"DoManagement\")]",
+        "        private void OnDoManagement(object sender, EventArgs e)",
+        "        {",
+        "            accumulatedRain.Update();",
+        "            ",
+        "            if (DateUtilities.WithinDates(StartDate, Clock.Today, EndDate) &&",
+        "                !Crop.IsAlive &&",
+        "                MathUtilities.Sum(waterBalance.ESW) > MinESW &&",
+        "                accumulatedRain.Sum > MinRain)",
+        "            {",
+        "                Crop.Sow(population: Population, cultivar: CultivarName, depth: SowingDepth, rowSpacing: RowSpacing);    ",
+        "            }",
+        "        }",
+        "    }",
+        "}"
+       ],
+       "Parameters": [
+        {
+         "Key": "Crop",
+         "Value": "Wheat"
+        },
+        {
+         "Key": "StartDate",
+         "Value": "1-may"
+        },
+        {
+         "Key": "EndDate",
+         "Value": "10-jul"
+        },
+        {
+         "Key": "MinESW",
+         "Value": "100.0"
+        },
+        {
+         "Key": "MinRain",
+         "Value": "25.0"
+        },
+        {
+         "Key": "RainDays",
+         "Value": "7"
+        },
+        {
+         "Key": "CultivarName",
+         "Value": "Hartog"
+        },
+        {
+         "Key": "SowingDepth",
+         "Value": "30.0"
+        },
+        {
+         "Key": "RowSpacing",
+         "Value": "250.0"
+        },
+        {
+         "Key": "Population",
+         "Value": "120.0"
+        }
+       ],
+       "Name": "Sow using a variable rule",
+       "ResourceName": null,
+       "Children": [],
+       "Enabled": true,
+       "ReadOnly": false
+      },
+      {
+       "$type": "Models.Manager, Models",
+       "CodeArray": [
+        "using Models.Soils;",
+        "using System;",
+        "using System.Linq;",
+        "using Models.Core;",
+        "using Models.PMF;",
+        "namespace Models",
+        "{",
+        "    [Serializable]",
+        "    public class Script : Model",
+        "    {",
+        "        [Link] Clock Clock;",
+        "        [Link] Fertiliser Fertiliser;",
+        "        ",
+        "        [Description(\"Crop to be fertilised\")]",
+        "        public IPlant Crop { get; set; }",
+        "",
+        "        [Description(\"Type of fertiliser to apply? \")] ",
+        "        public Fertiliser.Types FertiliserType { get; set; }",
+        "    ",
+        "        [Description(\"Amount of fertiliser to be applied (kg/ha)\")]",
+        "        public double Amount { get; set; }",
+        "        ",
+        "        [EventSubscribe(\"Sowing\")]",
+        "        private void OnSowing(object sender, EventArgs e)",
+        "        {",
+        "            Model crop = sender as Model;",
+        "            if (Crop != null && crop.Name.ToLower() == (Crop as IModel).Name.ToLower())",
+        "                Fertiliser.Apply(Amount: Amount, Type: FertiliserType);",
+        "        }",
+        "    }",
+        "}"
+       ],
+       "Parameters": [
+        {
+         "Key": "Crop",
+         "Value": "Wheat"
+        },
+        {
+         "Key": "FertiliserType",
+         "Value": "NO3N"
+        },
+        {
+         "Key": "Amount",
+         "Value": "160.0"
+        }
+       ],
+       "Name": "Fertilise at sowing",
+       "ResourceName": null,
+       "Children": [],
+       "Enabled": true,
+       "ReadOnly": false
+      },
+      {
+       "$type": "Models.Manager, Models",
+       "CodeArray": [
+        "using APSIM.Shared.Utilities;",
+        "using Models.Utilities;",
+        "using Models.Soils;",
+        "using Models.PMF;",
+        "using Models.Core;",
+        "using System;",
+        "using System.Linq;",
+        "",
+        "namespace Models",
+        "{",
+        "    [Serializable] ",
+        "    public class Script : Model",
+        "    {",
+        "        [Description(\"Crop\")]",
+        "        public IPlant Crop { get; set; }",
+        "        ",
+        "        [EventSubscribe(\"DoManagement\")]",
+        "        private void OnDoManagement(object sender, EventArgs e)",
+        "        {",
+        "            if (Crop.IsReadyForHarvesting)",
+        "            {",
+        "                Crop.Harvest();",
+        "                Crop.EndCrop();",
+        "            }",
+        "        }",
+        "    }",
+        "}",
+        "       "
+       ],
+       "Parameters": [
+        {
+         "Key": "Crop",
+         "Value": "Wheat"
+        }
+       ],
+       "Name": "Harvest",
+       "ResourceName": null,
+       "Children": [],
+       "Enabled": true,
+       "ReadOnly": false
+      }
+     ],
+     "Enabled": true,
+     "ReadOnly": false
+    },
+    {
+     "$type": "Models.Graph, Models",
+     "Caption": null,
+     "Axis": [
+      {
+       "$type": "APSIM.Shared.Graphing.Axis, APSIM.Shared",
+       "Title": "Date",
+       "Position": 3,
+       "Inverted": false,
+       "CrossesAtZero": false,
+       "Minimum": null,
+       "Maximum": null,
+       "Interval": null
+      },
+      {
+       "$type": "APSIM.Shared.Graphing.Axis, APSIM.Shared",
+       "Title": null,
+       "Position": 0,
+       "Inverted": false,
+       "CrossesAtZero": false,
+       "Minimum": null,
+       "Maximum": null,
+       "Interval": null
+      }
+     ],
+     "LegendPosition": 0,
+     "LegendOrientation": 0,
+     "AnnotationLocation": 0,
+     "DisabledSeries": null,
+     "LegendOutsideGraph": false,
+     "Name": "Graph",
+     "ResourceName": null,
+     "Children": [
+      {
+       "$type": "Models.Series, Models",
+       "Type": 1,
+       "XAxis": 3,
+       "YAxis": 0,
+       "ColourArgb": -16777216,
+       "FactorToVaryColours": null,
+       "FactorToVaryMarkers": null,
+       "FactorToVaryLines": null,
+       "Marker": 0,
+       "MarkerSize": 0,
+       "Line": 0,
+       "LineThickness": 0,
+       "TableName": "Report",
+       "XFieldName": "Clock.Today",
+       "YFieldName": "Wheat.Grain.Total.Wt",
+       "X2FieldName": null,
+       "Y2FieldName": null,
+       "ShowInLegend": false,
+       "IncludeSeriesNameInLegend": false,
+       "Cumulative": false,
+       "CumulativeX": false,
+       "Filter": null,
+       "Name": "Series",
+       "ResourceName": null,
+       "Children": [],
+       "Enabled": true,
+       "ReadOnly": false
+      }
+     ],
+     "Enabled": true,
+     "ReadOnly": false
+    }
+   ],
+   "Enabled": true,
+   "ReadOnly": false
+  },
+  {
+   "$type": "Models.Core.Simulation, Models",
+   "Descriptors": null,
+   "Name": "Jura_alsacien_et_Alsace_Bossue__R4S3",
+   "ResourceName": null,
+   "Children": [
+    {
+     "$type": "Models.Clock, Models",
+     "Start": "1900-01-01T00:00:00",
+     "End": "2000-12-31T00:00:00",
+     "Name": "Clock",
+     "ResourceName": null,
+     "Children": [],
+     "Enabled": true,
+     "ReadOnly": false
+    },
+    {
+     "$type": "Models.Summary, Models",
+     "Verbosity": 100,
+     "Name": "Summary",
+     "ResourceName": null,
+     "Children": [],
+     "Enabled": true,
+     "ReadOnly": false
+    },
+    {
+     "$type": "Models.Climate.Weather, Models",
+     "ConstantsFile": null,
+     "FileName": "%root%/Examples/WeatherFiles/Dalby.met",
+     "ExcelWorkSheetName": "",
+     "Name": "Weather",
+     "ResourceName": null,
+     "Children": [],
+     "Enabled": true,
+     "ReadOnly": false
+    },
+    {
+     "$type": "Models.Soils.Arbitrator.SoilArbitrator, Models",
+     "Name": "SoilArbitrator",
+     "ResourceName": null,
+     "Children": [],
+     "Enabled": true,
+     "ReadOnly": false
+    },
+    {
+     "$type": "Models.MicroClimate, Models",
+     "a_interception": 0.0,
+     "b_interception": 1.0,
+     "c_interception": 0.0,
+     "d_interception": 0.0,
+     "SoilHeatFluxFraction": 0.4,
+     "MinimumHeightDiffForNewLayer": 0.0,
+     "NightInterceptionFraction": 0.5,
+     "ReferenceHeight": 2.0,
+     "Name": "MicroClimate",
+     "ResourceName": null,
+     "Children": [],
+     "Enabled": true,
+     "ReadOnly": false
+    },
+    {
+     "$type": "Models.Core.Zone, Models",
+     "Area": 1.0,
+     "Slope": 0.0,
+     "AspectAngle": 0.0,
+     "Altitude": 50.0,
+     "Name": "Field",
+     "ResourceName": null,
+     "Children": [
+      {
+       "$type": "Models.Report, Models",
+       "VariableNames": [
+        "[Clock].Today",
+        "[Wheat].LAI",
+        "[Wheat].Phenology.Zadok.Stage",
+        "[Wheat].Phenology.CurrentStageName",
+        "[Wheat].AboveGround.Wt",
+        "[Wheat].AboveGround.N",
+        "[Wheat].Grain.Total.Wt*10 as Yield",
+        "[Wheat].Grain.Protein",
+        "[Wheat].Grain.Size",
+        "[Wheat].Grain.Number",
+        "[Wheat].Grain.Total.Wt",
+        "[Wheat].Grain.Total.N",
+        "[Wheat].Total.Wt"
+       ],
+       "EventNames": [
+        "[Wheat].Harvesting"
+       ],
+       "GroupByVariableName": null,
+       "Name": "Report",
+       "ResourceName": null,
+       "Children": [],
+       "Enabled": true,
+       "ReadOnly": false
+      },
+      {
+       "$type": "Models.Fertiliser, Models",
+       "Name": "Fertiliser",
+       "ResourceName": "Fertiliser",
+       "Children": [],
+       "Enabled": true,
+       "ReadOnly": false
+      },
+      {
+       "$type": "Models.Soils.Soil, Models",
+       "RecordNumber": 0,
+       "ASCOrder": null,
+       "ASCSubOrder": null,
+       "SoilType": "clay loam / silty clay loam",
+       "LocalName": "R4S3",
+       "Site": "Jura alsacien et Alsace Bossue",
+       "NearestTown": null,
+       "Region": "Jura alsacien et Alsace Bossue",
+       "State": null,
+       "Country": "France",
+       "NaturalVegetation": null,
+       "ApsoilNumber": null,
+       "Latitude": 48.6688,
+       "Longitude": 7.1962,
+       "LocationAccuracy": "crop-weighted centroid of the soil class",
+       "YearOfSampling": 0,
+       "DataSource": "SoilGrids 2.0 (ISRIC, 250 m, mean); crop-weighted median of the soil class under the crop mask; study 'study'",
+       "Comments": "PTF rosetta3 (region 'Europe', DUL 33 kPa); ensemble rosetta3, hypres_1999, saxton_rawls_2006; difficult soil: none; crop weight 0.112. Non-PTF parameters are defaults to calibrate (see traceability.json). soil_builder.",
+       "Name": "Soil",
+       "ResourceName": null,
+       "Children": [
+        {
+         "$type": "Models.Soils.Physical, Models",
+         "Thickness": [
+          50.0,
+          100.0,
+          150.0,
+          300.0,
+          400.0,
+          1000.0
+         ],
+         "ParticleSizeClay": [
+          33.6,
+          34.5,
+          33.7,
+          37.5,
+          39.3,
+          38.4
+         ],
+         "ParticleSizeSand": [
+          21.2,
+          19.1,
+          20.9,
+          18.7,
+          18.4,
+          19.4
+         ],
+         "ParticleSizeSilt": [
+          45.2,
+          46.4,
+          45.4,
+          43.9,
+          42.4,
+          42.2
+         ],
+         "Rocks": [
+          0.108,
+          0.116,
+          0.126,
+          0.132,
+          0.13,
+          0.152
+         ],
+         "Texture": null,
+         "BD": [
+          1.32,
+          1.37,
+          1.38,
+          1.482,
+          1.52,
+          1.54
+         ],
+         "AirDry": [
+          0.086,
+          0.086,
+          0.137,
+          0.18,
+          0.185,
+          0.183
+         ],
+         "LL15": [
+          0.171,
+          0.173,
+          0.171,
+          0.18,
+          0.185,
+          0.183
+         ],
+         "DUL": [
+          0.353,
+          0.347,
+          0.342,
+          0.333,
+          0.329,
+          0.324
+         ],
+         "SAT": [
+          0.453,
+          0.442,
+          0.438,
+          0.418,
+          0.411,
+          0.404
+         ],
+         "KS": [
+          151.477,
+          113.269,
+          109.764,
+          61.369,
+          49.95,
+          45.684
+         ],
+         "BDMetadata": null,
+         "AirDryMetadata": null,
+         "LL15Metadata": null,
+         "DULMetadata": null,
+         "SATMetadata": null,
+         "KSMetadata": null,
+         "RocksMetadata": null,
+         "TextureMetadata": null,
+         "ParticleSizeSandMetadata": null,
+         "ParticleSizeSiltMetadata": null,
+         "ParticleSizeClayMetadata": null,
+         "Name": "Physical",
+         "ResourceName": null,
+         "Children": [
+          {
+           "$type": "Models.Soils.SoilCrop, Models",
+           "LL": [
+            0.171,
+            0.173,
+            0.171,
+            0.18,
+            0.185,
+            0.183
+           ],
+           "KL": [
+            0.06,
+            0.06,
+            0.06,
+            0.06,
+            0.04,
+            0.015
+           ],
+           "XF": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+           ],
+           "LLMetadata": null,
+           "KLMetadata": null,
+           "XFMetadata": null,
+           "Name": "WheatSoil",
+           "ResourceName": null,
+           "Children": [],
+           "Enabled": true,
+           "ReadOnly": false
+          }
+         ],
+         "Enabled": true,
+         "ReadOnly": false
+        },
+        {
+         "$type": "Models.WaterModel.WaterBalance, Models",
+         "SummerDate": "1-May",
+         "SummerU": 5.0,
+         "SummerCona": 5.0,
+         "WinterDate": "1-Oct",
+         "WinterU": 5.0,
+         "WinterCona": 5.0,
+         "DiffusConst": 40.0,
+         "DiffusSlope": 16.0,
+         "Salb": 0.12,
+         "CN2Bare": 73.0,
+         "CNRed": 20.0,
+         "CNCov": 0.8,
+         "DischargeWidth": "NaN",
+         "CatchmentArea": "NaN",
+         "PSIDul": -100.0,
+         "Thickness": [
+          50.0,
+          100.0,
+          150.0,
+          300.0,
+          400.0,
+          1000.0
+         ],
+         "SWCON": [
+          0.3,
+          0.3,
+          0.3,
+          0.3,
+          0.3,
+          0.3
+         ],
+         "KLAT": null,
+         "Name": "SoilWater",
+         "ResourceName": "WaterBalance",
+         "Children": [],
+         "Enabled": true,
+         "ReadOnly": false
+        },
+        {
+         "$type": "Models.Soils.Organic, Models",
+         "FOMCNRatio": 40.0,
+         "Thickness": [
+          50.0,
+          100.0,
+          150.0,
+          300.0,
+          400.0,
+          1000.0
+         ],
+         "Carbon": [
+          2.659,
+          2.659,
+          2.659,
+          0.664,
+          0.436,
+          0.37
+         ],
+         "CarbonUnits": 0,
+         "SoilCNRatio": [
+          12.0,
+          12.0,
+          12.0,
+          12.0,
+          12.0,
+          12.0
+         ],
+         "FBiom": [
+          0.04,
+          0.037,
+          0.02,
+          0.02,
+          0.018,
+          0.01
+         ],
+         "FInert": [
+          0.4,
+          0.433,
+          0.6,
+          0.8,
+          1.0,
+          1.0
+         ],
+         "FOM": [
+          347.1,
+          333.0,
+          270.3,
+          164.0,
+          91.5,
+          28.5
+         ],
+         "CarbonMetadata": null,
+         "FOMMetadata": null,
+         "Name": "Organic",
+         "ResourceName": null,
+         "Children": [],
+         "Enabled": true,
+         "ReadOnly": false
+        },
+        {
+         "$type": "Models.Soils.Chemical, Models",
+         "Thickness": [
+          50.0,
+          100.0,
+          150.0,
+          300.0,
+          400.0,
+          1000.0
+         ],
+         "PH": [
+          6.4,
+          6.8,
+          6.71,
+          6.8,
+          6.9,
+          7.0
+         ],
+         "PHUnits": 0,
+         "EC": null,
+         "ESP": null,
+         "CEC": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+         ],
+         "ECMetadata": null,
+         "CLMetadata": null,
+         "ESPMetadata": null,
+         "PHMetadata": null,
+         "Name": "Chemical",
+         "ResourceName": null,
+         "Children": [],
+         "Enabled": true,
+         "ReadOnly": false
+        },
+        {
+         "$type": "Models.Soils.Water, Models",
+         "Thickness": [
+          50.0,
+          100.0,
+          150.0,
+          300.0,
+          400.0,
+          1000.0
+         ],
+         "InitialValues": [
+          0.353,
+          0.347,
+          0.342,
+          0.333,
+          0.329,
+          0.324
+         ],
+         "InitialPAWmm": 296.7,
+         "RelativeTo": "LL15",
+         "FilledFromTop": false,
+         "Name": "Water",
+         "ResourceName": null,
+         "Children": [],
+         "Enabled": true,
+         "ReadOnly": false
+        },
+        {
+         "$type": "Models.Soils.CERESSoilTemperature, Models",
+         "Name": "Temperature",
+         "ResourceName": null,
+         "Children": [],
+         "Enabled": true,
+         "ReadOnly": false
+        },
+        {
+         "$type": "Models.Soils.Nutrients.Nutrient, Models",
+         "Name": "Nutrient",
+         "ResourceName": "Nutrient",
+         "Children": [],
+         "Enabled": true,
+         "ReadOnly": false
+        },
+        {
+         "$type": "Models.Soils.Solute, Models",
+         "Thickness": [
+          50.0,
+          100.0,
+          150.0,
+          300.0,
+          400.0,
+          1000.0
+         ],
+         "InitialValues": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+         ],
+         "InitialValuesUnits": 0,
+         "WaterTableConcentration": 0.0,
+         "D0": 0.0,
+         "Exco": null,
+         "FIP": null,
+         "DepthConstant": 0.0,
+         "MaxDepthSoluteAccessible": 0.0,
+         "RunoffEffectivenessAtMovingSolute": 0.0,
+         "MaxEffectiveRunoff": 0.0,
+         "Name": "NO3",
+         "ResourceName": null,
+         "Children": [],
+         "Enabled": true,
+         "ReadOnly": false
+        },
+        {
+         "$type": "Models.Soils.Solute, Models",
+         "Thickness": [
+          50.0,
+          100.0,
+          150.0,
+          300.0,
+          400.0,
+          1000.0
+         ],
+         "InitialValues": [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+         ],
+         "InitialValuesUnits": 0,
+         "WaterTableConcentration": 0.0,
+         "D0": 0.0,
+         "Exco": null,
+         "FIP": null,
+         "DepthConstant": 0.0,
+         "MaxDepthSoluteAccessible": 0.0,
+         "RunoffEffectivenessAtMovingSolute": 0.0,
+         "MaxEffectiveRunoff": 0.0,
+         "Name": "NH4",
+         "ResourceName": null,
+         "Children": [],
+         "Enabled": true,
+         "ReadOnly": false
+        },
+        {
+         "$type": "Models.Soils.Solute, Models",
+         "Thickness": [
+          50.0,
+          100.0,
+          150.0,
+          300.0,
+          400.0,
+          1000.0
+         ],
+         "InitialValues": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+         ],
+         "InitialValuesUnits": 1,
+         "WaterTableConcentration": 0.0,
+         "D0": 0.0,
+         "Exco": null,
+         "FIP": null,
+         "DepthConstant": 0.0,
+         "MaxDepthSoluteAccessible": 0.0,
+         "RunoffEffectivenessAtMovingSolute": 0.0,
+         "MaxEffectiveRunoff": 0.0,
+         "Name": "Urea",
+         "ResourceName": null,
+         "Children": [],
+         "Enabled": true,
+         "ReadOnly": false
+        }
+       ],
+       "Enabled": true,
+       "ReadOnly": false
+      },
+      {
+       "$type": "Models.Surface.SurfaceOrganicMatter, Models",
+       "SurfOM": [],
+       "Canopies": [],
+       "InitialResidueName": "wheat_stubble",
+       "InitialResidueType": "wheat",
+       "InitialResidueMass": 500.0,
+       "InitialStandingFraction": 0.0,
+       "InitialCPR": 0.0,
+       "InitialCNR": 100.0,
+       "Name": "SurfaceOrganicMatter",
+       "ResourceName": "SurfaceOrganicMatter",
+       "Children": [],
+       "Enabled": true,
+       "ReadOnly": false
+      },
+      {
+       "$type": "Models.PMF.Plant, Models",
+       "Name": "Wheat",
+       "ResourceName": "Wheat",
+       "Children": [],
+       "Enabled": true,
+       "ReadOnly": false
+      },
+      {
+       "$type": "Models.Manager, Models",
+       "CodeArray": [
+        "using Models.Interfaces;",
+        "using APSIM.Shared.Utilities;",
+        "using Models.Utilities;",
+        "using Models.Soils;",
+        "using Models.PMF;",
+        "using Models.Core;",
+        "using System;",
+        "using System.Linq;",
+        "using Models.Climate;",
+        "",
+        "namespace Models",
+        "{",
+        "    [Serializable]",
+        "    public class Script : Model",
+        "    {",
+        "        [Link] private Clock Clock;",
+        "        [Link] private Fertiliser Fertiliser;",
+        "        [Link] private Summary Summary;",
+        "        [Link] private Soil Soil;",
+        "        private Accumulator accumulatedRain;",
+        "        [Link]",
+        "        private ISoilWater waterBalance;",
+        "        ",
+        "        [Description(\"Crop\")]",
+        "        public IPlant Crop { get; set; }",
+        "",
+        "        [Description(\"Start of sowing window (d-mmm)\")]",
+        "        public string StartDate { get; set; }",
+        "",
+        "        [Description(\"End of sowing window (d-mmm)\")]",
+        "        public string EndDate { get; set; }",
+        "",
+        "        [Description(\"Minimum extractable soil water for sowing (mm)\")]",
+        "        public double MinESW { get; set; }",
+        "",
+        "        [Description(\"Accumulated rainfall required for sowing (mm)\")]",
+        "        public double MinRain { get; set; }",
+        "",
+        "        [Description(\"Duration of rainfall accumulation (d)\")]",
+        "        public int RainDays { get; set; }",
+        "",
+        "        [Display(Type = DisplayType.CultivarName)]",
+        "        [Description(\"Cultivar to be sown\")]",
+        "        public string CultivarName { get; set; }",
+        "",
+        "        [Description(\"Sowing depth (mm)\")]",
+        "        public double SowingDepth { get; set; }",
+        "",
+        "        [Description(\"Row spacing (mm)\")]",
+        "        public double RowSpacing { get; set; }",
+        "",
+        "        [Description(\"Plant population (/m2)\")]",
+        "        public double Population { get; set; }",
+        "        ",
+        "        ",
+        "        [EventSubscribe(\"StartOfSimulation\")]",
+        "        private void OnSimulationCommencing(object sender, EventArgs e)",
+        "        {",
+        "            accumulatedRain = new Accumulator(this, \"[Weather].Rain\", RainDays);",
+        "        }",
+        "",
+        "        [EventSubscribe(\"DoManagement\")]",
+        "        private void OnDoManagement(object sender, EventArgs e)",
+        "        {",
+        "            accumulatedRain.Update();",
+        "            ",
+        "            if (DateUtilities.WithinDates(StartDate, Clock.Today, EndDate) &&",
+        "                !Crop.IsAlive &&",
+        "                MathUtilities.Sum(waterBalance.ESW) > MinESW &&",
+        "                accumulatedRain.Sum > MinRain)",
+        "            {",
+        "                Crop.Sow(population: Population, cultivar: CultivarName, depth: SowingDepth, rowSpacing: RowSpacing);    ",
+        "            }",
+        "        }",
+        "    }",
+        "}"
+       ],
+       "Parameters": [
+        {
+         "Key": "Crop",
+         "Value": "Wheat"
+        },
+        {
+         "Key": "StartDate",
+         "Value": "1-may"
+        },
+        {
+         "Key": "EndDate",
+         "Value": "10-jul"
+        },
+        {
+         "Key": "MinESW",
+         "Value": "100.0"
+        },
+        {
+         "Key": "MinRain",
+         "Value": "25.0"
+        },
+        {
+         "Key": "RainDays",
+         "Value": "7"
+        },
+        {
+         "Key": "CultivarName",
+         "Value": "Hartog"
+        },
+        {
+         "Key": "SowingDepth",
+         "Value": "30.0"
+        },
+        {
+         "Key": "RowSpacing",
+         "Value": "250.0"
+        },
+        {
+         "Key": "Population",
+         "Value": "120.0"
+        }
+       ],
+       "Name": "Sow using a variable rule",
+       "ResourceName": null,
+       "Children": [],
+       "Enabled": true,
+       "ReadOnly": false
+      },
+      {
+       "$type": "Models.Manager, Models",
+       "CodeArray": [
+        "using Models.Soils;",
+        "using System;",
+        "using System.Linq;",
+        "using Models.Core;",
+        "using Models.PMF;",
+        "namespace Models",
+        "{",
+        "    [Serializable]",
+        "    public class Script : Model",
+        "    {",
+        "        [Link] Clock Clock;",
+        "        [Link] Fertiliser Fertiliser;",
+        "        ",
+        "        [Description(\"Crop to be fertilised\")]",
+        "        public IPlant Crop { get; set; }",
+        "",
+        "        [Description(\"Type of fertiliser to apply? \")] ",
+        "        public Fertiliser.Types FertiliserType { get; set; }",
+        "    ",
+        "        [Description(\"Amount of fertiliser to be applied (kg/ha)\")]",
+        "        public double Amount { get; set; }",
+        "        ",
+        "        [EventSubscribe(\"Sowing\")]",
+        "        private void OnSowing(object sender, EventArgs e)",
+        "        {",
+        "            Model crop = sender as Model;",
+        "            if (Crop != null && crop.Name.ToLower() == (Crop as IModel).Name.ToLower())",
+        "                Fertiliser.Apply(Amount: Amount, Type: FertiliserType);",
+        "        }",
+        "    }",
+        "}"
+       ],
+       "Parameters": [
+        {
+         "Key": "Crop",
+         "Value": "Wheat"
+        },
+        {
+         "Key": "FertiliserType",
+         "Value": "NO3N"
+        },
+        {
+         "Key": "Amount",
+         "Value": "160.0"
+        }
+       ],
+       "Name": "Fertilise at sowing",
+       "ResourceName": null,
+       "Children": [],
+       "Enabled": true,
+       "ReadOnly": false
+      },
+      {
+       "$type": "Models.Manager, Models",
+       "CodeArray": [
+        "using APSIM.Shared.Utilities;",
+        "using Models.Utilities;",
+        "using Models.Soils;",
+        "using Models.PMF;",
+        "using Models.Core;",
+        "using System;",
+        "using System.Linq;",
+        "",
+        "namespace Models",
+        "{",
+        "    [Serializable] ",
+        "    public class Script : Model",
+        "    {",
+        "        [Description(\"Crop\")]",
+        "        public IPlant Crop { get; set; }",
+        "        ",
+        "        [EventSubscribe(\"DoManagement\")]",
+        "        private void OnDoManagement(object sender, EventArgs e)",
+        "        {",
+        "            if (Crop.IsReadyForHarvesting)",
+        "            {",
+        "                Crop.Harvest();",
+        "                Crop.EndCrop();",
+        "            }",
+        "        }",
+        "    }",
+        "}",
+        "       "
+       ],
+       "Parameters": [
+        {
+         "Key": "Crop",
+         "Value": "Wheat"
+        }
+       ],
+       "Name": "Harvest",
+       "ResourceName": null,
+       "Children": [],
+       "Enabled": true,
+       "ReadOnly": false
+      }
+     ],
+     "Enabled": true,
+     "ReadOnly": false
+    },
+    {
+     "$type": "Models.Graph, Models",
+     "Caption": null,
+     "Axis": [
+      {
+       "$type": "APSIM.Shared.Graphing.Axis, APSIM.Shared",
+       "Title": "Date",
+       "Position": 3,
+       "Inverted": false,
+       "CrossesAtZero": false,
+       "Minimum": null,
+       "Maximum": null,
+       "Interval": null
+      },
+      {
+       "$type": "APSIM.Shared.Graphing.Axis, APSIM.Shared",
+       "Title": null,
+       "Position": 0,
+       "Inverted": false,
+       "CrossesAtZero": false,
+       "Minimum": null,
+       "Maximum": null,
+       "Interval": null
+      }
+     ],
+     "LegendPosition": 0,
+     "LegendOrientation": 0,
+     "AnnotationLocation": 0,
+     "DisabledSeries": null,
+     "LegendOutsideGraph": false,
+     "Name": "Graph",
+     "ResourceName": null,
+     "Children": [
+      {
+       "$type": "Models.Series, Models",
+       "Type": 1,
+       "XAxis": 3,
+       "YAxis": 0,
+       "ColourArgb": -16777216,
+       "FactorToVaryColours": null,
+       "FactorToVaryMarkers": null,
+       "FactorToVaryLines": null,
+       "Marker": 0,
+       "MarkerSize": 0,
+       "Line": 0,
+       "LineThickness": 0,
+       "TableName": "Report",
+       "XFieldName": "Clock.Today",
+       "YFieldName": "Wheat.Grain.Total.Wt",
+       "X2FieldName": null,
+       "Y2FieldName": null,
+       "ShowInLegend": false,
+       "IncludeSeriesNameInLegend": false,
+       "Cumulative": false,
+       "CumulativeX": false,
+       "Filter": null,
+       "Name": "Series",
+       "ResourceName": null,
+       "Children": [],
+       "Enabled": true,
+       "ReadOnly": false
+      }
+     ],
+     "Enabled": true,
+     "ReadOnly": false
+    }
+   ],
+   "Enabled": true,
+   "ReadOnly": false
+  },
+  {
+   "$type": "Models.Storage.DataStore, Models",
+   "useFirebird": false,
+   "CustomFileName": null,
+   "Name": "DataStore",
+   "ResourceName": null,
+   "Children": [],
+   "Enabled": true,
+   "ReadOnly": false
+  }
+ ],
+ "Enabled": true,
+ "ReadOnly": false
+}

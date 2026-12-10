@@ -1,0 +1,350 @@
+{
+ "R1S1": {
+  "region": "Europe",
+  "primary": "rosetta3",
+  "ensemble": [
+   "rosetta3",
+   "hypres_1999",
+   "saxton_rawls_2006"
+  ],
+  "dul_kpa": 33.0,
+  "reasons": [
+   "1er choix 'euptfv2 (2021)' skipped: needs R + euptf2; not tested here",
+   "Alternative 'EU-SoilHydroGrids (Tóth 2017)' skipped: gridded product, not downloaded by this tool",
+   "primary = 'Rosetta (2001) / Rosetta3 (2017)' (first executable in the ranking)"
+  ],
+  "first_choice": "euptfv2 (2021)",
+  "confidence": "high / KS low",
+  "primary_used": "rosetta3",
+  "difficult": "none",
+  "difficult_reasons": [],
+  "flags": [],
+  "country": "France",
+  "iso3": "FRA",
+  "place_note": "",
+  "ensemble_used": [
+   "rosetta3",
+   "hypres_1999",
+   "saxton_rawls_2006"
+  ]
+ },
+ "R1S2": {
+  "region": "Europe",
+  "primary": "rosetta3",
+  "ensemble": [
+   "rosetta3",
+   "hypres_1999",
+   "saxton_rawls_2006"
+  ],
+  "dul_kpa": 33.0,
+  "reasons": [
+   "1er choix 'euptfv2 (2021)' skipped: needs R + euptf2; not tested here",
+   "Alternative 'EU-SoilHydroGrids (Tóth 2017)' skipped: gridded product, not downloaded by this tool",
+   "primary = 'Rosetta (2001) / Rosetta3 (2017)' (first executable in the ranking)"
+  ],
+  "first_choice": "euptfv2 (2021)",
+  "confidence": "high / KS low",
+  "primary_used": "rosetta3",
+  "difficult": "none",
+  "difficult_reasons": [],
+  "flags": [],
+  "country": "France",
+  "iso3": "FRA",
+  "place_note": "",
+  "ensemble_used": [
+   "rosetta3",
+   "hypres_1999",
+   "saxton_rawls_2006"
+  ]
+ },
+ "R1S3": {
+  "region": "Europe",
+  "primary": "rosetta3",
+  "ensemble": [
+   "rosetta3",
+   "hypres_1999",
+   "saxton_rawls_2006"
+  ],
+  "dul_kpa": 33.0,
+  "reasons": [
+   "1er choix 'euptfv2 (2021)' skipped: needs R + euptf2; not tested here",
+   "Alternative 'EU-SoilHydroGrids (Tóth 2017)' skipped: gridded product, not downloaded by this tool",
+   "primary = 'Rosetta (2001) / Rosetta3 (2017)' (first executable in the ranking)"
+  ],
+  "first_choice": "euptfv2 (2021)",
+  "confidence": "high / KS low",
+  "primary_used": "rosetta3",
+  "difficult": "none",
+  "difficult_reasons": [],
+  "flags": [],
+  "country": "France",
+  "iso3": "FRA",
+  "place_note": "",
+  "ensemble_used": [
+   "rosetta3",
+   "hypres_1999",
+   "saxton_rawls_2006"
+  ]
+ },
+ "R1S4": {
+  "region": "Europe",
+  "primary": "rosetta3",
+  "ensemble": [
+   "rosetta3",
+   "hypres_1999",
+   "saxton_rawls_2006"
+  ],
+  "dul_kpa": 33.0,
+  "reasons": [
+   "1er choix 'euptfv2 (2021)' skipped: needs R + euptf2; not tested here",
+   "Alternative 'EU-SoilHydroGrids (Tóth 2017)' skipped: gridded product, not downloaded by this tool",
+   "primary = 'Rosetta (2001) / Rosetta3 (2017)' (first executable in the ranking)"
+  ],
+  "first_choice": "euptfv2 (2021)",
+  "confidence": "high / KS low",
+  "primary_used": "rosetta3",
+  "difficult": "none",
+  "difficult_reasons": [],
+  "flags": [],
+  "country": "France",
+  "iso3": "FRA",
+  "place_note": "",
+  "ensemble_used": [
+   "rosetta3",
+   "hypres_1999",
+   "saxton_rawls_2006"
+  ]
+ },
+ "R2S1": {
+  "region": "Europe",
+  "primary": "rosetta3",
+  "ensemble": [
+   "rosetta3",
+   "hypres_1999",
+   "saxton_rawls_2006"
+  ],
+  "dul_kpa": 33.0,
+  "reasons": [
+   "1er choix 'euptfv2 (2021)' skipped: needs R + euptf2; not tested here",
+   "Alternative 'EU-SoilHydroGrids (Tóth 2017)' skipped: gridded product, not downloaded by this tool",
+   "primary = 'Rosetta (2001) / Rosetta3 (2017)' (first executable in the ranking)"
+  ],
+  "first_choice": "euptfv2 (2021)",
+  "confidence": "high / KS low",
+  "primary_used": "rosetta3",
+  "difficult": "none",
+  "difficult_reasons": [],
+  "flags": [],
+  "country": "France",
+  "iso3": "FRA",
+  "place_note": "",
+  "ensemble_used": [
+   "rosetta3",
+   "hypres_1999",
+   "saxton_rawls_2006"
+  ]
+ },
+ "R2S2": {
+  "region": "Europe",
+  "primary": "rosetta3",
+  "ensemble": [
+   "rosetta3",
+   "hypres_1999",
+   "saxton_rawls_2006"
+  ],
+  "dul_kpa": 33.0,
+  "reasons": [
+   "1er choix 'euptfv2 (2021)' skipped: needs R + euptf2; not tested here",
+   "Alternative 'EU-SoilHydroGrids (Tóth 2017)' skipped: gridded product, not downloaded by this tool",
+   "primary = 'Rosetta (2001) / Rosetta3 (2017)' (first executable in the ranking)"
+  ],
+  "first_choice": "euptfv2 (2021)",
+  "confidence": "high / KS low",
+  "primary_used": "rosetta3",
+  "difficult": "none",
+  "difficult_reasons": [],
+  "flags": [],
+  "country": "France",
+  "iso3": "FRA",
+  "place_note": "",
+  "ensemble_used": [
+   "rosetta3",
+   "hypres_1999",
+   "saxton_rawls_2006"
+  ]
+ },
+ "R3S1": {
+  "region": "Europe",
+  "primary": "rosetta3",
+  "ensemble": [
+   "rosetta3",
+   "hypres_1999",
+   "saxton_rawls_2006"
+  ],
+  "dul_kpa": 33.0,
+  "reasons": [
+   "1er choix 'euptfv2 (2021)' skipped: needs R + euptf2; not tested here",
+   "Alternative 'EU-SoilHydroGrids (Tóth 2017)' skipped: gridded product, not downloaded by this tool",
+   "primary = 'Rosetta (2001) / Rosetta3 (2017)' (first executable in the ranking)"
+  ],
+  "first_choice": "euptfv2 (2021)",
+  "confidence": "high / KS low",
+  "primary_used": "rosetta3",
+  "difficult": "none",
+  "difficult_reasons": [],
+  "flags": [],
+  "country": "France",
+  "iso3": "FRA",
+  "place_note": "",
+  "ensemble_used": [
+   "rosetta3",
+   "hypres_1999",
+   "saxton_rawls_2006"
+  ]
+ },
+ "R3S2": {
+  "region": "Europe",
+  "primary": "rosetta3",
+  "ensemble": [
+   "rosetta3",
+   "hypres_1999",
+   "saxton_rawls_2006"
+  ],
+  "dul_kpa": 33.0,
+  "reasons": [
+   "1er choix 'euptfv2 (2021)' skipped: needs R + euptf2; not tested here",
+   "Alternative 'EU-SoilHydroGrids (Tóth 2017)' skipped: gridded product, not downloaded by this tool",
+   "primary = 'Rosetta (2001) / Rosetta3 (2017)' (first executable in the ranking)"
+  ],
+  "first_choice": "euptfv2 (2021)",
+  "confidence": "high / KS low",
+  "primary_used": "rosetta3",
+  "difficult": "none",
+  "difficult_reasons": [],
+  "flags": [],
+  "country": "France",
+  "iso3": "FRA",
+  "place_note": "",
+  "ensemble_used": [
+   "rosetta3",
+   "hypres_1999",
+   "saxton_rawls_2006"
+  ]
+ },
+ "R3S3": {
+  "region": "Europe",
+  "primary": "rosetta3",
+  "ensemble": [
+   "rosetta3",
+   "hypres_1999",
+   "saxton_rawls_2006"
+  ],
+  "dul_kpa": 33.0,
+  "reasons": [
+   "1er choix 'euptfv2 (2021)' skipped: needs R + euptf2; not tested here",
+   "Alternative 'EU-SoilHydroGrids (Tóth 2017)' skipped: gridded product, not downloaded by this tool",
+   "primary = 'Rosetta (2001) / Rosetta3 (2017)' (first executable in the ranking)"
+  ],
+  "first_choice": "euptfv2 (2021)",
+  "confidence": "high / KS low",
+  "primary_used": "rosetta3",
+  "difficult": "none",
+  "difficult_reasons": [],
+  "flags": [],
+  "country": "France",
+  "iso3": "FRA",
+  "place_note": "",
+  "ensemble_used": [
+   "rosetta3",
+   "hypres_1999",
+   "saxton_rawls_2006"
+  ]
+ },
+ "R4S1": {
+  "region": "Europe",
+  "primary": "rosetta3",
+  "ensemble": [
+   "rosetta3",
+   "hypres_1999",
+   "saxton_rawls_2006"
+  ],
+  "dul_kpa": 33.0,
+  "reasons": [
+   "1er choix 'euptfv2 (2021)' skipped: needs R + euptf2; not tested here",
+   "Alternative 'EU-SoilHydroGrids (Tóth 2017)' skipped: gridded product, not downloaded by this tool",
+   "primary = 'Rosetta (2001) / Rosetta3 (2017)' (first executable in the ranking)"
+  ],
+  "first_choice": "euptfv2 (2021)",
+  "confidence": "high / KS low",
+  "primary_used": "rosetta3",
+  "difficult": "none",
+  "difficult_reasons": [],
+  "flags": [],
+  "country": "France",
+  "iso3": "FRA",
+  "place_note": "",
+  "ensemble_used": [
+   "rosetta3",
+   "hypres_1999",
+   "saxton_rawls_2006"
+  ]
+ },
+ "R4S2": {
+  "region": "Europe",
+  "primary": "rosetta3",
+  "ensemble": [
+   "rosetta3",
+   "hypres_1999",
+   "saxton_rawls_2006"
+  ],
+  "dul_kpa": 33.0,
+  "reasons": [
+   "1er choix 'euptfv2 (2021)' skipped: needs R + euptf2; not tested here",
+   "Alternative 'EU-SoilHydroGrids (Tóth 2017)' skipped: gridded product, not downloaded by this tool",
+   "primary = 'Rosetta (2001) / Rosetta3 (2017)' (first executable in the ranking)"
+  ],
+  "first_choice": "euptfv2 (2021)",
+  "confidence": "high / KS low",
+  "primary_used": "rosetta3",
+  "difficult": "none",
+  "difficult_reasons": [],
+  "flags": [],
+  "country": "France",
+  "iso3": "FRA",
+  "place_note": "",
+  "ensemble_used": [
+   "rosetta3",
+   "hypres_1999",
+   "saxton_rawls_2006"
+  ]
+ },
+ "R4S3": {
+  "region": "Europe",
+  "primary": "rosetta3",
+  "ensemble": [
+   "rosetta3",
+   "hypres_1999",
+   "saxton_rawls_2006"
+  ],
+  "dul_kpa": 33.0,
+  "reasons": [
+   "1er choix 'euptfv2 (2021)' skipped: needs R + euptf2; not tested here",
+   "Alternative 'EU-SoilHydroGrids (Tóth 2017)' skipped: gridded product, not downloaded by this tool",
+   "primary = 'Rosetta (2001) / Rosetta3 (2017)' (first executable in the ranking)"
+  ],
+  "first_choice": "euptfv2 (2021)",
+  "confidence": "high / KS low",
+  "primary_used": "rosetta3",
+  "difficult": "none",
+  "difficult_reasons": [],
+  "flags": [],
+  "country": "France",
+  "iso3": "FRA",
+  "place_note": "",
+  "ensemble_used": [
+   "rosetta3",
+   "hypres_1999",
+   "saxton_rawls_2006"
+  ]
+ }
+}

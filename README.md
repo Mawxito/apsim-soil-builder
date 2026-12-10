@@ -1,0 +1,96 @@
+# APSIM soil builder 2.0: SoilGrids → regional PTF → APSIM NG soils, anywhere in the world
+
+This is part 1 ("soils") of the VeRCYe automation framework (PI15, axis A). It rebuilds `apsim_soil_builder`. It reuses the full logic of `pipeline-alsace-2` (steps 01–07 and 10) and generalises it to the whole world. It chooses the PTF for each region from the workbook *PTF par région APSIM SoilGrids* (18 Oct 2026).
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python -m soilbuilder serve                # web app → http://127.0.0.1:8765
+```
+
+## 1. The 12 steps, and where each lives
+
+| Step (slide "Automating APSIM soils") | Module | What it does |
+|---|---|---|
+| 01 Define the request | `pipeline.Study`, `settings.py` | Defines the area as a regions file, an area drawn on the map, or points. Also sets the crop, the selection (classes covering X %, top N, all) and every threshold. |
+| 02 Retrieve soil data | `soilgrids.py` | Downloads SoilGrids 2.0 (clay, sand, silt, SOC, BD, coarse fragments, pH, CEC, plus wv0010/0033/1500) on the native 250 m Homolosine grid. Reads cloud-optimised files (only the window is transferred) with parallel downloads and a cache. WCS (the Alsace method) is still available. 500 m and 1 km options cover very large areas. |
+| 03 Overlay crop mask | `cropmask.py` | Brings the crop mask (any CRS or resolution, read block by block) onto the soil grid region by region, conserving the area exactly and checking it. Without a mask it uses ESA WorldCover cropland (Planetary Computer) or the whole region. |
+| 03b Mask per region | `Study.region_masks`, `cropmask.crop_from_vector` | Each region can have its own mask, raster or parcels. For parcels such as the French RPG, you give a column and the crop codes (e.g. `CODE_CULTU` ∈ {BTH, BTP} for soft wheat). Parcels are rasterised at 10 m and counted onto the soil grid, and the area is checked against the exact parcel area. The order is the region's own mask, then the study mask, then the fallback. |
+| 04 Profiles and areas | `profiles.py` | Classes are USDA texture 0–30 × 30–100 cm, or k-means. It keeps the classes covering 80 % of the crop (max 5, each ≥ 5 %) with renormalised weights. Each profile is the crop-weighted median, with p10 and p90. The crop area falling on SoilGrids no-data is reported. |
+| 05 Choose the PTF | `ptf_regions.py` | Finds the PTF region from the location (country, plus a latitude or country list). Reads the ranking from the workbook. Detects difficult soils (organic, vertic, ferralitic) and avoids the PTFs the workbook marks "à éviter". The ensemble always has at least 3 members. |
+| 06 Hydraulic properties | `hydraulics.py`, `ptfs.py` | Computes LL15, DUL, SAT and KS for every ensemble member. The primary values go to APSIM; the spread is the soil uncertainty. |
+| 07 Check | `checks.py` | Checks inputs and units, applies the minimal fixes APSIM needs (logged), then runs the APSIM NG `Soil.Check` rules. |
+| 08 Fit to APSIM layers | `layers.py` | Keeps the 6 SoilGrids layers, or fits custom layers (thickness-weighted mean, harmonic mean for KS). |
+| 09 APSIM configuration | `apsim.py` | Writes Soil nodes (ApsimX Wheat template v168), SoilCrop nodes for several crops, and dates by hemisphere. Produces the vercye files (options 1 and 2) and the full traceability. |
+| 10–11 Simulate, weight | `apsim.weighted_yield` | After APSIM runs, gives the crop-weighted yield per region and year (Alsace step 10). |
+
+The weather and the APSIM run itself (Alsace 08–09) stay on the vercye_ops side.
+
+## 2. Which PTF where
+
+The tool can run Saxton & Rawls 2006, Rosetta3 (H3), HYPRES, Cosby 1984, Rawls & Brakensiek 1985, Gupta & Larson 1979, and the SoilGrids wv layers. euptfv2 runs through R: install R (https://cloud.r-project.org), then `python -m soilbuilder setup-r` installs the `euptf2` package. For each target (THS, FC, FC_2, WP, KS) the package's own `which_PTF()` picks the euptf2 model that fits the SoilGrids inputs (sand, silt, clay, depth, OC, BD, pH, CEC), and the model numbers are written in `ptf_plans.json` (`euptf2_models`). For each soil, the primary PTF is the first one in the workbook ranking for its region that the tool can execute and that is not on the "à éviter" list. Every skipped choice is written with its reason in `ptf_plans.json` and shown in the app.
+
+Workbook PTFs that cannot run from SoilGrids alone:
+- Tomasella 2000 needs fine and coarse sand.
+- HYBRAS, Hodnett & Tomasella, Adhikary, Patil and Padarian have no retrieved equations.
+- Dai, EU-SoilHydroGrids and S-map are gridded products or need external inputs.
+
+Supplying their coefficients would let them run.
+
+| Region | Workbook 1st choice | Primary used today |
+|---|---|---|
+| North America | Saxton & Rawls | Saxton & Rawls |
+| Europe | euptfv2 (R) | euptfv2 if R is installed, else Rosetta3 (HYPRES kept in the ensemble outside Central/Eastern Europe) |
+| Tropical South America, humid sub-Saharan Africa | Tomasella, Hodnett & Tomasella | Saxton & Rawls (alternative). Ferralitic soils: ensemble median, DUL at 10 kPa |
+| Other regions | see the Ranking tab | first executable PTF in the ranking |
+
+## 3. Validation on Alsace (real data from pipeline-alsace-2)
+
+The new code ran on the same SoilGrids rasters, regions and 10 m wheat mask:
+- It finds the same 12 soils with the same classes and weights (within 0.5 %).
+- HYPRES and Saxton & Rawls PAW match the Alsace values to the millimetre.
+- Crop area is conserved within 0.001 % (Alsace: 0.33 %).
+- All soils pass the APSIM checks.
+- The run takes 4.6 s (Alsace step 03 alone took about 45 s).
+
+With R and euptf2 installed, the Alsace primary is euptfv2: PAW 175–262 mm per soil, close to HYPRES (208–255 mm), while Rosetta3 gives 297–332 mm. Without R, Europe falls back to Rosetta3.
+
+## 4. Tests
+
+Run `pytest -q`: 32 offline tests. They cover the reference PTF values, the workbook rules, location to region, difficult soils, the selection rule, layer fitting, APSIM nodes and checks, insertion into .apsimx, a full synthetic run, point mode, and the web API.
+
+Not tested from the build environment, which has no access to ISRIC or Planetary Computer: the live SoilGrids COG download, WorldCover, and opening the files in APSIM 2025.11.7927.
+
+## 5. Command line
+
+```bash
+python -m soilbuilder init studies/alsace --regions regions.gpkg --layer regions --mask ble_10m.tif
+python -m soilbuilder run studies/alsace --set dul_kpa=10 selection=top_n
+python -m soilbuilder ptf --lat 13.5 --lon 2.1          # PTF plan for a place, no download
+python -m soilbuilder init studies/pts --point Niamey 13.5 2.1 --point Iowa 42 -93.5
+```
+
+## Background map
+
+Since September 2026 the CARTO light/dark basemaps need a free key (https://www.carto.com/basemaps/apikey/, no account; free up to 5 M tiles/month for non-commercial use, 1 M for commercial). Click **Map key** in the header and paste it: it is kept in this browser only. Without a key the map uses the OpenStreetMap tiles (darkened in night mode).
+
+## Ready-to-run APSIM simulations (step 10)
+
+Build soils also writes `apsimx/simulations/`, as steps 08–09 of the Alsace pipeline: one `<Region>.apsimx` per region with one simulation per kept soil, and its `<Region>.met` (NASA POWER daily, community AG, at the crop-weighted centroid of the region's soils). Clock: 1 Sept four years ago to the last weather day. Management: 250 plants/m², 150 mm rows, 160 kg N/ha at sowing, fixed sowing date; the sowing window and cultivar follow the climate of the weather point (coldest-month mean temperature Tcold, from the NASA POWER series):
+
+| Zone | Tcold | North window | South window | Cultivar |
+|---|---|---|---|---|
+| cold | < -8 °C | 25-apr..31-may (spring wheat) | 15-oct..30-nov | Hartog |
+| temperate | -8..5 °C | 10-oct..15-nov (winter wheat, Alsace) | 1-may..30-jun | Winter Quick |
+| subtropical | 5..15 °C | 1-nov..15-dec | 1-may..10-jul | Hartog |
+| tropical | ≥ 15 °C | 1-nov..15-dec (coolest months) | 1-may..30-jun | Hartog |
+
+Tropical points and growing seasons with less than 150 mm of rain get a warning (wheat there is usually irrigated: add irrigation to the template). Without weather the zone comes from the latitude. `weather_points.csv` gives each region's zone, Tcold, Twarm and rain. All of it is set in step 5 of the app. `legend.csv` says which simulation is which soil and its weight; `apsim.weighted_yield` gives the region's yield after the run. Download the folder with "Download APSIM simulations (.zip)", unzip, open a `.apsimx` in APSIM and press Run.
+
+## SoilGrids on the map
+
+The map control (top right) shows a SoilGrids layer from the ISRIC WMS (property and depth to choose, as on soilgrids.org) and the 250 m Homolosine pixel grid (from zoom 11), each switched on or off.
+
+## Sub-regions as soil clusters (step 3 of the app, "Sub-regions")
+
+With `subregions = "clusters"`, each region is split into `subregion_k` sub-regions before the main soils are chosen: the 250 m soil pixels under the crop are grouped by crop-weighted k-means on their soil % (`subregion_vars`, default clay and sand, over `subregion_horizons`, default 0–30 and 30–100 cm). A cluster with less than `subregion_min_share` of the region's crop is merged into the nearest one. Sub-regions are numbered by increasing topsoil clay (`<region>_C1`, `_C2`…), are not contiguous, and then go through the usual steps: main soils (80 % cover rule), PTF, APSIM nodes, one `.apsimx` and `.met` each. `subregions.csv` gives each one's dominant texture, clay/sand/silt %, crop ha and share of its region (as on the R2 review slide 14); `subregions.geojson` draws them on the map. `legend.csv` carries `parent_region` and `parent_share`, and `apsim.weighted_yield` adds the parent region's yield, weighted by the sub-regions' crop shares.

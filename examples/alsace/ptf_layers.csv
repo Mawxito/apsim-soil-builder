@@ -1,0 +1,217 @@
+soil_id,region,depth,top_cm,bottom_cm,ptf,primary,LL15,DUL,SAT,KS,PAW_mm
+R1S1,Collines de loess,0-5cm,0,5,rosetta3,True,0.1609,0.35306,0.45437,199.15124,9.60809
+R1S1,Collines de loess,5-15cm,5,15,rosetta3,True,0.16157,0.34458,0.44106,142.61792,18.30119
+R1S1,Collines de loess,15-30cm,15,30,rosetta3,True,0.15783,0.3323,0.42787,120.12533,26.16959
+R1S1,Collines de loess,30-60cm,30,60,rosetta3,True,0.16045,0.32248,0.41263,82.11939,48.60666
+R1S1,Collines de loess,60-100cm,60,100,rosetta3,True,0.15983,0.32032,0.40974,78.55065,64.19476
+R1S1,Collines de loess,100-200cm,100,200,rosetta3,True,0.15858,0.31599,0.40591,76.44355,157.40678
+R1S1,Collines de loess,0-5cm,0,5,hypres_1999,False,0.19663,0.33514,0.47332,218.75496,6.92562
+R1S1,Collines de loess,5-15cm,5,15,hypres_1999,False,0.19748,0.32951,0.4546,168.84679,13.20255
+R1S1,Collines de loess,15-30cm,15,30,hypres_1999,False,0.19072,0.31963,0.44125,156.51506,19.33545
+R1S1,Collines de loess,30-60cm,30,60,hypres_1999,False,0.20491,0.3269,0.43568,157.15532,36.59854
+R1S1,Collines de loess,60-100cm,60,100,hypres_1999,False,0.19589,0.32139,0.43446,168.62819,50.19922
+R1S1,Collines de loess,100-200cm,100,200,hypres_1999,False,0.18957,0.31551,0.43151,171.17631,125.93451
+R1S1,Collines de loess,0-5cm,0,5,saxton_rawls_2006,False,0.19148,0.35611,0.51698,259.52642,8.23181
+R1S1,Collines de loess,5-15cm,5,15,saxton_rawls_2006,False,0.19503,0.35537,0.49434,169.53742,16.03439
+R1S1,Collines de loess,15-30cm,15,30,saxton_rawls_2006,False,0.18968,0.34651,0.47925,148.99456,23.52522
+R1S1,Collines de loess,30-60cm,30,60,saxton_rawls_2006,False,0.18698,0.34092,0.45283,91.62712,46.18381
+R1S1,Collines de loess,60-100cm,60,100,saxton_rawls_2006,False,0.1838,0.33824,0.44906,89.59154,61.77553
+R1S1,Collines de loess,100-200cm,100,200,saxton_rawls_2006,False,0.18061,0.33309,0.44528,92.89643,152.48692
+R1S2,Collines de loess,0-5cm,0,5,rosetta3,True,0.16209,0.35955,0.45709,195.50027,9.87287
+R1S2,Collines de loess,5-15cm,5,15,rosetta3,True,0.16605,0.35275,0.44626,136.17008,18.66985
+R1S2,Collines de loess,15-30cm,15,30,rosetta3,True,0.16166,0.34055,0.43247,114.28437,26.83455
+R1S2,Collines de loess,30-60cm,30,60,rosetta3,True,0.16229,0.3271,0.41325,75.08308,49.4416
+R1S2,Collines de loess,60-100cm,60,100,rosetta3,True,0.16139,0.32284,0.40763,68.53988,64.58242
+R1S2,Collines de loess,100-200cm,100,200,rosetta3,True,0.16043,0.31876,0.40383,66.27402,158.32582
+R1S2,Collines de loess,0-5cm,0,5,hypres_1999,False,0.19981,0.33934,0.47345,186.64369,6.97654
+R1S2,Collines de loess,5-15cm,5,15,hypres_1999,False,0.20551,0.33688,0.45539,145.73499,13.13758
+R1S2,Collines de loess,15-30cm,15,30,hypres_1999,False,0.19821,0.3269,0.44187,132.78388,19.30274
+R1S2,Collines de loess,30-60cm,30,60,hypres_1999,False,0.21062,0.33216,0.43358,142.33589,36.46095
+R1S2,Collines de loess,60-100cm,60,100,hypres_1999,False,0.20206,0.32563,0.42895,147.36153,49.42956
+R1S2,Collines de loess,100-200cm,100,200,hypres_1999,False,0.19585,0.3202,0.42632,149.90544,124.35435
+R1S2,Collines de loess,0-5cm,0,5,saxton_rawls_2006,False,0.19319,0.36165,0.51698,235.74288,8.42276
+R1S2,Collines de loess,5-15cm,5,15,saxton_rawls_2006,False,0.20273,0.36414,0.49434,139.7839,16.14135
+R1S2,Collines de loess,15-30cm,15,30,saxton_rawls_2006,False,0.19608,0.35546,0.47925,121.67239,23.90722
+R1S2,Collines de loess,30-60cm,30,60,saxton_rawls_2006,False,0.19049,0.3481,0.44906,68.47104,47.28206
+R1S2,Collines de loess,60-100cm,60,100,saxton_rawls_2006,False,0.18711,0.34458,0.44151,61.27666,62.98674
+R1S2,Collines de loess,100-200cm,100,200,saxton_rawls_2006,False,0.1844,0.34017,0.43774,62.49796,155.76452
+R1S3,Collines de loess,0-5cm,0,5,rosetta3,True,0.1525,0.35157,0.45093,224.66215,9.95334
+R1S3,Collines de loess,5-15cm,5,15,rosetta3,True,0.15141,0.33974,0.43454,156.09689,18.83285
+R1S3,Collines de loess,15-30cm,15,30,rosetta3,True,0.14945,0.32651,0.42051,123.47429,26.55954
+R1S3,Collines de loess,30-60cm,30,60,rosetta3,True,0.15497,0.32196,0.41217,90.27596,50.09705
+R1S3,Collines de loess,60-100cm,60,100,rosetta3,True,0.15547,0.31894,0.40765,81.28296,65.3889
+R1S3,Collines de loess,100-200cm,100,200,rosetta3,True,0.15338,0.3142,0.40339,79.61597,160.8194
+R1S3,Collines de loess,0-5cm,0,5,hypres_1999,False,0.18894,0.33135,0.47357,189.52031,7.12045
+R1S3,Collines de loess,5-15cm,5,15,hypres_1999,False,0.18693,0.32327,0.45142,140.68294,13.63409
+R1S3,Collines de loess,15-30cm,15,30,hypres_1999,False,0.18271,0.31447,0.43542,126.84647,19.76405
+R1S3,Collines de loess,30-60cm,30,60,hypres_1999,False,0.2011,0.32572,0.43631,158.29062,37.38705
+R1S3,Collines de loess,60-100cm,60,100,hypres_1999,False,0.19502,0.32061,0.43207,164.32633,50.23519
+R1S3,Collines de loess,100-200cm,100,200,hypres_1999,False,0.18744,0.31413,0.42907,172.04068,126.68973
+R1S3,Collines de loess,0-5cm,0,5,saxton_rawls_2006,False,0.17727,0.34926,0.52075,319.5967,8.59932
+R1S3,Collines de loess,5-15cm,5,15,saxton_rawls_2006,False,0.17808,0.34608,0.49434,210.46588,16.79974
+R1S3,Collines de loess,15-30cm,15,30,saxton_rawls_2006,False,0.17643,0.33851,0.47547,167.10759,24.31112
+R1S3,Collines de loess,30-60cm,30,60,saxton_rawls_2006,False,0.17801,0.3367,0.4566,113.77667,47.60752
+R1S3,Collines de loess,60-100cm,60,100,saxton_rawls_2006,False,0.17704,0.33487,0.44906,99.082,63.13344
+R1S3,Collines de loess,100-200cm,100,200,saxton_rawls_2006,False,0.17227,0.32888,0.44528,105.17799,156.60381
+R1S4,Collines de loess,0-5cm,0,5,rosetta3,True,0.16035,0.3574,0.45538,198.36425,9.85233
+R1S4,Collines de loess,5-15cm,5,15,rosetta3,True,0.16247,0.34765,0.4408,132.87739,18.51782
+R1S4,Collines de loess,15-30cm,15,30,rosetta3,True,0.15818,0.33471,0.427,112.31458,26.47911
+R1S4,Collines de loess,30-60cm,30,60,rosetta3,True,0.15834,0.32431,0.41249,82.51633,49.79157
+R1S4,Collines de loess,60-100cm,60,100,rosetta3,True,0.15768,0.31996,0.407,75.28831,64.91344
+R1S4,Collines de loess,100-200cm,100,200,rosetta3,True,0.15654,0.31564,0.40314,73.04686,159.10069
+R1S4,Collines de loess,0-5cm,0,5,hypres_1999,False,0.19715,0.33715,0.47306,190.48211,6.99964
+R1S4,Collines de loess,5-15cm,5,15,hypres_1999,False,0.20008,0.33182,0.45146,142.92011,13.17452
+R1S4,Collines de loess,15-30cm,15,30,hypres_1999,False,0.19266,0.32158,0.43803,133.22365,19.3383
+R1S4,Collines de loess,30-60cm,30,60,hypres_1999,False,0.20222,0.32714,0.43572,158.82918,37.47639
+R1S4,Collines de loess,60-100cm,60,100,hypres_1999,False,0.19352,0.32032,0.43115,164.41916,50.71999
+R1S4,Collines de loess,100-200cm,100,200,hypres_1999,False,0.18703,0.3145,0.42839,167.24581,127.46643
+R1S4,Collines de loess,0-5cm,0,5,saxton_rawls_2006,False,0.19017,0.35895,0.51698,248.50862,8.4394
+R1S4,Collines de loess,5-15cm,5,15,saxton_rawls_2006,False,0.19659,0.35898,0.49057,145.32831,16.23879
+R1S4,Collines de loess,15-30cm,15,30,saxton_rawls_2006,False,0.19024,0.34956,0.47547,128.6418,23.8986
+R1S4,Collines de loess,30-60cm,30,60,saxton_rawls_2006,False,0.18273,0.34151,0.45283,91.55861,47.63593
+R1S4,Collines de loess,60-100cm,60,100,saxton_rawls_2006,False,0.1797,0.33775,0.44528,83.28229,63.21816
+R1S4,Collines de loess,100-200cm,100,200,saxton_rawls_2006,False,0.17662,0.33273,0.44151,86.16344,156.10521
+R2S1,Plaine de l'Ill et du Rhin,0-5cm,0,5,rosetta3,True,0.16277,0.34904,0.45678,213.15909,9.31343
+R2S1,Plaine de l'Ill et du Rhin,5-15cm,5,15,rosetta3,True,0.16359,0.33922,0.44304,154.77688,17.56391
+R2S1,Plaine de l'Ill et du Rhin,15-30cm,15,30,rosetta3,True,0.16049,0.32794,0.42841,122.39988,25.11763
+R2S1,Plaine de l'Ill et du Rhin,30-60cm,30,60,rosetta3,True,0.1647,0.32005,0.41417,83.58093,46.6053
+R2S1,Plaine de l'Ill et du Rhin,60-100cm,60,100,rosetta3,True,0.16411,0.31465,0.40614,72.43439,60.21724
+R2S1,Plaine de l'Ill et du Rhin,100-200cm,100,200,rosetta3,True,0.16242,0.31007,0.40224,71.46652,147.64698
+R2S1,Plaine de l'Ill et du Rhin,0-5cm,0,5,hypres_1999,False,0.20147,0.33647,0.4756,255.97595,6.74996
+R2S1,Plaine de l'Ill et du Rhin,5-15cm,5,15,hypres_1999,False,0.20134,0.32924,0.45685,208.96778,12.79088
+R2S1,Plaine de l'Ill et du Rhin,15-30cm,15,30,hypres_1999,False,0.19555,0.31957,0.44043,176.7127,18.60344
+R2S1,Plaine de l'Ill et du Rhin,30-60cm,30,60,hypres_1999,False,0.21306,0.32811,0.43443,143.60478,34.51264
+R2S1,Plaine de l'Ill et du Rhin,60-100cm,60,100,hypres_1999,False,0.205,0.32014,0.42673,145.12436,46.05848
+R2S1,Plaine de l'Ill et du Rhin,100-200cm,100,200,hypres_1999,False,0.198,0.31353,0.42349,150.55904,115.53149
+R2S1,Plaine de l'Ill et du Rhin,0-5cm,0,5,saxton_rawls_2006,False,0.19629,0.35454,0.52075,280.8695,7.91238
+R2S1,Plaine de l'Ill et du Rhin,5-15cm,5,15,saxton_rawls_2006,False,0.2005,0.35279,0.49811,189.13462,15.22918
+R2S1,Plaine de l'Ill et du Rhin,15-30cm,15,30,saxton_rawls_2006,False,0.19655,0.34551,0.47925,149.15844,22.34406
+R2S1,Plaine de l'Ill et du Rhin,30-60cm,30,60,saxton_rawls_2006,False,0.19648,0.34154,0.45283,87.7476,43.51861
+R2S1,Plaine de l'Ill et du Rhin,60-100cm,60,100,saxton_rawls_2006,False,0.19354,0.3371,0.44151,73.21714,57.42632
+R2S1,Plaine de l'Ill et du Rhin,100-200cm,100,200,saxton_rawls_2006,False,0.18941,0.33089,0.43774,78.3394,141.48777
+R2S2,Plaine de l'Ill et du Rhin,0-5cm,0,5,rosetta3,True,0.15251,0.3373,0.44372,206.16585,9.23949
+R2S2,Plaine de l'Ill et du Rhin,5-15cm,5,15,rosetta3,True,0.1482,0.32556,0.42899,165.67376,17.73591
+R2S2,Plaine de l'Ill et du Rhin,15-30cm,15,30,rosetta3,True,0.14628,0.31562,0.41612,131.68693,25.40152
+R2S2,Plaine de l'Ill et du Rhin,30-60cm,30,60,rosetta3,True,0.15576,0.31311,0.40804,89.34344,47.20408
+R2S2,Plaine de l'Ill et du Rhin,60-100cm,60,100,rosetta3,True,0.15541,0.30832,0.40053,77.28337,61.16333
+R2S2,Plaine de l'Ill et du Rhin,100-200cm,100,200,rosetta3,True,0.15453,0.30388,0.39719,76.11996,149.35177
+R2S2,Plaine de l'Ill et du Rhin,0-5cm,0,5,hypres_1999,False,0.18013,0.31979,0.46881,262.1143,6.98314
+R2S2,Plaine de l'Ill et du Rhin,5-15cm,5,15,hypres_1999,False,0.17323,0.30956,0.45239,216.63086,13.6327
+R2S2,Plaine de l'Ill et du Rhin,15-30cm,15,30,hypres_1999,False,0.16984,0.30219,0.4364,180.98286,19.8514
+R2S2,Plaine de l'Ill et du Rhin,30-60cm,30,60,hypres_1999,False,0.19674,0.31745,0.43268,164.40803,36.21487
+R2S2,Plaine de l'Ill et du Rhin,60-100cm,60,100,hypres_1999,False,0.1897,0.31039,0.425,164.59675,48.27532
+R2S2,Plaine de l'Ill et du Rhin,100-200cm,100,200,hypres_1999,False,0.18359,0.30408,0.422,169.92031,120.49401
+R2S2,Plaine de l'Ill et du Rhin,0-5cm,0,5,saxton_rawls_2006,False,0.17656,0.3379,0.51321,335.56591,8.06722
+R2S2,Plaine de l'Ill et du Rhin,5-15cm,5,15,saxton_rawls_2006,False,0.17103,0.33,0.49434,280.55682,15.89715
+R2S2,Plaine de l'Ill et du Rhin,15-30cm,15,30,saxton_rawls_2006,False,0.16927,0.32474,0.47547,219.12415,23.32072
+R2S2,Plaine de l'Ill et du Rhin,30-60cm,30,60,saxton_rawls_2006,False,0.17915,0.32791,0.45283,125.53432,44.62802
+R2S2,Plaine de l'Ill et du Rhin,60-100cm,60,100,saxton_rawls_2006,False,0.17659,0.32412,0.44151,105.3534,59.01289
+R2S2,Plaine de l'Ill et du Rhin,100-200cm,100,200,saxton_rawls_2006,False,0.17392,0.3183,0.43774,110.48216,144.37996
+R3S1,Collines sous-vosgiennes,0-5cm,0,5,rosetta3,True,0.16195,0.3487,0.45405,201.10797,9.33745
+R3S1,Collines sous-vosgiennes,5-15cm,5,15,rosetta3,True,0.15837,0.33631,0.43704,149.43628,17.7941
+R3S1,Collines sous-vosgiennes,15-30cm,15,30,rosetta3,True,0.15608,0.32516,0.42317,118.2671,25.36161
+R3S1,Collines sous-vosgiennes,30-60cm,30,60,rosetta3,True,0.15534,0.3143,0.40807,88.51754,47.68817
+R3S1,Collines sous-vosgiennes,60-100cm,60,100,rosetta3,True,0.15552,0.30991,0.40093,76.15194,61.75639
+R3S1,Collines sous-vosgiennes,100-200cm,100,200,rosetta3,True,0.15601,0.3077,0.40071,77.74608,151.69902
+R3S1,Collines sous-vosgiennes,0-5cm,0,5,hypres_1999,False,0.19545,0.33266,0.47381,257.96675,6.8604
+R3S1,Collines sous-vosgiennes,5-15cm,5,15,hypres_1999,False,0.18974,0.32195,0.45426,203.94459,13.22065
+R3S1,Collines sous-vosgiennes,15-30cm,15,30,hypres_1999,False,0.18537,0.3132,0.43805,174.71148,19.17401
+R3S1,Collines sous-vosgiennes,30-60cm,30,60,hypres_1999,False,0.19144,0.31575,0.43433,178.32333,37.2918
+R3S1,Collines sous-vosgiennes,60-100cm,60,100,hypres_1999,False,0.18596,0.30978,0.42655,172.35569,49.53005
+R3S1,Collines sous-vosgiennes,100-200cm,100,200,hypres_1999,False,0.18269,0.30623,0.42674,177.35763,123.53873
+R3S1,Collines sous-vosgiennes,0-5cm,0,5,saxton_rawls_2006,False,0.1933,0.35337,0.51698,270.04772,8.00347
+R3S1,Collines sous-vosgiennes,5-15cm,5,15,saxton_rawls_2006,False,0.18926,0.34641,0.49434,202.95243,15.71511
+R3S1,Collines sous-vosgiennes,15-30cm,15,30,saxton_rawls_2006,False,0.18669,0.3398,0.47547,158.25369,22.96629
+R3S1,Collines sous-vosgiennes,30-60cm,30,60,saxton_rawls_2006,False,0.17662,0.328,0.45283,126.27845,45.41258
+R3S1,Collines sous-vosgiennes,60-100cm,60,100,saxton_rawls_2006,False,0.17541,0.32536,0.44151,102.83345,59.98121
+R3S1,Collines sous-vosgiennes,100-200cm,100,200,saxton_rawls_2006,False,0.17558,0.32214,0.44151,110.47562,146.55764
+R3S2,Collines sous-vosgiennes,0-5cm,0,5,rosetta3,True,0.15585,0.34526,0.4475,197.67391,9.47028
+R3S2,Collines sous-vosgiennes,5-15cm,5,15,rosetta3,True,0.15113,0.33235,0.43021,149.56096,18.12224
+R3S2,Collines sous-vosgiennes,15-30cm,15,30,rosetta3,True,0.1492,0.31833,0.41426,113.57475,25.3702
+R3S2,Collines sous-vosgiennes,30-60cm,30,60,rosetta3,True,0.14987,0.31064,0.40283,88.00969,48.23262
+R3S2,Collines sous-vosgiennes,60-100cm,60,100,rosetta3,True,0.15039,0.30784,0.39838,79.41625,62.9795
+R3S2,Collines sous-vosgiennes,100-200cm,100,200,rosetta3,True,0.15288,0.30501,0.39667,75.56034,152.13011
+R3S2,Collines sous-vosgiennes,0-5cm,0,5,hypres_1999,False,0.18606,0.32613,0.46989,232.74568,7.00367
+R3S2,Collines sous-vosgiennes,5-15cm,5,15,hypres_1999,False,0.17888,0.31507,0.45001,179.49441,13.61921
+R3S2,Collines sous-vosgiennes,15-30cm,15,30,hypres_1999,False,0.17481,0.30532,0.43092,154.47041,19.5772
+R3S2,Collines sous-vosgiennes,30-60cm,30,60,hypres_1999,False,0.18019,0.30883,0.43094,188.25472,38.59048
+R3S2,Collines sous-vosgiennes,60-100cm,60,100,hypres_1999,False,0.17716,0.30526,0.42583,183.11265,51.23993
+R3S2,Collines sous-vosgiennes,100-200cm,100,200,hypres_1999,False,0.17685,0.30226,0.42356,178.92218,125.40756
+R3S2,Collines sous-vosgiennes,0-5cm,0,5,saxton_rawls_2006,False,0.18209,0.34684,0.5134,289.63447,8.23776
+R3S2,Collines sous-vosgiennes,5-15cm,5,15,saxton_rawls_2006,False,0.17596,0.33901,0.49057,222.97144,16.30485
+R3S2,Collines sous-vosgiennes,15-30cm,15,30,saxton_rawls_2006,False,0.17432,0.33096,0.46804,166.57762,23.49587
+R3S2,Collines sous-vosgiennes,30-60cm,30,60,saxton_rawls_2006,False,0.16574,0.32141,0.44906,137.68828,46.70079
+R3S2,Collines sous-vosgiennes,60-100cm,60,100,saxton_rawls_2006,False,0.1656,0.31999,0.44151,119.58307,61.7573
+R3S2,Collines sous-vosgiennes,100-200cm,100,200,saxton_rawls_2006,False,0.16932,0.31806,0.43789,113.13794,148.74428
+R3S3,Collines sous-vosgiennes,0-5cm,0,5,rosetta3,True,0.15925,0.35285,0.44975,179.40022,9.68011
+R3S3,Collines sous-vosgiennes,5-15cm,5,15,rosetta3,True,0.16512,0.34887,0.44255,130.32847,18.37485
+R3S3,Collines sous-vosgiennes,15-30cm,15,30,rosetta3,True,0.16478,0.33935,0.43166,106.26618,26.18524
+R3S3,Collines sous-vosgiennes,30-60cm,30,60,rosetta3,True,0.16237,0.3237,0.40964,70.80833,48.40044
+R3S3,Collines sous-vosgiennes,60-100cm,60,100,rosetta3,True,0.16245,0.31735,0.40027,58.75521,61.95978
+R3S3,Collines sous-vosgiennes,100-200cm,100,200,rosetta3,True,0.15943,0.31441,0.39814,60.77007,154.98556
+R3S3,Collines sous-vosgiennes,0-5cm,0,5,hypres_1999,False,0.19384,0.33278,0.46697,182.88703,6.94682
+R3S3,Collines sous-vosgiennes,5-15cm,5,15,hypres_1999,False,0.20237,0.33328,0.45248,150.85288,13.09094
+R3S3,Collines sous-vosgiennes,15-30cm,15,30,hypres_1999,False,0.20084,0.32691,0.43977,139.52338,18.91051
+R3S3,Collines sous-vosgiennes,30-60cm,30,60,hypres_1999,False,0.20696,0.32822,0.43043,144.13372,36.37735
+R3S3,Collines sous-vosgiennes,60-100cm,60,100,hypres_1999,False,0.2023,0.32167,0.41998,133.72616,47.74749
+R3S3,Collines sous-vosgiennes,100-200cm,100,200,hypres_1999,False,0.1962,0.31736,0.41922,141.1168,121.15027
+R3S3,Collines sous-vosgiennes,0-5cm,0,5,saxton_rawls_2006,False,0.18858,0.35641,0.50943,226.99914,8.39165
+R3S3,Collines sous-vosgiennes,5-15cm,5,15,saxton_rawls_2006,False,0.20112,0.36144,0.49057,136.57158,16.03174
+R3S3,Collines sous-vosgiennes,15-30cm,15,30,saxton_rawls_2006,False,0.20186,0.35715,0.47547,105.58039,23.29293
+R3S3,Collines sous-vosgiennes,30-60cm,30,60,saxton_rawls_2006,False,0.18992,0.34563,0.44434,64.06078,46.71194
+R3S3,Collines sous-vosgiennes,60-100cm,60,100,saxton_rawls_2006,False,0.18881,0.34235,0.43019,45.86781,61.41598
+R3S3,Collines sous-vosgiennes,100-200cm,100,200,saxton_rawls_2006,False,0.18283,0.33703,0.43019,54.78162,154.20189
+R4S1,Jura alsacien et Alsace Bossue,0-5cm,0,5,rosetta3,True,0.1715,0.36275,0.46195,174.89904,9.56275
+R4S1,Jura alsacien et Alsace Bossue,5-15cm,5,15,rosetta3,True,0.17374,0.35472,0.44929,123.55442,18.09766
+R4S1,Jura alsacien et Alsace Bossue,15-30cm,15,30,rosetta3,True,0.17217,0.34919,0.44266,112.18954,26.55359
+R4S1,Jura alsacien et Alsace Bossue,30-60cm,30,60,rosetta3,True,0.17777,0.33257,0.41588,57.64368,46.43877
+R4S1,Jura alsacien et Alsace Bossue,60-100cm,60,100,rosetta3,True,0.17998,0.32741,0.40676,46.37426,58.97325
+R4S1,Jura alsacien et Alsace Bossue,100-200cm,100,200,rosetta3,True,0.17932,0.32267,0.40049,42.43102,143.35168
+R4S1,Jura alsacien et Alsace Bossue,0-5cm,0,5,hypres_1999,False,0.2203,0.35042,0.47022,165.42271,6.50627
+R4S1,Jura alsacien et Alsace Bossue,5-15cm,5,15,hypres_1999,False,0.22248,0.34542,0.45157,127.68918,12.29346
+R4S1,Jura alsacien et Alsace Bossue,15-30cm,15,30,hypres_1999,False,0.21958,0.34089,0.44487,121.75102,18.19653
+R4S1,Jura alsacien et Alsace Bossue,30-60cm,30,60,hypres_1999,False,0.23631,0.34482,0.42833,101.95268,32.55347
+R4S1,Jura alsacien et Alsace Bossue,60-100cm,60,100,hypres_1999,False,0.23551,0.34011,0.41757,89.63358,41.83904
+R4S1,Jura alsacien et Alsace Bossue,100-200cm,100,200,hypres_1999,False,0.23139,0.33485,0.41159,86.5194,103.45509
+R4S1,Jura alsacien et Alsace Bossue,0-5cm,0,5,saxton_rawls_2006,False,0.21335,0.37167,0.51321,174.52178,7.91606
+R4S1,Jura alsacien et Alsace Bossue,5-15cm,5,15,saxton_rawls_2006,False,0.21958,0.3714,0.49057,105.06548,15.18164
+R4S1,Jura alsacien et Alsace Bossue,15-30cm,15,30,saxton_rawls_2006,False,0.21738,0.36808,0.48302,94.79401,22.6056
+R4S1,Jura alsacien et Alsace Bossue,30-60cm,30,60,saxton_rawls_2006,False,0.22148,0.36716,0.43774,23.13164,43.70514
+R4S1,Jura alsacien et Alsace Bossue,60-100cm,60,100,saxton_rawls_2006,False,0.22498,0.36735,0.42264,11.35566,56.94916
+R4S1,Jura alsacien et Alsace Bossue,100-200cm,100,200,saxton_rawls_2006,False,0.22284,0.36387,0.41509,9.11943,141.02705
+R4S2,Jura alsacien et Alsace Bossue,0-5cm,0,5,rosetta3,True,0.17409,0.36309,0.46371,173.78651,9.45019
+R4S2,Jura alsacien et Alsace Bossue,5-15cm,5,15,rosetta3,True,0.17656,0.35628,0.45146,122.17537,17.97181
+R4S2,Jura alsacien et Alsace Bossue,15-30cm,15,30,rosetta3,True,0.17397,0.35185,0.4465,117.56802,26.68157
+R4S2,Jura alsacien et Alsace Bossue,30-60cm,30,60,rosetta3,True,0.18665,0.34143,0.42751,62.49266,46.43506
+R4S2,Jura alsacien et Alsace Bossue,60-100cm,60,100,rosetta3,True,0.18999,0.33916,0.42201,52.59863,59.66653
+R4S2,Jura alsacien et Alsace Bossue,100-200cm,100,200,rosetta3,True,0.19002,0.33194,0.41075,43.01413,141.92522
+R4S2,Jura alsacien et Alsace Bossue,0-5cm,0,5,hypres_1999,False,0.22188,0.35141,0.47132,178.91077,6.47651
+R4S2,Jura alsacien et Alsace Bossue,5-15cm,5,15,hypres_1999,False,0.2247,0.34705,0.45271,133.93585,12.23486
+R4S2,Jura alsacien et Alsace Bossue,15-30cm,15,30,hypres_1999,False,0.22067,0.34283,0.44899,132.77228,18.32404
+R4S2,Jura alsacien et Alsace Bossue,30-60cm,30,60,hypres_1999,False,0.25115,0.35694,0.43696,92.56937,31.73599
+R4S2,Jura alsacien et Alsace Bossue,60-100cm,60,100,hypres_1999,False,0.25224,0.3551,0.42983,80.69009,41.14499
+R4S2,Jura alsacien et Alsace Bossue,100-200cm,100,200,hypres_1999,False,0.24948,0.34766,0.41752,70.69971,98.18655
+R4S2,Jura alsacien et Alsace Bossue,0-5cm,0,5,saxton_rawls_2006,False,0.21795,0.37376,0.51321,165.93323,7.79011
+R4S2,Jura alsacien et Alsace Bossue,5-15cm,5,15,saxton_rawls_2006,False,0.22455,0.37422,0.49057,97.27964,14.96682
+R4S2,Jura alsacien et Alsace Bossue,15-30cm,15,30,saxton_rawls_2006,False,0.22011,0.37042,0.48679,97.88687,22.54668
+R4S2,Jura alsacien et Alsace Bossue,30-60cm,30,60,saxton_rawls_2006,False,0.2406,0.38079,0.44528,17.28087,42.05621
+R4S2,Jura alsacien et Alsace Bossue,60-100cm,60,100,saxton_rawls_2006,False,0.24733,0.38422,0.43389,8.02593,54.75679
+R4S2,Jura alsacien et Alsace Bossue,100-200cm,100,200,saxton_rawls_2006,False,0.24673,0.38084,0.41887,3.69509,134.1066
+R4S3,Jura alsacien et Alsace Bossue,0-5cm,0,5,rosetta3,True,0.17132,0.35255,0.45301,151.47714,9.06136
+R4S3,Jura alsacien et Alsace Bossue,5-15cm,5,15,rosetta3,True,0.17281,0.34727,0.44237,113.26898,17.44589
+R4S3,Jura alsacien et Alsace Bossue,15-30cm,15,30,rosetta3,True,0.17067,0.3422,0.43762,109.76435,25.72904
+R4S3,Jura alsacien et Alsace Bossue,30-60cm,30,60,rosetta3,True,0.17995,0.33256,0.4185,61.3686,45.78466
+R4S3,Jura alsacien et Alsace Bossue,60-100cm,60,100,rosetta3,True,0.18456,0.32912,0.4114,49.95014,57.82292
+R4S3,Jura alsacien et Alsace Bossue,100-200cm,100,200,rosetta3,True,0.18269,0.3239,0.40438,45.68364,141.20727
+R4S3,Jura alsacien et Alsace Bossue,0-5cm,0,5,hypres_1999,False,0.21961,0.34447,0.46008,164.52145,6.24291
+R4S3,Jura alsacien et Alsace Bossue,5-15cm,5,15,hypres_1999,False,0.22112,0.34073,0.44442,126.59564,11.96079
+R4S3,Jura alsacien et Alsace Bossue,15-30cm,15,30,hypres_1999,False,0.21723,0.33633,0.44081,129.16124,17.86458
+R4S3,Jura alsacien et Alsace Bossue,30-60cm,30,60,hypres_1999,False,0.2391,0.3458,0.43067,101.71838,32.00752
+R4S3,Jura alsacien et Alsace Bossue,60-100cm,60,100,hypres_1999,False,0.24149,0.34305,0.42103,86.28403,40.62374
+R4S3,Jura alsacien et Alsace Bossue,100-200cm,100,200,hypres_1999,False,0.23607,0.33684,0.41454,85.21199,100.77263
+R4S3,Jura alsacien et Alsace Bossue,0-5cm,0,5,saxton_rawls_2006,False,0.21547,0.36759,0.50189,148.58728,7.60627
+R4S3,Jura alsacien et Alsace Bossue,5-15cm,5,15,saxton_rawls_2006,False,0.21948,0.36765,0.48302,95.24508,14.81708
+R4S3,Jura alsacien et Alsace Bossue,15-30cm,15,30,saxton_rawls_2006,False,0.21608,0.36368,0.47925,95.96158,22.13949
+R4S3,Jura alsacien et Alsace Bossue,30-60cm,30,60,saxton_rawls_2006,False,0.22648,0.36839,0.44083,24.60652,42.57188
+R4S3,Jura alsacien et Alsace Bossue,60-100cm,60,100,saxton_rawls_2006,False,0.23539,0.37207,0.42642,10.54562,54.6707
+R4S3,Jura alsacien et Alsace Bossue,100-200cm,100,200,saxton_rawls_2006,False,0.23071,0.36696,0.41887,9.28141,136.25748

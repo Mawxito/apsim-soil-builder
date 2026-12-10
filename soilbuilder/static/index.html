@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APSIM soil builder</title>
+<link rel="stylesheet" href="/static/leaflet/leaflet.css">
+<link rel="stylesheet" href="/static/style.css">
+<script>document.documentElement.dataset.theme = localStorage.getItem("theme") ||
+  (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+</head>
+<body>
+<header>
+  <div class="brand">APSIM soil builder <span class="muted">v{{VERSION}}</span></div>
+  <div class="bar">
+    <select id="study" title="Study"></select>
+    <button id="newStudy" class="ghost" title="New study">＋ New</button>
+    <button id="delStudy" class="ghost" title="Delete this study">Delete</button>
+    <input id="mapKey" type="password" placeholder="CARTO map key" title="Free CARTO basemaps key (carto.com/basemaps/apikey). Kept in this browser only." hidden>
+    <button id="mapKeyBtn" class="ghost" title="Background map key (CARTO)">Map key</button>
+    <button id="theme" class="icon" title="Day / night" aria-label="Toggle day or night mode"></button>
+  </div>
+</header>
+
+<main>
+  <aside>
+    <section data-step="1">
+      <h2><span>1</span>Area</h2>
+      <div class="seg" id="areaMode">
+        <button data-m="file" class="on">File</button><button data-m="draw">Draw</button><button data-m="points">Points</button>
+      </div>
+      <div class="pane" data-p="file">
+        <label class="drop" id="dropRegions">
+          <input type="file" id="regionsFile" accept=".geojson,.json,.gpkg,.zip" hidden>
+          <span>Regions (.geojson, .gpkg, zipped .shp)</span>
+        </label>
+        <input id="regionColumn" placeholder="Name column (auto if empty)">
+      </div>
+      <div class="pane hidden" data-p="draw">
+        <p class="hint">Click two corners on the map.</p>
+        <input id="drawName" placeholder="Region name" value="area">
+      </div>
+      <div class="pane hidden" data-p="points">
+        <p class="hint">Click the map to add a point. One profile per point, no crop mask.</p>
+        <ol id="pointList" class="plain"></ol>
+        <button id="savePoints" class="ghost small">Use these points</button>
+      </div>
+      <div id="areaInfo" class="info"></div>
+    </section>
+
+    <section data-step="2">
+      <h2><span>2</span>Crop</h2>
+      <div class="row"><label>Crop</label><input id="s_crop" data-k="crop"></div>
+      <div class="row"><label>Mask path</label><input id="maskPath" placeholder="/path/to/crop_mask.tif"></div>
+      <div class="row"><label>Crop value</label><input id="s_crop_mask_value" data-k="crop_mask_value" type="number"></div>
+      <div class="row"><label>No mask</label>
+        <select data-k="mask_fallback"><option value="worldcover">ESA WorldCover cropland</option><option value="none">whole region</option></select></div>
+      <div class="row"><label>Parcel column</label><input data-k="mask_column" placeholder="parcels only, e.g. CODE_CULTU"></div>
+      <div class="row"><label>Codes</label><input id="maskCodes" placeholder="e.g. BTH, BTP"></div>
+      <div id="maskInfo" class="info"></div>
+      <details id="regionMasks">
+        <summary>Mask per region</summary>
+        <p class="hint">Give a region its own mask, raster or parcels (e.g. RPG: column CODE_CULTU, codes BTH, BTP for soft wheat). Other regions use the mask above.</p>
+        <div class="row"><label>Region</label><select id="rmRegion"></select></div>
+        <div class="row"><label>Path</label><input id="rmPath" placeholder="/path/RPG_PARCELLES.gpkg or mask.tif"></div>
+        <div class="row"><label>Raster value</label><input id="rmValue" type="number" placeholder="1"></div>
+        <div class="row"><label>Parcel column</label><input id="rmColumn" placeholder="CODE_CULTU"></div>
+        <div class="row"><label>Codes</label><input id="rmCodes" placeholder="BTH, BTP"></div>
+        <div class="bar" style="margin:6px 0"><button id="rmSave" class="ghost small">Set for region</button><button id="rmClear" class="ghost small">Remove</button></div>
+        <ul id="rmList" class="plain"></ul>
+      </details>
+    </section>
+
+    <section data-step="3">
+      <h2><span>3</span>Soils &amp; PTF</h2>
+      <div class="row"><label>Keep</label>
+        <select data-k="selection"><option value="cover">classes covering</option><option value="top_n">top N</option><option value="all">all classes</option></select></div>
+      <div class="row"><label>Cover / max</label><input data-k="min_cover" type="number" step="0.05" min="0" max="1"><input data-k="max_soils" type="number" min="1"></div>
+      <div class="row"><label>Sub-regions</label>
+        <select data-k="subregions"><option value="none">no, my regions as they are</option><option value="clusters">clusters of soil % (k-means)</option></select></div>
+      <div class="row sub-opt"><label>Clusters / min share</label><input data-k="subregion_k" type="number" min="1" title="sub-regions per region"><input data-k="subregion_min_share" type="number" step="0.01" min="0" max="0.5" title="smaller clusters are merged"></div>
+      <div class="row sub-opt"><label>Cluster on</label><input data-k="subregion_vars" placeholder="clay,sand (silt, soc, bdod)"><input data-k="subregion_horizons" placeholder="0-30,30-100"></div>
+      <div class="row"><label>Classes</label>
+        <select data-k="classifier"><option value="texture">USDA texture 0–30 × 30–100</option><option value="kmeans">k-means clusters</option></select></div>
+      <div class="row"><label>PTF region</label><select data-k="ptf_region" id="ptfRegion"></select></div>
+      <div class="row"><label>Primary PTF</label><select data-k="ptf_primary" id="ptfPrimary"></select></div>
+      <div class="row"><label>DUL (kPa)</label><input data-k="dul_kpa" type="number" step="1"></div>
+      <details>
+        <summary>Advanced</summary>
+        <div class="row"><label>Top N</label><input data-k="top_n" type="number" min="1"></div>
+        <div class="row"><label>Min share</label><input data-k="min_share" type="number" step="0.01"></div>
+        <div class="row"><label>k (k-means)</label><input data-k="kmeans_k" type="number" min="2"></div>
+        <div class="row"><label>Min crop ha / px</label><input data-k="min_crop_ha" type="number" step="0.1"></div>
+        <div class="row"><label>Resolution (m)</label>
+          <select data-k="resolution_m"><option>250</option><option>500</option><option>1000</option></select></div>
+        <div class="row"><label>Source</label><select data-k="source"><option value="vrt">COG (fast)</option><option value="wcs">WCS</option></select></div>
+        <div class="row"><label>Ensemble min</label><input data-k="ptf_ensemble_min" type="number" min="1"></div>
+        <div class="row"><label>DUL ferralitic</label><input data-k="dul_kpa_ferralitic" type="number"></div>
+        <label class="check"><input type="checkbox" data-k="plough_mix_soc"> Mix SOC over 0–30 cm (ploughed)</label>
+        <label class="check"><input type="checkbox" data-k="cf_correction"> Coarse-fragment correction</label>
+        <label class="check"><input type="checkbox" data-k="detect_difficult"> Detect difficult soils</label>
+        <label class="check"><input type="checkbox" data-k="use_wv_layers"> SoilGrids wv layers in ensemble</label>
+        <div class="row"><label>APSIM layers (mm)</label><input id="layersMm" placeholder="SoilGrids 6 layers, or 0-150,150-300,…"></div>
+        <div class="row"><label>Extra crops</label><input id="extraCrops" placeholder="Maize, Barley"></div>
+      </details>
+    </section>
+
+    <section data-step="4">
+      <h2><span>4</span>APSIM template</h2>
+      <label class="drop" id="dropTpl">
+        <input type="file" id="tplFile" accept=".apsimx" hidden>
+        <span id="tplName">Optional .apsimx (default: ApsimX Wheat example)</span>
+      </label>
+    </section>
+
+    <section data-step="5">
+      <h2><span>5</span>Simulation</h2>
+      <p class="hint">Build soils also writes one ready-to-run .apsimx per region (one simulation per soil) with its NASA POWER weather, as in the Alsace pipeline.</p>
+      <div class="row"><label>Weather</label>
+        <select data-k="weather"><option value="nasa_power">NASA POWER (one .met per region)</option><option value="template">keep the template's</option></select></div>
+      <div class="row"><label>Start / end</label><input data-k="sim_start" placeholder="auto or 2022-09-01"><input data-k="sim_end" placeholder="auto or 2026-08-31"></div>
+      <div class="row"><label>Management</label>
+        <select data-k="management"><option value="auto">auto (built-in unless my template)</option><option value="builtin">built-in below</option><option value="template">keep my template's</option></select></div>
+      <div class="row"><label>Sowing window</label><input data-k="sow_start" placeholder="auto (by climate)"><input data-k="sow_end" placeholder="auto (by climate)"></div>
+      <div class="row"><label>Cultivar</label><input data-k="cultivar" placeholder="auto (by climate)"></div>
+      <div class="row"><label>Plants / row mm</label><input data-k="population" type="number"><input data-k="row_spacing" type="number"></div>
+      <div class="row"><label>N at sowing (kg/ha)</label><input data-k="n_at_sowing" type="number"></div>
+      <label class="check"><input type="checkbox" data-k="dominant_only"> Dominant soil only (one simulation per region)</label>
+      <label class="check"><input type="checkbox" data-k="simulations"> Write the simulations</label>
+    </section>
+
+    <section class="run">
+      <button id="run" class="primary">Build soils</button>
+      <div class="progress"><div id="bar"></div></div>
+      <div id="runMsg" class="hint"></div>
+      <a id="simZip" class="primary hidden" href="#">Download APSIM simulations (.zip)</a>
+    </section>
+  </aside>
+
+  <div class="work">
+    <div id="map"></div>
+    <div class="results">
+      <nav class="tabs" id="tabs">
+        <button data-t="soils" class="on">Soils</button><button data-t="profile">Profile</button>
+        <button data-t="ptf">PTF</button><button data-t="checks">Checks</button><button data-t="files">Files</button>
+        <button data-t="ranking">Ranking</button>
+      </nav>
+      <div id="out" class="out"><p class="empty">No results yet.</p></div>
+    </div>
+  </div>
+</main>
+<script src="/static/leaflet/leaflet.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

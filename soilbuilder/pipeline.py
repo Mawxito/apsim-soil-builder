@@ -1,0 +1,425 @@
+"""Orchestration of steps 01-09 for one study folder. Used by the CLI and the web app.
+
+study/
+  study.json                settings (step 01) + inputs
+  inputs/regions.gpkg       region polygons (any CRS in, stored in EPSG:4326)
+  soilgrids/*.tif           step 02 (cached; reused by later runs)
+  crop_by_region.tif        step 03, crop ha per soil pixel, one band per region; crop_check.csv
+  pixels.csv.gz, soils_by_region.csv, soil_profiles.csv                      step 04
+  ptf_plans.json, ptf_layers.csv, ptf_primary.csv, paw_by_ptf.csv            steps 05-06
+  apsim/<soil_id>.json, soils.json, apsim_layers.csv, checks.json, traceability.json   steps 07-09
+  apsimx/<region>_template.apsimx ... soil_weights.csv, vercye_template_paths.yaml     step 09
+  run_log.json              versions, timings, sources
+"""
+from __future__ import annotations
+
+import json
+import platform
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Callable
+
+import numpy as np
+import pandas as pd
+
+from . import __version__, apsim, checks, weather, cropmask, hydraulics, layers, profiles, ptf_regions, soilgrids
+from .settings import Settings
+
+Progress = Callable[[str, float], None]
+STEPS = ["01 request", "02 SoilGrids", "03 crop mask", "04 main soils", "05 PTF choice", "06 hydraulics",
+         "07 checks", "08 APSIM layers", "09 APSIM files", "10 weather + simulations"]
+
+
+@dataclass
+class Study:
+    folder: Path
+    settings: Settings = field(default_factory=Settings)
+    regions_file: str | None = None     # inputs/regions.gpkg once imported
+    mask_file: str | None = None        # default crop mask for every region
+    region_masks: dict | None = None    # region -> {"path": ..., "value": ...}: own mask for that region
+    template_file: str | None = None    # user .apsimx template (vercye region template)
+    points: list[dict] | None = None    # point mode: [{"name":..,"lat":..,"lon":..}]
+
+    # ---------------------------------------------------------- persistence
+    @classmethod
+    def open(cls, folder) -> "Study":
+        folder = Path(folder)
+        f = folder / "study.json"
+        if not f.exists():
+            folder.mkdir(parents=True, exist_ok=True)
+            st = cls(folder)
+            st.save()
+            return st
+        d = json.loads(f.read_text())
+        return cls(folder, Settings().update(d.get("settings", {})), regions_file=d.get("regions_file"),
+                   mask_file=d.get("mask_file"), region_masks=d.get("region_masks"),
+                   template_file=d.get("template_file"), points=d.get("points"))
+
+    def save(self):
+        self.folder.mkdir(parents=True, exist_ok=True)
+        (self.folder / "study.json").write_text(json.dumps(dict(
+            settings=self.settings.to_dict(), regions_file=self.regions_file, mask_file=self.mask_file,
+            template_file=self.template_file, points=self.points,
+            region_masks=self.region_masks), indent=2))
+
+    def p(self, *parts) -> Path:
+        return self.folder.joinpath(*parts)
+
+    # ---------------------------------------------------------- 01 inputs
+    def set_regions(self, src, column: str | None = None, layer: str | None = None):
+        """src: path to a shapefile/GeoJSON/GPKG, or a GeoJSON dict (drawn on the map)."""
+        import geopandas as gpd
+        g = gpd.GeoDataFrame.from_features(src["features"], crs=4326) if isinstance(src, dict) else gpd.read_file(src, layer=layer)
+        if g.crs is None:
+            g = g.set_crs(4326)
+        col = column or self.settings.region_column
+        if col not in g:
+            pref = [c for c in g.columns if c.lower() in ("region", "name", "nom", "name_2", "name_1", "libelle")]
+            cands = pref + [c for c in g.columns if c != "geometry" and c not in pref
+                            and (pd.api.types.is_string_dtype(g[c]) or g[c].dtype == object)]
+            if not cands:
+                g[col] = [f"region_{i + 1}" for i in range(len(g))]
+            else:
+                col = cands[0]
+        g = g.rename(columns={col: "region"})[["region", "geometry"]]
+        g = g[g.geometry.notna() & ~g.geometry.is_empty]
+        g = g.dissolve(by="region", sort=False).reset_index().to_crs(4326)
+        g.geometry = g.geometry.make_valid()
+        self.p("inputs").mkdir(parents=True, exist_ok=True)
+        g.to_file(self.p("inputs", "regions.gpkg"), layer="regions")
+        self.regions_file, self.points = "inputs/regions.gpkg", None
+        self.save()
+        return g
+
+    def regions(self):
+        import geopandas as gpd
+        return gpd.read_file(self.p(self.regions_file), layer="regions") if self.regions_file else None
+
+    def set_points(self, points):
+        self.points, self.regions_file = points, None
+        self.save()
+
+    # ---------------------------------------------------------- run
+    def run(self, upto: int = 10, progress: Progress | None = None, force_download=False) -> dict:
+        prog = progress or (lambda m, f: None)
+        s, log, t0 = self.settings, {"steps": {}}, time.time()
+        say = lambda i, msg, f=0.0: prog(f"{STEPS[i - 1]} · {msg}", f)
+
+        def done(i, **info):
+            log["steps"][STEPS[i - 1]] = dict(seconds=round(time.time() - t0, 1), **info)
+
+        if self.points:
+            prof, place_by_region, sel = self._points_profiles(say)
+            done(4, n_points=len(self.points))
+            log.setdefault("warnings", []).extend(self._point_notes)
+        else:
+            reg = self.regions()
+            if reg is None or reg.empty:
+                raise ValueError("no regions: import a regions file, draw an area or add points (step 01)")
+            names = list(reg.region)
+            rid = {n: i + 1 for i, n in enumerate(names)}
+            done(1, regions=names)
+            # 02 SoilGrids
+            say(2, "downloading", 0)
+            dl = soilgrids.download(tuple(reg.total_bounds), self.p("soilgrids"), s.all_props, margin_km=s.margin_km,
+                                    res=s.resolution_m, source=s.source, force=force_download,
+                                    progress=lambda m, f: say(2, m, f))
+            stack, grid = soilgrids.read_stack(self.p("soilgrids"), s.all_props)
+            missing = [p for p in soilgrids.DEPTHS if f"clay_{p}" not in stack]
+            if missing or grid is None:
+                raise RuntimeError(f"SoilGrids layers missing: {list(dl['failed'])[:6]}")
+            if dl["failed"]:
+                log.setdefault("warnings", []).append(
+                    f"SoilGrids layers unavailable: {', '.join(sorted(dl['failed']))} (left out; see download_log.json)")
+            done(2, failed=dl["failed"], grid=[grid[2], grid[3]], res_m=s.resolution_m)
+            if upto < 3:
+                return self._finish(log)
+            # 03 crop mask
+            say(3, "crop area per soil pixel", 0)
+            land = np.isfinite(stack["clay_0-5cm"]).astype("float32")
+            crop, chk = self._crop(reg, grid, land, log, lambda m, f: say(3, m, f))
+            cropmask.write_crop_raster(self.p("crop_by_region.tif"), crop, grid, names)
+            chk.to_csv(self.p("crop_check.csv"), index=False)
+            bad = chk[chk.rel_error_pct.abs() > 100 * s.area_tolerance] if chk.rel_error_pct.notna().any() else chk.iloc[0:0]
+            if len(bad):
+                log.setdefault("warnings", []).append(f"crop area not conserved > {100 * s.area_tolerance:g} %: "
+                                                      f"{bad.region.tolist()}")
+            done(3, check=chk.to_dict("records"))
+            if upto < 4:
+                return self._finish(log)
+            # 04 main soils
+            say(4, "classes and profiles", 0)
+            px, lost = profiles.pixel_table(stack, crop, names, s.all_props, s.min_crop_ha)
+            if px.empty:
+                raise RuntimeError("no crop on valid soil pixels in any region")
+            parent_of, lost_sel = {}, lost
+            if s.subregions == "clusters":
+                say(4, "sub-regions (clusters)", 0)
+                px, subt = profiles.subregions(px, s.subregion_k, s.subregion_vars, s.subregion_horizons,
+                                               s.subregion_min_share)
+                subt.to_csv(self.p("subregions.csv"), index=False)
+                self.p("subregions.geojson").write_text(json.dumps(profiles.subregion_geojson(px, grid)))
+                parent_of = dict(zip(subt.region, subt.parent_region))
+                share_of = dict(zip(subt.region, subt.parent_share))
+                lost_sel = pd.Series({r: 0.0 for r in parent_of}, dtype=float)  # nodata loss stays on the parent
+                rid = {n: i + 1 for i, n in enumerate(subt.region)}
+            else:
+                for f in ("subregions.csv", "subregions.geojson"):
+                    self.p(f).unlink(missing_ok=True)
+            px = profiles.classify(px, s.classifier, s.kmeans_k)
+            sel = profiles.select(px, rid, lost_sel, s.selection, s.min_cover, s.max_soils, s.min_share, s.top_n)
+            if parent_of:
+                sel["parent_region"] = sel.region.map(parent_of)
+                sel["parent_share"] = sel.region.map(share_of)
+            prof = profiles.profiles(px, sel, s.all_props)
+            # crop-weighted centroid of each kept soil (APSIM Latitude/Longitude, hemisphere)
+            from rasterio.warp import transform as wtransform
+            crs, tr = grid[0], grid[1]
+            cent = {}
+            for _, k in sel[sel.kept].iterrows():
+                sub = px[(px.region == k.region) & (px.soil_class == k.soil_class)]
+                x = tr.c + (sub.col + 0.5) * tr.a
+                y = tr.f + (sub.row + 0.5) * tr.e
+                lon, lat = wtransform(crs, "EPSG:4326", [np.average(x, weights=sub.crop_ha)],
+                                      [np.average(y, weights=sub.crop_ha)])
+                cent[k.soil_id] = (lat[0], lon[0])
+            sel["lat"] = sel.soil_id.map(lambda i: cent.get(i, (None, None))[0])
+            sel["lon"] = sel.soil_id.map(lambda i: cent.get(i, (None, None))[1])
+            keep_cols = ["region", "row", "col", "crop_ha", "soil_class", "usda_0-30", "usda_30-100"]
+            if parent_of:
+                keep_cols.insert(1, "parent_region")
+            px[keep_cols].to_csv(self.p("pixels.csv.gz"), index=False)
+            sel.to_csv(self.p("soils_by_region.csv"), index=False)
+            prof.to_csv(self.p("soil_profiles.csv"), index=False)
+            place_by_region = {}
+            for _, r in reg.iterrows():
+                pt = r.geometry.representative_point()
+                place_by_region[r.region] = ptf_regions.locate(pt.y, pt.x)
+            for sub, par in parent_of.items():
+                place_by_region[sub] = place_by_region[par]
+            done(4, kept=int(sel.kept.sum()), classes=int(len(sel)),
+                 crop_lost_on_nodata_ha={k: round(float(v), 1) for k, v in lost.items()})
+        if upto < 5:
+            return self._finish(log)
+        # 05-06 PTF
+        say(5, "PTF plan per soil", 0)
+        wide = profiles.wide(prof, s.plough_mix_soc)
+        lay, prim, plans = hydraulics.compute(wide, place_by_region, s)
+        lay.round(5).to_csv(self.p("ptf_layers.csv"), index=False)
+        prim.round(5).to_csv(self.p("ptf_primary.csv"), index=False)
+        hydraulics.paw_table(lay).to_csv(self.p("paw_by_ptf.csv"))
+        self.p("ptf_plans.json").write_text(json.dumps(plans, indent=1, ensure_ascii=False, default=str))
+        done(6, plans={k: v["primary_used"] for k, v in plans.items()})
+        if upto < 7:
+            return self._finish(log)
+        # 07-09 checks, layers, APSIM
+        say(7, "checks and APSIM nodes", 0)
+        out = self.p("apsim")
+        out.mkdir(exist_ok=True)
+        nodes, rows, reports = {}, [], []
+        kept = sel[sel.kept].set_index("soil_id")
+        cols = ["bd", "LL15", "DUL", "SAT", "KS", "clay", "sand", "silt", "oc_pct", "ph", "cfvo", "cec"]
+        for sid, g in prim.groupby("soil_id", sort=False):
+            g = g.sort_values("top_cm").reset_index(drop=True)
+            if s.layers_mm:
+                g2 = layers.fit(g, s.layers_mm, [c for c in cols if c in g and g[c].notna().all()])
+                for c in ("cfvo", "ph", "cec"):
+                    if c not in g2:
+                        g2[c] = np.nan
+                g = g2
+            k = kept.loc[sid]
+            meta = dict(soil_id=sid, region=k.region, soil_class=k.soil_class, weight=float(k.weight),
+                        lat=k.get("lat"), lon=k.get("lon"), res_m=s.resolution_m,
+                        data_note=f"crop-weighted median of the soil class under the crop mask; study '{s.name}'")
+            node, rep, lr = apsim.build_soil(g, plans[sid], meta, s)
+            checks.check_inputs(wide[wide.soil_id == sid], rep)
+            reports.append(rep.to_dict())
+            rows += lr
+            nodes[sid] = node
+            (out / f"{sid}.json").write_text(json.dumps(node, indent=1))
+        (out / "soils.json").write_text(json.dumps(list(nodes.values()), indent=1))
+        al = pd.DataFrame(rows)
+        al.to_csv(out / "apsim_layers.csv", index=False)
+        self.p("apsim", "checks.json").write_text(json.dumps(reports, indent=1))
+        self.p("apsim", "traceability.json").write_text(json.dumps(
+            {k: dict(source=v[0], rule=v[1]) for k, v in apsim.TRACE.items()}, indent=1))
+        w = al.groupby(["region", "soil_id", "soil_class", "weight"]).PAW_mm.sum().reset_index() \
+              .rename(columns={"PAW_mm": "PAW_mm_profile"})
+        ok_ids = [r["soil_id"] for r in reports if r["status"] != "ERROR"]
+        if "parent_region" in kept:                      # sub-regions: keep the link to the parent region
+            w["parent_region"] = w.soil_id.map(kept.parent_region)
+            w["parent_share"] = w.soil_id.map(kept.parent_share)
+        w["exported"] = w.soil_id.isin(ok_ids)
+        done(8, layers=s.layers_mm or "SoilGrids 6 layers")
+        files = apsim.export_vercye(self.p("apsimx"), nodes, w[w.exported], self._template()) if ok_ids else []
+        done(9, files=len(files), errors=[r["soil_id"] for r in reports if r["status"] == "ERROR"])
+        if s.simulations and ok_ids and upto >= 10:
+            say(10, "weather and simulations", 0)
+            sims = self._simulations(nodes, w[w.exported], kept, log, lambda f: say(10, "NASA POWER weather", f))
+            done(10, **sims)
+        say(10 if s.simulations else 9, "done", 1.0)
+        return self._finish(log)
+
+    def _simulations(self, nodes, w, kept, log, prog) -> dict:
+        """Step 10 (Alsace 08-09): one weather point per region = crop-weighted centroid of its kept soils (the
+        dominant soil's if they lie > 40 km apart), NASA POWER -> <Region>.met, then <Region>.apsimx with one
+        simulation per soil, clock, weather and management set: open in APSIM and press Run."""
+        s = self.settings
+        out = self.p("apsimx", "simulations")
+        out.mkdir(parents=True, exist_ok=True)
+        regions, pts, warn = {}, [], log.setdefault("warnings", [])
+        groups = list(w.groupby("region", sort=False))
+        for i, (region, g) in enumerate(groups):
+            k = kept.loc[g.soil_id]
+            ok = k.lat.notna() & k.lon.notna()
+            lat = lon = None
+            if ok.any():
+                kk, ww = k[ok], k[ok].weight.astype(float)
+                lat, lon = float((kk.lat * ww).sum() / ww.sum()), float((kk.lon * ww).sum() / ww.sum())
+                spread = np.hypot((kk.lat - lat) * 111, (kk.lon - lon) * 111 * np.cos(np.radians(lat))).max()
+                if spread > 40:
+                    top = kk.weight.astype(float).idxmax()
+                    lat, lon = float(kk.lat[top]), float(kk.lon[top])
+            w0, start, end = weather.default_period(lat, s.sim_start, s.sim_end)
+            rs = apsim.safe_name(region)
+            info = dict(lat=lat, lon=lon, start=start, end=end, met=None)
+            d = None
+            if s.weather == "nasa_power" and lat is not None:
+                met = out / f"{rs}.met"
+                try:
+                    d = weather.fetch_power(lat, lon, w0, end)
+                    weather.write_met(met, d, lat, lon, f"{region} - NASA POWER daily (community AG), "
+                                      f"{d.index[0].date()} to {d.index[-1].date()}")
+                    info.update(met=met.name, end=min(end, d.index[-1].strftime("%Y-%m-%d")))
+                except Exception as e:  # noqa: BLE001  no weather: the template's is kept, and said so
+                    d = None
+                    warn.append(f"{region}: NASA POWER weather failed ({e}); the template's weather is kept")
+            clim = weather.climate(d, lat)
+            info["climate"] = clim
+            if s.management != "template" and (s.management == "builtin" or not self._template()):
+                warn.extend(f"{region}: {x}" for x in weather.sowing(clim)["warnings"])
+            regions[region] = info
+            pts.append(dict(region=region, lat=lat, lon=lon, weather=info["met"] or "template",
+                            start=info["start"], end=info["end"], climate=clim["zone"], climate_from=clim["source"],
+                            tcold_C=clim["tcold"], twarm_C=clim["twarm"], rain_year_mm=clim["rain_year"],
+                            season_rain_mm=clim["season_rain"]))
+            prog((i + 1) / len(groups))
+        pd.DataFrame(pts).to_csv(out / "weather_points.csv", index=False)
+        legend = apsim.build_simulations(out, nodes, w, self._template(), regions, s)
+        return dict(apsimx=len({r["file"] for r in legend}), simulations=len(legend),
+                    met=sum(1 for r in regions.values() if r["met"]))
+
+    def mask_for(self, region) -> tuple:
+        """(path, crop value, column, codes, origin) of the mask used for a region: its own, else the study mask,
+        else the fallback. column/codes only for parcel (vector) masks such as the RPG."""
+        rm = (self.region_masks or {}).get(region)
+        if rm and rm.get("path"):
+            return (rm["path"], int(rm.get("value", self.settings.crop_mask_value)), rm.get("column"),
+                    tuple(rm.get("codes") or ()), "region mask")
+        if self.mask_file:
+            return (self.mask_file, self.settings.crop_mask_value, self.settings.mask_column,
+                    tuple(self.settings.mask_codes or ()), "study mask")
+        return None, self.settings.crop_mask_value, None, (), self.settings.mask_fallback
+
+    def _crop(self, reg, grid, land, log, prog):
+        """Step 03 per region: own mask > study mask > fallback (WorldCover or whole region)."""
+        n, (_, _, w, h) = len(reg), grid
+        crop = np.zeros((n, h, w), "float32")
+        checks_, groups = [], {}
+        for i, r in enumerate(reg.region):
+            groups.setdefault(self.mask_for(r), []).append(i)
+        for (path, value, column, codes, origin), idx in groups.items():
+            sub = reg.iloc[idx]
+            if path and cropmask.is_vector(path):
+                a, c = cropmask.crop_from_vector(path, sub, grid, column, list(codes), progress=prog)
+            elif path:
+                a, c = cropmask.crop_from_mask(path, sub, grid, value, prog)
+            elif origin == "worldcover":
+                try:
+                    a, c = cropmask.crop_from_worldcover(sub, grid, prog)
+                except Exception as e:  # noqa: BLE001
+                    log.setdefault("warnings", []).append(f"WorldCover unavailable ({e}); whole region area used")
+                    a, c = cropmask.crop_everywhere(sub, grid, land)
+            else:
+                a, c = cropmask.crop_everywhere(sub, grid, land)
+            crop[idx] = a
+            c["mask_origin"] = origin
+            checks_.append(c)
+        chk = pd.concat(checks_, ignore_index=True).set_index("region").loc[list(reg.region)].reset_index()
+        return crop, chk
+
+    def _template(self):
+        return self.p(self.template_file) if self.template_file else None
+
+    def _points_profiles(self, say):
+        rows, place, sel = [], {}, []
+        props = self.settings.all_props
+        say(2, f"SoilGrids at {len(self.points)} point(s)", 0)
+        try:
+            got = soilgrids.point_profiles(self.points, props, search_m=self.settings.point_search_m)
+        except Exception:  # noqa: BLE001  COGs unreachable: ISRIC REST API, one point at a time
+            got = {pt["name"]: dict(df=soilgrids.point_profile_rest(pt["lat"], pt["lon"], props), shift_m=0,
+                                    lat=pt["lat"], lon=pt["lon"]) for pt in self.points}
+        notes = []
+        errs = got.pop("_errors", {})
+        if errs:
+            notes.append(f"SoilGrids layers unavailable: {', '.join(sorted(errs))} (left out)")
+        for i, pt in enumerate(self.points, 1):
+            g = got[pt["name"]]
+            d = g["df"]
+            if d is None or d[d.property == "clay"].value.isna().all():
+                notes.append(f"{pt['name']}: no SoilGrids data within "
+                             f"{self.settings.point_search_m:g} m (water, town or ice): skipped")
+                continue
+            if g["shift_m"]:
+                notes.append(f"{pt['name']}: no data at the point (town/water); nearest soil pixel used, "
+                             f"{g['shift_m']} m away ({g['lat']:.4f}, {g['lon']:.4f})")
+            sid = f"P{i}S1"
+            rows.append(profiles.point_as_profile(d, sid, pt["name"]))
+            place[pt["name"]] = ptf_regions.locate(g["lat"], g["lon"])
+            sel.append(dict(region=pt["name"], region_id=i, rank=1, soil_class=rows[-1].soil_class.iloc[0],
+                            crop_ha=np.nan, share=1.0, cum_share=1.0, kept=True, weight=1.0, soil_id=sid,
+                            lat=g["lat"], lon=g["lon"], shift_m=g["shift_m"]))
+        self._point_notes = notes
+        if not rows:
+            raise RuntimeError("no SoilGrids data at any point: " + "; ".join(notes))
+        prof = pd.concat(rows, ignore_index=True)
+        sel = pd.DataFrame(sel)
+        prof.to_csv(self.p("soil_profiles.csv"), index=False)
+        sel.to_csv(self.p("soils_by_region.csv"), index=False)
+        return prof, place, sel
+
+    def _finish(self, log):
+        import importlib.metadata as md
+        vers = {}
+        for pkg in ("numpy", "pandas", "rasterio", "geopandas", "rosetta-soil"):
+            try:
+                vers[pkg] = md.version(pkg)
+            except md.PackageNotFoundError:
+                vers[pkg] = None
+        log.update(tool=f"soil_builder {__version__}", python=platform.python_version(), packages=vers,
+                   settings=self.settings.to_dict(), finished=time.strftime("%Y-%m-%dT%H:%M:%S"),
+                   workbook="data/ptf_by_region.xlsx (PTF par région APSIM SoilGrids, 18 Oct 2026)")
+        self.p("run_log.json").write_text(json.dumps(log, indent=1, default=str))
+        return log
+
+    # ---------------------------------------------------------- results for the UI
+    def results(self) -> dict:
+        r = {}
+        rd = lambda f: pd.read_csv(self.p(f)) if self.p(f).exists() else None
+        sel = rd("soils_by_region.csv")
+        if sel is not None:
+            r["soils"] = json.loads(sel.to_json(orient="records"))
+        for key, f in (("plans", "ptf_plans.json"), ("checks", "apsim/checks.json"), ("log", "run_log.json"),
+                       ("trace", "apsim/traceability.json")):
+            if self.p(f).exists():
+                r[key] = json.loads(self.p(f).read_text())
+        for key, f in (("layers", "apsim/apsim_layers.csv"), ("ptf", "ptf_layers.csv"), ("crop", "crop_check.csv"),
+                       ("simulations", "apsimx/simulations/legend.csv"),
+                       ("weather_points", "apsimx/simulations/weather_points.csv"),
+                       ("subregions", "subregions.csv")):
+            d = rd(f)
+            if d is not None:
+                r[key] = json.loads(d.to_json(orient="records"))
+        return r

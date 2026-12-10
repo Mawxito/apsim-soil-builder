@@ -1,0 +1,62 @@
+{
+ "BD": {
+  "source": "input_data",
+  "rule": "SoilGrids bdod, crop-weighted median"
+ },
+ "LL15, DUL, SAT, KS": {
+  "source": "computed_by_PTF",
+  "rule": "primary PTF of the soil's plan (see ptf_plan)"
+ },
+ "AirDry": {
+  "source": "default_agronomic_assumption",
+  "rule": "0.5 x LL15 above 15 cm, 0.8 x LL15 for 15-30 cm, LL15 below (APSoil)"
+ },
+ "Crop LL": {
+  "source": "default_agronomic_assumption",
+  "rule": "= LL15"
+ },
+ "KL": {
+  "source": "default_agronomic_assumption",
+  "rule": "APSIM Wheat example, interpolated by depth (to calibrate)"
+ },
+ "XF": {
+  "source": "default_agronomic_assumption",
+  "rule": "1.0 in every layer (no root restriction)"
+ },
+ "Carbon": {
+  "source": "input_data",
+  "rule": "SoilGrids soc / 10 (%), 0-30 cm mixed if plough_mix_soc"
+ },
+ "SoilCNRatio": {
+  "source": "default_agronomic_assumption",
+  "rule": "12"
+ },
+ "FBiom, FInert, FOM": {
+  "source": "default_agronomic_assumption",
+  "rule": "APSIM Wheat example, interpolated by depth"
+ },
+ "PH": {
+  "source": "input_data",
+  "rule": "SoilGrids phh2o"
+ },
+ "Rocks": {
+  "source": "input_data",
+  "rule": "SoilGrids cfvo / 100"
+ },
+ "SWCON": {
+  "source": "default_agronomic_assumption",
+  "rule": "0.3"
+ },
+ "SummerDate / WinterDate": {
+  "source": "default_agronomic_assumption",
+  "rule": "1-May / 1-Oct (north), 1-Nov / 1-Apr (south)"
+ },
+ "CN2Bare, Salb, U, Cona": {
+  "source": "default_agronomic_assumption",
+  "rule": "APSIM Wheat example values"
+ },
+ "Initial water": {
+  "source": "default_agronomic_assumption",
+  "rule": "full profile (DUL)"
+ }
+}

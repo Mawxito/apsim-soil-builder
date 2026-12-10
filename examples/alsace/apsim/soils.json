@@ -1,0 +1,5426 @@
+[
+ {
+  "$type": "Models.Soils.Soil, Models",
+  "RecordNumber": 0,
+  "ASCOrder": null,
+  "ASCSubOrder": null,
+  "SoilType": "clay loam / clay loam",
+  "LocalName": null,
+  "Site": "Collines de loess",
+  "NearestTown": null,
+  "Region": "Collines de loess",
+  "State": null,
+  "Country": "France",
+  "NaturalVegetation": null,
+  "ApsoilNumber": null,
+  "Latitude": 48.622,
+  "Longitude": 7.5847,
+  "LocationAccuracy": "crop-weighted centroid of the soil class",
+  "YearOfSampling": 0,
+  "DataSource": "SoilGrids 2.0 (ISRIC, 250 m, mean); crop-weighted median of the soil class under the crop mask; study 'study'",
+  "Comments": "PTF rosetta3 (region 'Europe', DUL 33 kPa); ensemble rosetta3, hypres_1999, saxton_rawls_2006; difficult soil: none; crop weight 0.536. Non-PTF parameters are defaults to calibrate (see traceability.json). soil_builder.",
+  "Name": "R1S1",
+  "ResourceName": null,
+  "Children": [
+   {
+    "$type": "Models.Soils.Physical, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "ParticleSizeClay": [
+     29.4,
+     30.1,
+     29.0,
+     30.2,
+     30.0,
+     29.5
+    ],
+    "ParticleSizeSand": [
+     22.5,
+     21.0,
+     23.3,
+     22.8,
+     22.9,
+     24.5
+    ],
+    "ParticleSizeSilt": [
+     48.1,
+     48.9,
+     47.7,
+     47.0,
+     47.1,
+     45.9
+    ],
+    "Rocks": [
+     0.091,
+     0.1,
+     0.101,
+     0.113,
+     0.132,
+     0.159
+    ],
+    "Texture": null,
+    "BD": [
+     1.28,
+     1.34,
+     1.38,
+     1.45,
+     1.46,
+     1.47
+    ],
+    "AirDry": [
+     0.081,
+     0.081,
+     0.126,
+     0.16,
+     0.16,
+     0.159
+    ],
+    "LL15": [
+     0.161,
+     0.162,
+     0.158,
+     0.16,
+     0.16,
+     0.159
+    ],
+    "DUL": [
+     0.353,
+     0.345,
+     0.332,
+     0.322,
+     0.32,
+     0.316
+    ],
+    "SAT": [
+     0.454,
+     0.441,
+     0.428,
+     0.413,
+     0.41,
+     0.406
+    ],
+    "KS": [
+     199.151,
+     142.618,
+     120.125,
+     82.119,
+     78.551,
+     76.444
+    ],
+    "BDMetadata": null,
+    "AirDryMetadata": null,
+    "LL15Metadata": null,
+    "DULMetadata": null,
+    "SATMetadata": null,
+    "KSMetadata": null,
+    "RocksMetadata": null,
+    "TextureMetadata": null,
+    "ParticleSizeSandMetadata": null,
+    "ParticleSizeSiltMetadata": null,
+    "ParticleSizeClayMetadata": null,
+    "Name": "Physical",
+    "ResourceName": null,
+    "Children": [
+     {
+      "$type": "Models.Soils.SoilCrop, Models",
+      "LL": [
+       0.161,
+       0.162,
+       0.158,
+       0.16,
+       0.16,
+       0.159
+      ],
+      "KL": [
+       0.06,
+       0.06,
+       0.06,
+       0.06,
+       0.04,
+       0.015
+      ],
+      "XF": [
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ],
+      "LLMetadata": null,
+      "KLMetadata": null,
+      "XFMetadata": null,
+      "Name": "WheatSoil",
+      "ResourceName": null,
+      "Children": [],
+      "Enabled": true,
+      "ReadOnly": false
+     }
+    ],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.WaterModel.WaterBalance, Models",
+    "SummerDate": "1-May",
+    "SummerU": 5.0,
+    "SummerCona": 5.0,
+    "WinterDate": "1-Oct",
+    "WinterU": 5.0,
+    "WinterCona": 5.0,
+    "DiffusConst": 40.0,
+    "DiffusSlope": 16.0,
+    "Salb": 0.12,
+    "CN2Bare": 73.0,
+    "CNRed": 20.0,
+    "CNCov": 0.8,
+    "DischargeWidth": "NaN",
+    "CatchmentArea": "NaN",
+    "PSIDul": -100.0,
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "SWCON": [
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3
+    ],
+    "KLAT": null,
+    "Name": "SoilWater",
+    "ResourceName": "WaterBalance",
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Organic, Models",
+    "FOMCNRatio": 40.0,
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "Carbon": [
+     2.158,
+     2.158,
+     2.158,
+     0.78,
+     0.46,
+     0.35
+    ],
+    "CarbonUnits": 0,
+    "SoilCNRatio": [
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0
+    ],
+    "FBiom": [
+     0.04,
+     0.037,
+     0.02,
+     0.02,
+     0.018,
+     0.01
+    ],
+    "FInert": [
+     0.4,
+     0.433,
+     0.6,
+     0.8,
+     1.0,
+     1.0
+    ],
+    "FOM": [
+     347.1,
+     333.0,
+     270.3,
+     164.0,
+     91.5,
+     28.5
+    ],
+    "CarbonMetadata": null,
+    "FOMMetadata": null,
+    "Name": "Organic",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Chemical, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "PH": [
+     6.6,
+     6.9,
+     6.8,
+     6.8,
+     6.8,
+     6.9
+    ],
+    "PHUnits": 0,
+    "EC": null,
+    "ESP": null,
+    "CEC": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "ECMetadata": null,
+    "CLMetadata": null,
+    "ESPMetadata": null,
+    "PHMetadata": null,
+    "Name": "Chemical",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Water, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     0.353,
+     0.345,
+     0.332,
+     0.322,
+     0.32,
+     0.316
+    ],
+    "InitialPAWmm": 323.6,
+    "RelativeTo": "LL15",
+    "FilledFromTop": false,
+    "Name": "Water",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.CERESSoilTemperature, Models",
+    "Name": "Temperature",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Nutrients.Nutrient, Models",
+    "Name": "Nutrient",
+    "ResourceName": "Nutrient",
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Solute, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "InitialValuesUnits": 0,
+    "WaterTableConcentration": 0.0,
+    "D0": 0.0,
+    "Exco": null,
+    "FIP": null,
+    "DepthConstant": 0.0,
+    "MaxDepthSoluteAccessible": 0.0,
+    "RunoffEffectivenessAtMovingSolute": 0.0,
+    "MaxEffectiveRunoff": 0.0,
+    "Name": "NO3",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Solute, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "InitialValuesUnits": 0,
+    "WaterTableConcentration": 0.0,
+    "D0": 0.0,
+    "Exco": null,
+    "FIP": null,
+    "DepthConstant": 0.0,
+    "MaxDepthSoluteAccessible": 0.0,
+    "RunoffEffectivenessAtMovingSolute": 0.0,
+    "MaxEffectiveRunoff": 0.0,
+    "Name": "NH4",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Solute, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "InitialValuesUnits": 1,
+    "WaterTableConcentration": 0.0,
+    "D0": 0.0,
+    "Exco": null,
+    "FIP": null,
+    "DepthConstant": 0.0,
+    "MaxDepthSoluteAccessible": 0.0,
+    "RunoffEffectivenessAtMovingSolute": 0.0,
+    "MaxEffectiveRunoff": 0.0,
+    "Name": "Urea",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   }
+  ],
+  "Enabled": true,
+  "ReadOnly": false
+ },
+ {
+  "$type": "Models.Soils.Soil, Models",
+  "RecordNumber": 0,
+  "ASCOrder": null,
+  "ASCSubOrder": null,
+  "SoilType": "silty clay loam / silty clay loam",
+  "LocalName": null,
+  "Site": "Collines de loess",
+  "NearestTown": null,
+  "Region": "Collines de loess",
+  "State": null,
+  "Country": "France",
+  "NaturalVegetation": null,
+  "ApsoilNumber": null,
+  "Latitude": 48.633,
+  "Longitude": 7.5792,
+  "LocationAccuracy": "crop-weighted centroid of the soil class",
+  "YearOfSampling": 0,
+  "DataSource": "SoilGrids 2.0 (ISRIC, 250 m, mean); crop-weighted median of the soil class under the crop mask; study 'study'",
+  "Comments": "PTF rosetta3 (region 'Europe', DUL 33 kPa); ensemble rosetta3, hypres_1999, saxton_rawls_2006; difficult soil: none; crop weight 0.320. Non-PTF parameters are defaults to calibrate (see traceability.json). soil_builder.",
+  "Name": "R1S2",
+  "ResourceName": null,
+  "Children": [
+   {
+    "$type": "Models.Soils.Physical, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "ParticleSizeClay": [
+     29.8,
+     31.8,
+     30.4,
+     30.9,
+     30.6,
+     30.2
+    ],
+    "ParticleSizeSand": [
+     18.6,
+     16.7,
+     18.7,
+     18.5,
+     18.8,
+     20.3
+    ],
+    "ParticleSizeSilt": [
+     51.6,
+     51.5,
+     50.9,
+     50.6,
+     50.7,
+     49.5
+    ],
+    "Rocks": [
+     0.094,
+     0.101,
+     0.105,
+     0.126,
+     0.165,
+     0.179
+    ],
+    "Texture": null,
+    "BD": [
+     1.28,
+     1.34,
+     1.38,
+     1.46,
+     1.48,
+     1.49
+    ],
+    "AirDry": [
+     0.081,
+     0.083,
+     0.13,
+     0.162,
+     0.161,
+     0.16
+    ],
+    "LL15": [
+     0.162,
+     0.166,
+     0.162,
+     0.162,
+     0.161,
+     0.16
+    ],
+    "DUL": [
+     0.36,
+     0.353,
+     0.341,
+     0.327,
+     0.323,
+     0.319
+    ],
+    "SAT": [
+     0.457,
+     0.446,
+     0.432,
+     0.413,
+     0.408,
+     0.404
+    ],
+    "KS": [
+     195.5,
+     136.17,
+     114.284,
+     75.083,
+     68.54,
+     66.274
+    ],
+    "BDMetadata": null,
+    "AirDryMetadata": null,
+    "LL15Metadata": null,
+    "DULMetadata": null,
+    "SATMetadata": null,
+    "KSMetadata": null,
+    "RocksMetadata": null,
+    "TextureMetadata": null,
+    "ParticleSizeSandMetadata": null,
+    "ParticleSizeSiltMetadata": null,
+    "ParticleSizeClayMetadata": null,
+    "Name": "Physical",
+    "ResourceName": null,
+    "Children": [
+     {
+      "$type": "Models.Soils.SoilCrop, Models",
+      "LL": [
+       0.162,
+       0.166,
+       0.162,
+       0.162,
+       0.161,
+       0.16
+      ],
+      "KL": [
+       0.06,
+       0.06,
+       0.06,
+       0.06,
+       0.04,
+       0.015
+      ],
+      "XF": [
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ],
+      "LLMetadata": null,
+      "KLMetadata": null,
+      "XFMetadata": null,
+      "Name": "WheatSoil",
+      "ResourceName": null,
+      "Children": [],
+      "Enabled": true,
+      "ReadOnly": false
+     }
+    ],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.WaterModel.WaterBalance, Models",
+    "SummerDate": "1-May",
+    "SummerU": 5.0,
+    "SummerCona": 5.0,
+    "WinterDate": "1-Oct",
+    "WinterU": 5.0,
+    "WinterCona": 5.0,
+    "DiffusConst": 40.0,
+    "DiffusSlope": 16.0,
+    "Salb": 0.12,
+    "CN2Bare": 73.0,
+    "CNRed": 20.0,
+    "CNCov": 0.8,
+    "DischargeWidth": "NaN",
+    "CatchmentArea": "NaN",
+    "PSIDul": -100.0,
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "SWCON": [
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3
+    ],
+    "KLAT": null,
+    "Name": "SoilWater",
+    "ResourceName": "WaterBalance",
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Organic, Models",
+    "FOMCNRatio": 40.0,
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "Carbon": [
+     2.168,
+     2.168,
+     2.168,
+     0.77,
+     0.48,
+     0.34
+    ],
+    "CarbonUnits": 0,
+    "SoilCNRatio": [
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0
+    ],
+    "FBiom": [
+     0.04,
+     0.037,
+     0.02,
+     0.02,
+     0.018,
+     0.01
+    ],
+    "FInert": [
+     0.4,
+     0.433,
+     0.6,
+     0.8,
+     1.0,
+     1.0
+    ],
+    "FOM": [
+     347.1,
+     333.0,
+     270.3,
+     164.0,
+     91.5,
+     28.5
+    ],
+    "CarbonMetadata": null,
+    "FOMMetadata": null,
+    "Name": "Organic",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Chemical, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "PH": [
+     6.7,
+     6.9,
+     6.9,
+     6.8,
+     6.8,
+     6.9
+    ],
+    "PHUnits": 0,
+    "EC": null,
+    "ESP": null,
+    "CEC": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "ECMetadata": null,
+    "CLMetadata": null,
+    "ESPMetadata": null,
+    "PHMetadata": null,
+    "Name": "Chemical",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Water, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     0.36,
+     0.353,
+     0.341,
+     0.327,
+     0.323,
+     0.319
+    ],
+    "InitialPAWmm": 328.8,
+    "RelativeTo": "LL15",
+    "FilledFromTop": false,
+    "Name": "Water",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.CERESSoilTemperature, Models",
+    "Name": "Temperature",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Nutrients.Nutrient, Models",
+    "Name": "Nutrient",
+    "ResourceName": "Nutrient",
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Solute, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "InitialValuesUnits": 0,
+    "WaterTableConcentration": 0.0,
+    "D0": 0.0,
+    "Exco": null,
+    "FIP": null,
+    "DepthConstant": 0.0,
+    "MaxDepthSoluteAccessible": 0.0,
+    "RunoffEffectivenessAtMovingSolute": 0.0,
+    "MaxEffectiveRunoff": 0.0,
+    "Name": "NO3",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Solute, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "InitialValuesUnits": 0,
+    "WaterTableConcentration": 0.0,
+    "D0": 0.0,
+    "Exco": null,
+    "FIP": null,
+    "DepthConstant": 0.0,
+    "MaxDepthSoluteAccessible": 0.0,
+    "RunoffEffectivenessAtMovingSolute": 0.0,
+    "MaxEffectiveRunoff": 0.0,
+    "Name": "NH4",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Solute, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "InitialValuesUnits": 1,
+    "WaterTableConcentration": 0.0,
+    "D0": 0.0,
+    "Exco": null,
+    "FIP": null,
+    "DepthConstant": 0.0,
+    "MaxDepthSoluteAccessible": 0.0,
+    "RunoffEffectivenessAtMovingSolute": 0.0,
+    "MaxEffectiveRunoff": 0.0,
+    "Name": "Urea",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   }
+  ],
+  "Enabled": true,
+  "ReadOnly": false
+ },
+ {
+  "$type": "Models.Soils.Soil, Models",
+  "RecordNumber": 0,
+  "ASCOrder": null,
+  "ASCSubOrder": null,
+  "SoilType": "silt loam / clay loam",
+  "LocalName": null,
+  "Site": "Collines de loess",
+  "NearestTown": null,
+  "Region": "Collines de loess",
+  "State": null,
+  "Country": "France",
+  "NaturalVegetation": null,
+  "ApsoilNumber": null,
+  "Latitude": 48.6602,
+  "Longitude": 7.6065,
+  "LocationAccuracy": "crop-weighted centroid of the soil class",
+  "YearOfSampling": 0,
+  "DataSource": "SoilGrids 2.0 (ISRIC, 250 m, mean); crop-weighted median of the soil class under the crop mask; study 'study'",
+  "Comments": "PTF rosetta3 (region 'Europe', DUL 33 kPa); ensemble rosetta3, hypres_1999, saxton_rawls_2006; difficult soil: none; crop weight 0.081. Non-PTF parameters are defaults to calibrate (see traceability.json). soil_builder.",
+  "Name": "R1S3",
+  "ResourceName": null,
+  "Children": [
+   {
+    "$type": "Models.Soils.Physical, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "ParticleSizeClay": [
+     26.4,
+     26.6,
+     26.2,
+     28.2,
+     28.5,
+     27.7
+    ],
+    "ParticleSizeSand": [
+     22.1,
+     20.8,
+     23.0,
+     22.1,
+     22.0,
+     23.5
+    ],
+    "ParticleSizeSilt": [
+     51.6,
+     52.6,
+     50.9,
+     49.6,
+     49.5,
+     48.7
+    ],
+    "Rocks": [
+     0.091,
+     0.104,
+     0.101,
+     0.11,
+     0.132,
+     0.155
+    ],
+    "Texture": null,
+    "BD": [
+     1.27,
+     1.34,
+     1.39,
+     1.44,
+     1.46,
+     1.47
+    ],
+    "AirDry": [
+     0.076,
+     0.075,
+     0.119,
+     0.155,
+     0.155,
+     0.153
+    ],
+    "LL15": [
+     0.152,
+     0.151,
+     0.149,
+     0.155,
+     0.155,
+     0.153
+    ],
+    "DUL": [
+     0.352,
+     0.34,
+     0.327,
+     0.322,
+     0.319,
+     0.314
+    ],
+    "SAT": [
+     0.451,
+     0.435,
+     0.421,
+     0.412,
+     0.408,
+     0.403
+    ],
+    "KS": [
+     224.662,
+     156.097,
+     123.474,
+     90.276,
+     81.283,
+     79.616
+    ],
+    "BDMetadata": null,
+    "AirDryMetadata": null,
+    "LL15Metadata": null,
+    "DULMetadata": null,
+    "SATMetadata": null,
+    "KSMetadata": null,
+    "RocksMetadata": null,
+    "TextureMetadata": null,
+    "ParticleSizeSandMetadata": null,
+    "ParticleSizeSiltMetadata": null,
+    "ParticleSizeClayMetadata": null,
+    "Name": "Physical",
+    "ResourceName": null,
+    "Children": [
+     {
+      "$type": "Models.Soils.SoilCrop, Models",
+      "LL": [
+       0.152,
+       0.151,
+       0.149,
+       0.155,
+       0.155,
+       0.153
+      ],
+      "KL": [
+       0.06,
+       0.06,
+       0.06,
+       0.06,
+       0.04,
+       0.015
+      ],
+      "XF": [
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ],
+      "LLMetadata": null,
+      "KLMetadata": null,
+      "XFMetadata": null,
+      "Name": "WheatSoil",
+      "ResourceName": null,
+      "Children": [],
+      "Enabled": true,
+      "ReadOnly": false
+     }
+    ],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.WaterModel.WaterBalance, Models",
+    "SummerDate": "1-May",
+    "SummerU": 5.0,
+    "SummerCona": 5.0,
+    "WinterDate": "1-Oct",
+    "WinterU": 5.0,
+    "WinterCona": 5.0,
+    "DiffusConst": 40.0,
+    "DiffusSlope": 16.0,
+    "Salb": 0.12,
+    "CN2Bare": 73.0,
+    "CNRed": 20.0,
+    "CNCov": 0.8,
+    "DischargeWidth": "NaN",
+    "CatchmentArea": "NaN",
+    "PSIDul": -100.0,
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "SWCON": [
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3
+    ],
+    "KLAT": null,
+    "Name": "SoilWater",
+    "ResourceName": "WaterBalance",
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Organic, Models",
+    "FOMCNRatio": 40.0,
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "Carbon": [
+     2.372,
+     2.372,
+     2.372,
+     1.05,
+     0.73,
+     0.61
+    ],
+    "CarbonUnits": 0,
+    "SoilCNRatio": [
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0
+    ],
+    "FBiom": [
+     0.04,
+     0.037,
+     0.02,
+     0.02,
+     0.018,
+     0.01
+    ],
+    "FInert": [
+     0.4,
+     0.433,
+     0.6,
+     0.8,
+     1.0,
+     1.0
+    ],
+    "FOM": [
+     347.1,
+     333.0,
+     270.3,
+     164.0,
+     91.5,
+     28.5
+    ],
+    "CarbonMetadata": null,
+    "FOMMetadata": null,
+    "Name": "Organic",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Chemical, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "PH": [
+     6.7,
+     6.9,
+     6.8,
+     6.8,
+     6.8,
+     6.9
+    ],
+    "PHUnits": 0,
+    "EC": null,
+    "ESP": null,
+    "CEC": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "ECMetadata": null,
+    "CLMetadata": null,
+    "ESPMetadata": null,
+    "PHMetadata": null,
+    "Name": "Chemical",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Water, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     0.352,
+     0.34,
+     0.327,
+     0.322,
+     0.319,
+     0.314
+    ],
+    "InitialPAWmm": 332.3,
+    "RelativeTo": "LL15",
+    "FilledFromTop": false,
+    "Name": "Water",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.CERESSoilTemperature, Models",
+    "Name": "Temperature",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Nutrients.Nutrient, Models",
+    "Name": "Nutrient",
+    "ResourceName": "Nutrient",
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Solute, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "InitialValuesUnits": 0,
+    "WaterTableConcentration": 0.0,
+    "D0": 0.0,
+    "Exco": null,
+    "FIP": null,
+    "DepthConstant": 0.0,
+    "MaxDepthSoluteAccessible": 0.0,
+    "RunoffEffectivenessAtMovingSolute": 0.0,
+    "MaxEffectiveRunoff": 0.0,
+    "Name": "NO3",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Solute, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "InitialValuesUnits": 0,
+    "WaterTableConcentration": 0.0,
+    "D0": 0.0,
+    "Exco": null,
+    "FIP": null,
+    "DepthConstant": 0.0,
+    "MaxDepthSoluteAccessible": 0.0,
+    "RunoffEffectivenessAtMovingSolute": 0.0,
+    "MaxEffectiveRunoff": 0.0,
+    "Name": "NH4",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Solute, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "InitialValuesUnits": 1,
+    "WaterTableConcentration": 0.0,
+    "D0": 0.0,
+    "Exco": null,
+    "FIP": null,
+    "DepthConstant": 0.0,
+    "MaxDepthSoluteAccessible": 0.0,
+    "RunoffEffectivenessAtMovingSolute": 0.0,
+    "MaxEffectiveRunoff": 0.0,
+    "Name": "Urea",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   }
+  ],
+  "Enabled": true,
+  "ReadOnly": false
+ },
+ {
+  "$type": "Models.Soils.Soil, Models",
+  "RecordNumber": 0,
+  "ASCOrder": null,
+  "ASCSubOrder": null,
+  "SoilType": "silty clay loam / clay loam",
+  "LocalName": null,
+  "Site": "Collines de loess",
+  "NearestTown": null,
+  "Region": "Collines de loess",
+  "State": null,
+  "Country": "France",
+  "NaturalVegetation": null,
+  "ApsoilNumber": null,
+  "Latitude": 48.5978,
+  "Longitude": 7.5869,
+  "LocationAccuracy": "crop-weighted centroid of the soil class",
+  "YearOfSampling": 0,
+  "DataSource": "SoilGrids 2.0 (ISRIC, 250 m, mean); crop-weighted median of the soil class under the crop mask; study 'study'",
+  "Comments": "PTF rosetta3 (region 'Europe', DUL 33 kPa); ensemble rosetta3, hypres_1999, saxton_rawls_2006; difficult soil: none; crop weight 0.064. Non-PTF parameters are defaults to calibrate (see traceability.json). soil_builder.",
+  "Name": "R1S4",
+  "ResourceName": null,
+  "Children": [
+   {
+    "$type": "Models.Soils.Physical, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "ParticleSizeClay": [
+     29.2,
+     30.5,
+     29.2,
+     29.4,
+     29.2,
+     28.8
+    ],
+    "ParticleSizeSand": [
+     19.5,
+     17.9,
+     20.4,
+     20.4,
+     20.9,
+     22.5
+    ],
+    "ParticleSizeSilt": [
+     51.3,
+     51.6,
+     50.4,
+     50.2,
+     49.9,
+     48.7
+    ],
+    "Rocks": [
+     0.09,
+     0.101,
+     0.103,
+     0.117,
+     0.126,
+     0.154
+    ],
+    "Texture": null,
+    "BD": [
+     1.28,
+     1.35,
+     1.39,
+     1.45,
+     1.47,
+     1.48
+    ],
+    "AirDry": [
+     0.08,
+     0.081,
+     0.126,
+     0.158,
+     0.158,
+     0.157
+    ],
+    "LL15": [
+     0.16,
+     0.162,
+     0.158,
+     0.158,
+     0.158,
+     0.157
+    ],
+    "DUL": [
+     0.357,
+     0.348,
+     0.335,
+     0.324,
+     0.32,
+     0.316
+    ],
+    "SAT": [
+     0.455,
+     0.441,
+     0.427,
+     0.412,
+     0.407,
+     0.403
+    ],
+    "KS": [
+     198.364,
+     132.877,
+     112.315,
+     82.516,
+     75.288,
+     73.047
+    ],
+    "BDMetadata": null,
+    "AirDryMetadata": null,
+    "LL15Metadata": null,
+    "DULMetadata": null,
+    "SATMetadata": null,
+    "KSMetadata": null,
+    "RocksMetadata": null,
+    "TextureMetadata": null,
+    "ParticleSizeSandMetadata": null,
+    "ParticleSizeSiltMetadata": null,
+    "ParticleSizeClayMetadata": null,
+    "Name": "Physical",
+    "ResourceName": null,
+    "Children": [
+     {
+      "$type": "Models.Soils.SoilCrop, Models",
+      "LL": [
+       0.16,
+       0.162,
+       0.158,
+       0.158,
+       0.158,
+       0.157
+      ],
+      "KL": [
+       0.06,
+       0.06,
+       0.06,
+       0.06,
+       0.04,
+       0.015
+      ],
+      "XF": [
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ],
+      "LLMetadata": null,
+      "KLMetadata": null,
+      "XFMetadata": null,
+      "Name": "WheatSoil",
+      "ResourceName": null,
+      "Children": [],
+      "Enabled": true,
+      "ReadOnly": false
+     }
+    ],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.WaterModel.WaterBalance, Models",
+    "SummerDate": "1-May",
+    "SummerU": 5.0,
+    "SummerCona": 5.0,
+    "WinterDate": "1-Oct",
+    "WinterU": 5.0,
+    "WinterCona": 5.0,
+    "DiffusConst": 40.0,
+    "DiffusSlope": 16.0,
+    "Salb": 0.12,
+    "CN2Bare": 73.0,
+    "CNRed": 20.0,
+    "CNCov": 0.8,
+    "DischargeWidth": "NaN",
+    "CatchmentArea": "NaN",
+    "PSIDul": -100.0,
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "SWCON": [
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3
+    ],
+    "KLAT": null,
+    "Name": "SoilWater",
+    "ResourceName": "WaterBalance",
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Organic, Models",
+    "FOMCNRatio": 40.0,
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "Carbon": [
+     2.173,
+     2.173,
+     2.173,
+     0.771,
+     0.47,
+     0.34
+    ],
+    "CarbonUnits": 0,
+    "SoilCNRatio": [
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0
+    ],
+    "FBiom": [
+     0.04,
+     0.037,
+     0.02,
+     0.02,
+     0.018,
+     0.01
+    ],
+    "FInert": [
+     0.4,
+     0.433,
+     0.6,
+     0.8,
+     1.0,
+     1.0
+    ],
+    "FOM": [
+     347.1,
+     333.0,
+     270.3,
+     164.0,
+     91.5,
+     28.5
+    ],
+    "CarbonMetadata": null,
+    "FOMMetadata": null,
+    "Name": "Organic",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Chemical, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "PH": [
+     6.6,
+     6.8,
+     6.8,
+     6.8,
+     6.8,
+     6.9
+    ],
+    "PHUnits": 0,
+    "EC": null,
+    "ESP": null,
+    "CEC": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "ECMetadata": null,
+    "CLMetadata": null,
+    "ESPMetadata": null,
+    "PHMetadata": null,
+    "Name": "Chemical",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Water, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     0.357,
+     0.348,
+     0.335,
+     0.324,
+     0.32,
+     0.316
+    ],
+    "InitialPAWmm": 328.6,
+    "RelativeTo": "LL15",
+    "FilledFromTop": false,
+    "Name": "Water",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.CERESSoilTemperature, Models",
+    "Name": "Temperature",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Nutrients.Nutrient, Models",
+    "Name": "Nutrient",
+    "ResourceName": "Nutrient",
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Solute, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "InitialValuesUnits": 0,
+    "WaterTableConcentration": 0.0,
+    "D0": 0.0,
+    "Exco": null,
+    "FIP": null,
+    "DepthConstant": 0.0,
+    "MaxDepthSoluteAccessible": 0.0,
+    "RunoffEffectivenessAtMovingSolute": 0.0,
+    "MaxEffectiveRunoff": 0.0,
+    "Name": "NO3",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Solute, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "InitialValuesUnits": 0,
+    "WaterTableConcentration": 0.0,
+    "D0": 0.0,
+    "Exco": null,
+    "FIP": null,
+    "DepthConstant": 0.0,
+    "MaxDepthSoluteAccessible": 0.0,
+    "RunoffEffectivenessAtMovingSolute": 0.0,
+    "MaxEffectiveRunoff": 0.0,
+    "Name": "NH4",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Solute, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "InitialValuesUnits": 1,
+    "WaterTableConcentration": 0.0,
+    "D0": 0.0,
+    "Exco": null,
+    "FIP": null,
+    "DepthConstant": 0.0,
+    "MaxDepthSoluteAccessible": 0.0,
+    "RunoffEffectivenessAtMovingSolute": 0.0,
+    "MaxEffectiveRunoff": 0.0,
+    "Name": "Urea",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   }
+  ],
+  "Enabled": true,
+  "ReadOnly": false
+ },
+ {
+  "$type": "Models.Soils.Soil, Models",
+  "RecordNumber": 0,
+  "ASCOrder": null,
+  "ASCSubOrder": null,
+  "SoilType": "clay loam / clay loam",
+  "LocalName": null,
+  "Site": "Plaine de l'Ill et du Rhin",
+  "NearestTown": null,
+  "Region": "Plaine de l'Ill et du Rhin",
+  "State": null,
+  "Country": "France",
+  "NaturalVegetation": null,
+  "ApsoilNumber": null,
+  "Latitude": 48.0869,
+  "Longitude": 7.5539,
+  "LocationAccuracy": "crop-weighted centroid of the soil class",
+  "YearOfSampling": 0,
+  "DataSource": "SoilGrids 2.0 (ISRIC, 250 m, mean); crop-weighted median of the soil class under the crop mask; study 'study'",
+  "Comments": "PTF rosetta3 (region 'Europe', DUL 33 kPa); ensemble rosetta3, hypres_1999, saxton_rawls_2006; difficult soil: none; crop weight 0.652. Non-PTF parameters are defaults to calibrate (see traceability.json). soil_builder.",
+  "Name": "R2S1",
+  "ResourceName": null,
+  "Children": [
+   {
+    "$type": "Models.Soils.Physical, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "ParticleSizeClay": [
+     29.9,
+     30.7,
+     29.9,
+     31.7,
+     31.5,
+     30.9
+    ],
+    "ParticleSizeSand": [
+     27.0,
+     26.9,
+     27.8,
+     27.1,
+     27.4,
+     29.4
+    ],
+    "ParticleSizeSilt": [
+     43.1,
+     42.4,
+     42.3,
+     41.2,
+     41.1,
+     39.8
+    ],
+    "Rocks": [
+     0.131,
+     0.152,
+     0.13,
+     0.132,
+     0.145,
+     0.159
+    ],
+    "Texture": null,
+    "BD": [
+     1.27,
+     1.33,
+     1.38,
+     1.45,
+     1.48,
+     1.49
+    ],
+    "AirDry": [
+     0.082,
+     0.082,
+     0.128,
+     0.165,
+     0.164,
+     0.162
+    ],
+    "LL15": [
+     0.163,
+     0.164,
+     0.16,
+     0.165,
+     0.164,
+     0.162
+    ],
+    "DUL": [
+     0.349,
+     0.339,
+     0.328,
+     0.32,
+     0.315,
+     0.31
+    ],
+    "SAT": [
+     0.457,
+     0.443,
+     0.428,
+     0.414,
+     0.406,
+     0.402
+    ],
+    "KS": [
+     213.159,
+     154.777,
+     122.4,
+     83.581,
+     72.434,
+     71.467
+    ],
+    "BDMetadata": null,
+    "AirDryMetadata": null,
+    "LL15Metadata": null,
+    "DULMetadata": null,
+    "SATMetadata": null,
+    "KSMetadata": null,
+    "RocksMetadata": null,
+    "TextureMetadata": null,
+    "ParticleSizeSandMetadata": null,
+    "ParticleSizeSiltMetadata": null,
+    "ParticleSizeClayMetadata": null,
+    "Name": "Physical",
+    "ResourceName": null,
+    "Children": [
+     {
+      "$type": "Models.Soils.SoilCrop, Models",
+      "LL": [
+       0.163,
+       0.164,
+       0.16,
+       0.165,
+       0.164,
+       0.162
+      ],
+      "KL": [
+       0.06,
+       0.06,
+       0.06,
+       0.06,
+       0.04,
+       0.015
+      ],
+      "XF": [
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ],
+      "LLMetadata": null,
+      "KLMetadata": null,
+      "XFMetadata": null,
+      "Name": "WheatSoil",
+      "ResourceName": null,
+      "Children": [],
+      "Enabled": true,
+      "ReadOnly": false
+     }
+    ],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.WaterModel.WaterBalance, Models",
+    "SummerDate": "1-May",
+    "SummerU": 5.0,
+    "SummerCona": 5.0,
+    "WinterDate": "1-Oct",
+    "WinterU": 5.0,
+    "WinterCona": 5.0,
+    "DiffusConst": 40.0,
+    "DiffusSlope": 16.0,
+    "Salb": 0.12,
+    "CN2Bare": 73.0,
+    "CNRed": 20.0,
+    "CNCov": 0.8,
+    "DischargeWidth": "NaN",
+    "CatchmentArea": "NaN",
+    "PSIDul": -100.0,
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "SWCON": [
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3
+    ],
+    "KLAT": null,
+    "Name": "SoilWater",
+    "ResourceName": "WaterBalance",
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Organic, Models",
+    "FOMCNRatio": 40.0,
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "Carbon": [
+     2.373,
+     2.373,
+     2.373,
+     0.95,
+     0.65,
+     0.55
+    ],
+    "CarbonUnits": 0,
+    "SoilCNRatio": [
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0
+    ],
+    "FBiom": [
+     0.04,
+     0.037,
+     0.02,
+     0.02,
+     0.018,
+     0.01
+    ],
+    "FInert": [
+     0.4,
+     0.433,
+     0.6,
+     0.8,
+     1.0,
+     1.0
+    ],
+    "FOM": [
+     347.1,
+     333.0,
+     270.3,
+     164.0,
+     91.5,
+     28.5
+    ],
+    "CarbonMetadata": null,
+    "FOMMetadata": null,
+    "Name": "Organic",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Chemical, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "PH": [
+     6.7,
+     7.0,
+     7.0,
+     6.9,
+     6.9,
+     7.0
+    ],
+    "PHUnits": 0,
+    "EC": null,
+    "ESP": null,
+    "CEC": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "ECMetadata": null,
+    "CLMetadata": null,
+    "ESPMetadata": null,
+    "PHMetadata": null,
+    "Name": "Chemical",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Water, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     0.349,
+     0.339,
+     0.328,
+     0.32,
+     0.315,
+     0.31
+    ],
+    "InitialPAWmm": 306.9,
+    "RelativeTo": "LL15",
+    "FilledFromTop": false,
+    "Name": "Water",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.CERESSoilTemperature, Models",
+    "Name": "Temperature",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Nutrients.Nutrient, Models",
+    "Name": "Nutrient",
+    "ResourceName": "Nutrient",
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Solute, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "InitialValuesUnits": 0,
+    "WaterTableConcentration": 0.0,
+    "D0": 0.0,
+    "Exco": null,
+    "FIP": null,
+    "DepthConstant": 0.0,
+    "MaxDepthSoluteAccessible": 0.0,
+    "RunoffEffectivenessAtMovingSolute": 0.0,
+    "MaxEffectiveRunoff": 0.0,
+    "Name": "NO3",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Solute, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "InitialValuesUnits": 0,
+    "WaterTableConcentration": 0.0,
+    "D0": 0.0,
+    "Exco": null,
+    "FIP": null,
+    "DepthConstant": 0.0,
+    "MaxDepthSoluteAccessible": 0.0,
+    "RunoffEffectivenessAtMovingSolute": 0.0,
+    "MaxEffectiveRunoff": 0.0,
+    "Name": "NH4",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Solute, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "InitialValuesUnits": 1,
+    "WaterTableConcentration": 0.0,
+    "D0": 0.0,
+    "Exco": null,
+    "FIP": null,
+    "DepthConstant": 0.0,
+    "MaxDepthSoluteAccessible": 0.0,
+    "RunoffEffectivenessAtMovingSolute": 0.0,
+    "MaxEffectiveRunoff": 0.0,
+    "Name": "Urea",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   }
+  ],
+  "Enabled": true,
+  "ReadOnly": false
+ },
+ {
+  "$type": "Models.Soils.Soil, Models",
+  "RecordNumber": 0,
+  "ASCOrder": null,
+  "ASCSubOrder": null,
+  "SoilType": "loam / clay loam",
+  "LocalName": null,
+  "Site": "Plaine de l'Ill et du Rhin",
+  "NearestTown": null,
+  "Region": "Plaine de l'Ill et du Rhin",
+  "State": null,
+  "Country": "France",
+  "NaturalVegetation": null,
+  "ApsoilNumber": null,
+  "Latitude": 48.1787,
+  "Longitude": 7.5122,
+  "LocationAccuracy": "crop-weighted centroid of the soil class",
+  "YearOfSampling": 0,
+  "DataSource": "SoilGrids 2.0 (ISRIC, 250 m, mean); crop-weighted median of the soil class under the crop mask; study 'study'",
+  "Comments": "PTF rosetta3 (region 'Europe', DUL 33 kPa); ensemble rosetta3, hypres_1999, saxton_rawls_2006; difficult soil: none; crop weight 0.348. Non-PTF parameters are defaults to calibrate (see traceability.json). soil_builder.",
+  "Name": "R2S2",
+  "ResourceName": null,
+  "Children": [
+   {
+    "$type": "Models.Soils.Physical, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "ParticleSizeClay": [
+     26.5,
+     25.4,
+     25.1,
+     28.5,
+     28.4,
+     28.1
+    ],
+    "ParticleSizeSand": [
+     28.8,
+     29.1,
+     29.3,
+     28.3,
+     28.2,
+     30.3
+    ],
+    "ParticleSizeSilt": [
+     44.8,
+     45.5,
+     45.6,
+     43.2,
+     43.4,
+     41.6
+    ],
+    "Rocks": [
+     0.125,
+     0.143,
+     0.12,
+     0.124,
+     0.131,
+     0.151
+    ],
+    "Texture": null,
+    "BD": [
+     1.29,
+     1.34,
+     1.39,
+     1.45,
+     1.48,
+     1.49
+    ],
+    "AirDry": [
+     0.076,
+     0.074,
+     0.117,
+     0.156,
+     0.155,
+     0.155
+    ],
+    "LL15": [
+     0.153,
+     0.148,
+     0.146,
+     0.156,
+     0.155,
+     0.155
+    ],
+    "DUL": [
+     0.337,
+     0.326,
+     0.316,
+     0.313,
+     0.308,
+     0.304
+    ],
+    "SAT": [
+     0.444,
+     0.429,
+     0.416,
+     0.408,
+     0.401,
+     0.397
+    ],
+    "KS": [
+     206.166,
+     165.674,
+     131.687,
+     89.343,
+     77.283,
+     76.12
+    ],
+    "BDMetadata": null,
+    "AirDryMetadata": null,
+    "LL15Metadata": null,
+    "DULMetadata": null,
+    "SATMetadata": null,
+    "KSMetadata": null,
+    "RocksMetadata": null,
+    "TextureMetadata": null,
+    "ParticleSizeSandMetadata": null,
+    "ParticleSizeSiltMetadata": null,
+    "ParticleSizeClayMetadata": null,
+    "Name": "Physical",
+    "ResourceName": null,
+    "Children": [
+     {
+      "$type": "Models.Soils.SoilCrop, Models",
+      "LL": [
+       0.153,
+       0.148,
+       0.146,
+       0.156,
+       0.155,
+       0.155
+      ],
+      "KL": [
+       0.06,
+       0.06,
+       0.06,
+       0.06,
+       0.04,
+       0.015
+      ],
+      "XF": [
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ],
+      "LLMetadata": null,
+      "KLMetadata": null,
+      "XFMetadata": null,
+      "Name": "WheatSoil",
+      "ResourceName": null,
+      "Children": [],
+      "Enabled": true,
+      "ReadOnly": false
+     }
+    ],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.WaterModel.WaterBalance, Models",
+    "SummerDate": "1-May",
+    "SummerU": 5.0,
+    "SummerCona": 5.0,
+    "WinterDate": "1-Oct",
+    "WinterU": 5.0,
+    "WinterCona": 5.0,
+    "DiffusConst": 40.0,
+    "DiffusSlope": 16.0,
+    "Salb": 0.12,
+    "CN2Bare": 73.0,
+    "CNRed": 20.0,
+    "CNCov": 0.8,
+    "DischargeWidth": "NaN",
+    "CatchmentArea": "NaN",
+    "PSIDul": -100.0,
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "SWCON": [
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3
+    ],
+    "KLAT": null,
+    "Name": "SoilWater",
+    "ResourceName": "WaterBalance",
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Organic, Models",
+    "FOMCNRatio": 40.0,
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "Carbon": [
+     2.071,
+     2.071,
+     2.071,
+     0.97,
+     0.68,
+     0.56
+    ],
+    "CarbonUnits": 0,
+    "SoilCNRatio": [
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0
+    ],
+    "FBiom": [
+     0.04,
+     0.037,
+     0.02,
+     0.02,
+     0.018,
+     0.01
+    ],
+    "FInert": [
+     0.4,
+     0.433,
+     0.6,
+     0.8,
+     1.0,
+     1.0
+    ],
+    "FOM": [
+     347.1,
+     333.0,
+     270.3,
+     164.0,
+     91.5,
+     28.5
+    ],
+    "CarbonMetadata": null,
+    "FOMMetadata": null,
+    "Name": "Organic",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Chemical, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "PH": [
+     6.7,
+     7.1,
+     7.1,
+     7.0,
+     6.9,
+     6.9
+    ],
+    "PHUnits": 0,
+    "EC": null,
+    "ESP": null,
+    "CEC": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "ECMetadata": null,
+    "CLMetadata": null,
+    "ESPMetadata": null,
+    "PHMetadata": null,
+    "Name": "Chemical",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Water, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     0.337,
+     0.326,
+     0.316,
+     0.313,
+     0.308,
+     0.304
+    ],
+    "InitialPAWmm": 309.8,
+    "RelativeTo": "LL15",
+    "FilledFromTop": false,
+    "Name": "Water",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.CERESSoilTemperature, Models",
+    "Name": "Temperature",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Nutrients.Nutrient, Models",
+    "Name": "Nutrient",
+    "ResourceName": "Nutrient",
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Solute, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "InitialValuesUnits": 0,
+    "WaterTableConcentration": 0.0,
+    "D0": 0.0,
+    "Exco": null,
+    "FIP": null,
+    "DepthConstant": 0.0,
+    "MaxDepthSoluteAccessible": 0.0,
+    "RunoffEffectivenessAtMovingSolute": 0.0,
+    "MaxEffectiveRunoff": 0.0,
+    "Name": "NO3",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Solute, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "InitialValuesUnits": 0,
+    "WaterTableConcentration": 0.0,
+    "D0": 0.0,
+    "Exco": null,
+    "FIP": null,
+    "DepthConstant": 0.0,
+    "MaxDepthSoluteAccessible": 0.0,
+    "RunoffEffectivenessAtMovingSolute": 0.0,
+    "MaxEffectiveRunoff": 0.0,
+    "Name": "NH4",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Solute, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "InitialValuesUnits": 1,
+    "WaterTableConcentration": 0.0,
+    "D0": 0.0,
+    "Exco": null,
+    "FIP": null,
+    "DepthConstant": 0.0,
+    "MaxDepthSoluteAccessible": 0.0,
+    "RunoffEffectivenessAtMovingSolute": 0.0,
+    "MaxEffectiveRunoff": 0.0,
+    "Name": "Urea",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   }
+  ],
+  "Enabled": true,
+  "ReadOnly": false
+ },
+ {
+  "$type": "Models.Soils.Soil, Models",
+  "RecordNumber": 0,
+  "ASCOrder": null,
+  "ASCSubOrder": null,
+  "SoilType": "clay loam / clay loam",
+  "LocalName": null,
+  "Site": "Collines sous-vosgiennes",
+  "NearestTown": null,
+  "Region": "Collines sous-vosgiennes",
+  "State": null,
+  "Country": "France",
+  "NaturalVegetation": null,
+  "ApsoilNumber": null,
+  "Latitude": 48.327,
+  "Longitude": 7.4566,
+  "LocationAccuracy": "crop-weighted centroid of the soil class",
+  "YearOfSampling": 0,
+  "DataSource": "SoilGrids 2.0 (ISRIC, 250 m, mean); crop-weighted median of the soil class under the crop mask; study 'study'",
+  "Comments": "PTF rosetta3 (region 'Europe', DUL 33 kPa); ensemble rosetta3, hypres_1999, saxton_rawls_2006; difficult soil: none; crop weight 0.803. Non-PTF parameters are defaults to calibrate (see traceability.json). soil_builder.",
+  "Name": "R3S1",
+  "ResourceName": null,
+  "Children": [
+   {
+    "$type": "Models.Soils.Physical, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "ParticleSizeClay": [
+     29.7,
+     28.9,
+     28.4,
+     28.4,
+     28.5,
+     28.6
+    ],
+    "ParticleSizeSand": [
+     25.7,
+     25.6,
+     26.6,
+     27.1,
+     26.8,
+     29.1
+    ],
+    "ParticleSizeSilt": [
+     44.6,
+     45.4,
+     45.0,
+     44.6,
+     44.7,
+     42.3
+    ],
+    "Rocks": [
+     0.103,
+     0.109,
+     0.119,
+     0.131,
+     0.153,
+     0.183
+    ],
+    "Texture": null,
+    "BD": [
+     1.28,
+     1.34,
+     1.39,
+     1.45,
+     1.48,
+     1.48
+    ],
+    "AirDry": [
+     0.081,
+     0.079,
+     0.125,
+     0.155,
+     0.156,
+     0.156
+    ],
+    "LL15": [
+     0.162,
+     0.158,
+     0.156,
+     0.155,
+     0.156,
+     0.156
+    ],
+    "DUL": [
+     0.349,
+     0.336,
+     0.325,
+     0.314,
+     0.31,
+     0.308
+    ],
+    "SAT": [
+     0.454,
+     0.437,
+     0.423,
+     0.408,
+     0.401,
+     0.401
+    ],
+    "KS": [
+     201.108,
+     149.436,
+     118.267,
+     88.518,
+     76.152,
+     77.746
+    ],
+    "BDMetadata": null,
+    "AirDryMetadata": null,
+    "LL15Metadata": null,
+    "DULMetadata": null,
+    "SATMetadata": null,
+    "KSMetadata": null,
+    "RocksMetadata": null,
+    "TextureMetadata": null,
+    "ParticleSizeSandMetadata": null,
+    "ParticleSizeSiltMetadata": null,
+    "ParticleSizeClayMetadata": null,
+    "Name": "Physical",
+    "ResourceName": null,
+    "Children": [
+     {
+      "$type": "Models.Soils.SoilCrop, Models",
+      "LL": [
+       0.162,
+       0.158,
+       0.156,
+       0.155,
+       0.156,
+       0.156
+      ],
+      "KL": [
+       0.06,
+       0.06,
+       0.06,
+       0.06,
+       0.04,
+       0.015
+      ],
+      "XF": [
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ],
+      "LLMetadata": null,
+      "KLMetadata": null,
+      "XFMetadata": null,
+      "Name": "WheatSoil",
+      "ResourceName": null,
+      "Children": [],
+      "Enabled": true,
+      "ReadOnly": false
+     }
+    ],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.WaterModel.WaterBalance, Models",
+    "SummerDate": "1-May",
+    "SummerU": 5.0,
+    "SummerCona": 5.0,
+    "WinterDate": "1-Oct",
+    "WinterU": 5.0,
+    "WinterCona": 5.0,
+    "DiffusConst": 40.0,
+    "DiffusSlope": 16.0,
+    "Salb": 0.12,
+    "CN2Bare": 73.0,
+    "CNRed": 20.0,
+    "CNCov": 0.8,
+    "DischargeWidth": "NaN",
+    "CatchmentArea": "NaN",
+    "PSIDul": -100.0,
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "SWCON": [
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3
+    ],
+    "KLAT": null,
+    "Name": "SoilWater",
+    "ResourceName": "WaterBalance",
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Organic, Models",
+    "FOMCNRatio": 40.0,
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "Carbon": [
+     2.097,
+     2.097,
+     2.097,
+     0.73,
+     0.48,
+     0.39
+    ],
+    "CarbonUnits": 0,
+    "SoilCNRatio": [
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0
+    ],
+    "FBiom": [
+     0.04,
+     0.037,
+     0.02,
+     0.02,
+     0.018,
+     0.01
+    ],
+    "FInert": [
+     0.4,
+     0.433,
+     0.6,
+     0.8,
+     1.0,
+     1.0
+    ],
+    "FOM": [
+     347.1,
+     333.0,
+     270.3,
+     164.0,
+     91.5,
+     28.5
+    ],
+    "CarbonMetadata": null,
+    "FOMMetadata": null,
+    "Name": "Organic",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Chemical, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "PH": [
+     6.6,
+     6.9,
+     6.9,
+     6.8,
+     6.8,
+     6.9
+    ],
+    "PHUnits": 0,
+    "EC": null,
+    "ESP": null,
+    "CEC": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "ECMetadata": null,
+    "CLMetadata": null,
+    "ESPMetadata": null,
+    "PHMetadata": null,
+    "Name": "Chemical",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Water, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     0.349,
+     0.336,
+     0.325,
+     0.314,
+     0.31,
+     0.308
+    ],
+    "InitialPAWmm": 313.8,
+    "RelativeTo": "LL15",
+    "FilledFromTop": false,
+    "Name": "Water",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.CERESSoilTemperature, Models",
+    "Name": "Temperature",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Nutrients.Nutrient, Models",
+    "Name": "Nutrient",
+    "ResourceName": "Nutrient",
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Solute, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "InitialValuesUnits": 0,
+    "WaterTableConcentration": 0.0,
+    "D0": 0.0,
+    "Exco": null,
+    "FIP": null,
+    "DepthConstant": 0.0,
+    "MaxDepthSoluteAccessible": 0.0,
+    "RunoffEffectivenessAtMovingSolute": 0.0,
+    "MaxEffectiveRunoff": 0.0,
+    "Name": "NO3",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Solute, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "InitialValuesUnits": 0,
+    "WaterTableConcentration": 0.0,
+    "D0": 0.0,
+    "Exco": null,
+    "FIP": null,
+    "DepthConstant": 0.0,
+    "MaxDepthSoluteAccessible": 0.0,
+    "RunoffEffectivenessAtMovingSolute": 0.0,
+    "MaxEffectiveRunoff": 0.0,
+    "Name": "NH4",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Solute, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "InitialValuesUnits": 1,
+    "WaterTableConcentration": 0.0,
+    "D0": 0.0,
+    "Exco": null,
+    "FIP": null,
+    "DepthConstant": 0.0,
+    "MaxDepthSoluteAccessible": 0.0,
+    "RunoffEffectivenessAtMovingSolute": 0.0,
+    "MaxEffectiveRunoff": 0.0,
+    "Name": "Urea",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   }
+  ],
+  "Enabled": true,
+  "ReadOnly": false
+ },
+ {
+  "$type": "Models.Soils.Soil, Models",
+  "RecordNumber": 0,
+  "ASCOrder": null,
+  "ASCSubOrder": null,
+  "SoilType": "loam / loam",
+  "LocalName": null,
+  "Site": "Collines sous-vosgiennes",
+  "NearestTown": null,
+  "Region": "Collines sous-vosgiennes",
+  "State": null,
+  "Country": "France",
+  "NaturalVegetation": null,
+  "ApsoilNumber": null,
+  "Latitude": 48.3184,
+  "Longitude": 7.4629,
+  "LocationAccuracy": "crop-weighted centroid of the soil class",
+  "YearOfSampling": 0,
+  "DataSource": "SoilGrids 2.0 (ISRIC, 250 m, mean); crop-weighted median of the soil class under the crop mask; study 'study'",
+  "Comments": "PTF rosetta3 (region 'Europe', DUL 33 kPa); ensemble rosetta3, hypres_1999, saxton_rawls_2006; difficult soil: none; crop weight 0.125. Non-PTF parameters are defaults to calibrate (see traceability.json). soil_builder.",
+  "Name": "R3S2",
+  "ResourceName": null,
+  "Children": [
+   {
+    "$type": "Models.Soils.Physical, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "ParticleSizeClay": [
+     27.7,
+     26.5,
+     26.1,
+     26.5,
+     26.7,
+     27.6
+    ],
+    "ParticleSizeSand": [
+     24.8,
+     24.4,
+     26.2,
+     26.0,
+     25.9,
+     28.3
+    ],
+    "ParticleSizeSilt": [
+     47.5,
+     49.1,
+     47.6,
+     47.5,
+     47.4,
+     44.1
+    ],
+    "Rocks": [
+     0.096,
+     0.105,
+     0.117,
+     0.128,
+     0.155,
+     0.181
+    ],
+    "Texture": null,
+    "BD": [
+     1.29,
+     1.35,
+     1.41,
+     1.46,
+     1.48,
+     1.49
+    ],
+    "AirDry": [
+     0.078,
+     0.075,
+     0.119,
+     0.15,
+     0.15,
+     0.153
+    ],
+    "LL15": [
+     0.156,
+     0.151,
+     0.149,
+     0.15,
+     0.15,
+     0.153
+    ],
+    "DUL": [
+     0.345,
+     0.332,
+     0.318,
+     0.311,
+     0.308,
+     0.305
+    ],
+    "SAT": [
+     0.448,
+     0.43,
+     0.414,
+     0.403,
+     0.398,
+     0.397
+    ],
+    "KS": [
+     197.674,
+     149.561,
+     113.575,
+     88.01,
+     79.416,
+     75.56
+    ],
+    "BDMetadata": null,
+    "AirDryMetadata": null,
+    "LL15Metadata": null,
+    "DULMetadata": null,
+    "SATMetadata": null,
+    "KSMetadata": null,
+    "RocksMetadata": null,
+    "TextureMetadata": null,
+    "ParticleSizeSandMetadata": null,
+    "ParticleSizeSiltMetadata": null,
+    "ParticleSizeClayMetadata": null,
+    "Name": "Physical",
+    "ResourceName": null,
+    "Children": [
+     {
+      "$type": "Models.Soils.SoilCrop, Models",
+      "LL": [
+       0.156,
+       0.151,
+       0.149,
+       0.15,
+       0.15,
+       0.153
+      ],
+      "KL": [
+       0.06,
+       0.06,
+       0.06,
+       0.06,
+       0.04,
+       0.015
+      ],
+      "XF": [
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ],
+      "LLMetadata": null,
+      "KLMetadata": null,
+      "XFMetadata": null,
+      "Name": "WheatSoil",
+      "ResourceName": null,
+      "Children": [],
+      "Enabled": true,
+      "ReadOnly": false
+     }
+    ],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.WaterModel.WaterBalance, Models",
+    "SummerDate": "1-May",
+    "SummerU": 5.0,
+    "SummerCona": 5.0,
+    "WinterDate": "1-Oct",
+    "WinterU": 5.0,
+    "WinterCona": 5.0,
+    "DiffusConst": 40.0,
+    "DiffusSlope": 16.0,
+    "Salb": 0.12,
+    "CN2Bare": 73.0,
+    "CNRed": 20.0,
+    "CNCov": 0.8,
+    "DischargeWidth": "NaN",
+    "CatchmentArea": "NaN",
+    "PSIDul": -100.0,
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "SWCON": [
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3
+    ],
+    "KLAT": null,
+    "Name": "SoilWater",
+    "ResourceName": "WaterBalance",
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Organic, Models",
+    "FOMCNRatio": 40.0,
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "Carbon": [
+     2.039,
+     2.039,
+     2.039,
+     0.651,
+     0.48,
+     0.358
+    ],
+    "CarbonUnits": 0,
+    "SoilCNRatio": [
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0
+    ],
+    "FBiom": [
+     0.04,
+     0.037,
+     0.02,
+     0.02,
+     0.018,
+     0.01
+    ],
+    "FInert": [
+     0.4,
+     0.433,
+     0.6,
+     0.8,
+     1.0,
+     1.0
+    ],
+    "FOM": [
+     347.1,
+     333.0,
+     270.3,
+     164.0,
+     91.5,
+     28.5
+    ],
+    "CarbonMetadata": null,
+    "FOMMetadata": null,
+    "Name": "Organic",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Chemical, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "PH": [
+     6.6,
+     6.8,
+     6.8,
+     6.73,
+     6.8,
+     6.96
+    ],
+    "PHUnits": 0,
+    "EC": null,
+    "ESP": null,
+    "CEC": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "ECMetadata": null,
+    "CLMetadata": null,
+    "ESPMetadata": null,
+    "PHMetadata": null,
+    "Name": "Chemical",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Water, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     0.345,
+     0.332,
+     0.318,
+     0.311,
+     0.308,
+     0.305
+    ],
+    "InitialPAWmm": 316.4,
+    "RelativeTo": "LL15",
+    "FilledFromTop": false,
+    "Name": "Water",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.CERESSoilTemperature, Models",
+    "Name": "Temperature",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Nutrients.Nutrient, Models",
+    "Name": "Nutrient",
+    "ResourceName": "Nutrient",
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Solute, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "InitialValuesUnits": 0,
+    "WaterTableConcentration": 0.0,
+    "D0": 0.0,
+    "Exco": null,
+    "FIP": null,
+    "DepthConstant": 0.0,
+    "MaxDepthSoluteAccessible": 0.0,
+    "RunoffEffectivenessAtMovingSolute": 0.0,
+    "MaxEffectiveRunoff": 0.0,
+    "Name": "NO3",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Solute, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "InitialValuesUnits": 0,
+    "WaterTableConcentration": 0.0,
+    "D0": 0.0,
+    "Exco": null,
+    "FIP": null,
+    "DepthConstant": 0.0,
+    "MaxDepthSoluteAccessible": 0.0,
+    "RunoffEffectivenessAtMovingSolute": 0.0,
+    "MaxEffectiveRunoff": 0.0,
+    "Name": "NH4",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Solute, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "InitialValuesUnits": 1,
+    "WaterTableConcentration": 0.0,
+    "D0": 0.0,
+    "Exco": null,
+    "FIP": null,
+    "DepthConstant": 0.0,
+    "MaxDepthSoluteAccessible": 0.0,
+    "RunoffEffectivenessAtMovingSolute": 0.0,
+    "MaxEffectiveRunoff": 0.0,
+    "Name": "Urea",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   }
+  ],
+  "Enabled": true,
+  "ReadOnly": false
+ },
+ {
+  "$type": "Models.Soils.Soil, Models",
+  "RecordNumber": 0,
+  "ASCOrder": null,
+  "ASCSubOrder": null,
+  "SoilType": "silty clay loam / silty clay loam",
+  "LocalName": null,
+  "Site": "Collines sous-vosgiennes",
+  "NearestTown": null,
+  "Region": "Collines sous-vosgiennes",
+  "State": null,
+  "Country": "France",
+  "NaturalVegetation": null,
+  "ApsoilNumber": null,
+  "Latitude": 48.5655,
+  "Longitude": 7.4532,
+  "LocationAccuracy": "crop-weighted centroid of the soil class",
+  "YearOfSampling": 0,
+  "DataSource": "SoilGrids 2.0 (ISRIC, 250 m, mean); crop-weighted median of the soil class under the crop mask; study 'study'",
+  "Comments": "PTF rosetta3 (region 'Europe', DUL 33 kPa); ensemble rosetta3, hypres_1999, saxton_rawls_2006; difficult soil: none; crop weight 0.072. Non-PTF parameters are defaults to calibrate (see traceability.json). soil_builder.",
+  "Name": "R3S3",
+  "ResourceName": null,
+  "Children": [
+   {
+    "$type": "Models.Soils.Physical, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "ParticleSizeClay": [
+     29.0,
+     31.5,
+     31.6,
+     30.9,
+     30.9,
+     29.9
+    ],
+    "ParticleSizeSand": [
+     19.6,
+     17.9,
+     19.5,
+     19.5,
+     19.6,
+     20.7
+    ],
+    "ParticleSizeSilt": [
+     51.4,
+     50.6,
+     49.0,
+     49.6,
+     49.5,
+     49.5
+    ],
+    "Rocks": [
+     0.091,
+     0.102,
+     0.112,
+     0.168,
+     0.209,
+     0.217
+    ],
+    "Texture": null,
+    "BD": [
+     1.3,
+     1.35,
+     1.39,
+     1.472,
+     1.51,
+     1.51
+    ],
+    "AirDry": [
+     0.08,
+     0.083,
+     0.132,
+     0.162,
+     0.162,
+     0.159
+    ],
+    "LL15": [
+     0.159,
+     0.165,
+     0.165,
+     0.162,
+     0.162,
+     0.159
+    ],
+    "DUL": [
+     0.353,
+     0.349,
+     0.339,
+     0.324,
+     0.317,
+     0.314
+    ],
+    "SAT": [
+     0.45,
+     0.443,
+     0.432,
+     0.41,
+     0.4,
+     0.398
+    ],
+    "KS": [
+     179.4,
+     130.328,
+     106.266,
+     70.808,
+     58.755,
+     60.77
+    ],
+    "BDMetadata": null,
+    "AirDryMetadata": null,
+    "LL15Metadata": null,
+    "DULMetadata": null,
+    "SATMetadata": null,
+    "KSMetadata": null,
+    "RocksMetadata": null,
+    "TextureMetadata": null,
+    "ParticleSizeSandMetadata": null,
+    "ParticleSizeSiltMetadata": null,
+    "ParticleSizeClayMetadata": null,
+    "Name": "Physical",
+    "ResourceName": null,
+    "Children": [
+     {
+      "$type": "Models.Soils.SoilCrop, Models",
+      "LL": [
+       0.159,
+       0.165,
+       0.165,
+       0.162,
+       0.162,
+       0.159
+      ],
+      "KL": [
+       0.06,
+       0.06,
+       0.06,
+       0.06,
+       0.04,
+       0.015
+      ],
+      "XF": [
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ],
+      "LLMetadata": null,
+      "KLMetadata": null,
+      "XFMetadata": null,
+      "Name": "WheatSoil",
+      "ResourceName": null,
+      "Children": [],
+      "Enabled": true,
+      "ReadOnly": false
+     }
+    ],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.WaterModel.WaterBalance, Models",
+    "SummerDate": "1-May",
+    "SummerU": 5.0,
+    "SummerCona": 5.0,
+    "WinterDate": "1-Oct",
+    "WinterU": 5.0,
+    "WinterCona": 5.0,
+    "DiffusConst": 40.0,
+    "DiffusSlope": 16.0,
+    "Salb": 0.12,
+    "CN2Bare": 73.0,
+    "CNRed": 20.0,
+    "CNCov": 0.8,
+    "DischargeWidth": "NaN",
+    "CatchmentArea": "NaN",
+    "PSIDul": -100.0,
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "SWCON": [
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3
+    ],
+    "KLAT": null,
+    "Name": "SoilWater",
+    "ResourceName": "WaterBalance",
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Organic, Models",
+    "FOMCNRatio": 40.0,
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "Carbon": [
+     2.094,
+     2.094,
+     2.094,
+     0.628,
+     0.416,
+     0.421
+    ],
+    "CarbonUnits": 0,
+    "SoilCNRatio": [
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0
+    ],
+    "FBiom": [
+     0.04,
+     0.037,
+     0.02,
+     0.02,
+     0.018,
+     0.01
+    ],
+    "FInert": [
+     0.4,
+     0.433,
+     0.6,
+     0.8,
+     1.0,
+     1.0
+    ],
+    "FOM": [
+     347.1,
+     333.0,
+     270.3,
+     164.0,
+     91.5,
+     28.5
+    ],
+    "CarbonMetadata": null,
+    "FOMMetadata": null,
+    "Name": "Organic",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Chemical, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "PH": [
+     6.6,
+     6.9,
+     6.8,
+     6.8,
+     6.8,
+     6.82
+    ],
+    "PHUnits": 0,
+    "EC": null,
+    "ESP": null,
+    "CEC": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "ECMetadata": null,
+    "CLMetadata": null,
+    "ESPMetadata": null,
+    "PHMetadata": null,
+    "Name": "Chemical",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Water, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     0.353,
+     0.349,
+     0.339,
+     0.324,
+     0.317,
+     0.314
+    ],
+    "InitialPAWmm": 319.8,
+    "RelativeTo": "LL15",
+    "FilledFromTop": false,
+    "Name": "Water",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.CERESSoilTemperature, Models",
+    "Name": "Temperature",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Nutrients.Nutrient, Models",
+    "Name": "Nutrient",
+    "ResourceName": "Nutrient",
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Solute, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "InitialValuesUnits": 0,
+    "WaterTableConcentration": 0.0,
+    "D0": 0.0,
+    "Exco": null,
+    "FIP": null,
+    "DepthConstant": 0.0,
+    "MaxDepthSoluteAccessible": 0.0,
+    "RunoffEffectivenessAtMovingSolute": 0.0,
+    "MaxEffectiveRunoff": 0.0,
+    "Name": "NO3",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Solute, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "InitialValuesUnits": 0,
+    "WaterTableConcentration": 0.0,
+    "D0": 0.0,
+    "Exco": null,
+    "FIP": null,
+    "DepthConstant": 0.0,
+    "MaxDepthSoluteAccessible": 0.0,
+    "RunoffEffectivenessAtMovingSolute": 0.0,
+    "MaxEffectiveRunoff": 0.0,
+    "Name": "NH4",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Solute, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "InitialValuesUnits": 1,
+    "WaterTableConcentration": 0.0,
+    "D0": 0.0,
+    "Exco": null,
+    "FIP": null,
+    "DepthConstant": 0.0,
+    "MaxDepthSoluteAccessible": 0.0,
+    "RunoffEffectivenessAtMovingSolute": 0.0,
+    "MaxEffectiveRunoff": 0.0,
+    "Name": "Urea",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   }
+  ],
+  "Enabled": true,
+  "ReadOnly": false
+ },
+ {
+  "$type": "Models.Soils.Soil, Models",
+  "RecordNumber": 0,
+  "ASCOrder": null,
+  "ASCSubOrder": null,
+  "SoilType": "silty clay loam / silty clay loam",
+  "LocalName": null,
+  "Site": "Jura alsacien et Alsace Bossue",
+  "NearestTown": null,
+  "Region": "Jura alsacien et Alsace Bossue",
+  "State": null,
+  "Country": "France",
+  "NaturalVegetation": null,
+  "ApsoilNumber": null,
+  "Latitude": 48.5125,
+  "Longitude": 7.2094,
+  "LocationAccuracy": "crop-weighted centroid of the soil class",
+  "YearOfSampling": 0,
+  "DataSource": "SoilGrids 2.0 (ISRIC, 250 m, mean); crop-weighted median of the soil class under the crop mask; study 'study'",
+  "Comments": "PTF rosetta3 (region 'Europe', DUL 33 kPa); ensemble rosetta3, hypres_1999, saxton_rawls_2006; difficult soil: none; crop weight 0.738. Non-PTF parameters are defaults to calibrate (see traceability.json). soil_builder.",
+  "Name": "R4S1",
+  "ResourceName": null,
+  "Children": [
+   {
+    "$type": "Models.Soils.Physical, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "ParticleSizeClay": [
+     33.4,
+     34.7,
+     34.2,
+     36.6,
+     37.4,
+     37.1
+    ],
+    "ParticleSizeSand": [
+     17.9,
+     16.5,
+     17.4,
+     16.2,
+     15.7,
+     16.8
+    ],
+    "ParticleSizeSilt": [
+     48.7,
+     48.8,
+     48.4,
+     47.2,
+     46.8,
+     46.1
+    ],
+    "Rocks": [
+     0.109,
+     0.119,
+     0.129,
+     0.133,
+     0.15,
+     0.169
+    ],
+    "Texture": null,
+    "BD": [
+     1.29,
+     1.35,
+     1.37,
+     1.49,
+     1.53,
+     1.55
+    ],
+    "AirDry": [
+     0.086,
+     0.087,
+     0.138,
+     0.178,
+     0.18,
+     0.179
+    ],
+    "LL15": [
+     0.171,
+     0.174,
+     0.172,
+     0.178,
+     0.18,
+     0.179
+    ],
+    "DUL": [
+     0.363,
+     0.355,
+     0.349,
+     0.333,
+     0.327,
+     0.323
+    ],
+    "SAT": [
+     0.462,
+     0.449,
+     0.443,
+     0.416,
+     0.407,
+     0.4
+    ],
+    "KS": [
+     174.899,
+     123.554,
+     112.19,
+     57.644,
+     46.374,
+     42.431
+    ],
+    "BDMetadata": null,
+    "AirDryMetadata": null,
+    "LL15Metadata": null,
+    "DULMetadata": null,
+    "SATMetadata": null,
+    "KSMetadata": null,
+    "RocksMetadata": null,
+    "TextureMetadata": null,
+    "ParticleSizeSandMetadata": null,
+    "ParticleSizeSiltMetadata": null,
+    "ParticleSizeClayMetadata": null,
+    "Name": "Physical",
+    "ResourceName": null,
+    "Children": [
+     {
+      "$type": "Models.Soils.SoilCrop, Models",
+      "LL": [
+       0.171,
+       0.174,
+       0.172,
+       0.178,
+       0.18,
+       0.179
+      ],
+      "KL": [
+       0.06,
+       0.06,
+       0.06,
+       0.06,
+       0.04,
+       0.015
+      ],
+      "XF": [
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ],
+      "LLMetadata": null,
+      "KLMetadata": null,
+      "XFMetadata": null,
+      "Name": "WheatSoil",
+      "ResourceName": null,
+      "Children": [],
+      "Enabled": true,
+      "ReadOnly": false
+     }
+    ],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.WaterModel.WaterBalance, Models",
+    "SummerDate": "1-May",
+    "SummerU": 5.0,
+    "SummerCona": 5.0,
+    "WinterDate": "1-Oct",
+    "WinterU": 5.0,
+    "WinterCona": 5.0,
+    "DiffusConst": 40.0,
+    "DiffusSlope": 16.0,
+    "Salb": 0.12,
+    "CN2Bare": 73.0,
+    "CNRed": 20.0,
+    "CNCov": 0.8,
+    "DischargeWidth": "NaN",
+    "CatchmentArea": "NaN",
+    "PSIDul": -100.0,
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "SWCON": [
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3
+    ],
+    "KLAT": null,
+    "Name": "SoilWater",
+    "ResourceName": "WaterBalance",
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Organic, Models",
+    "FOMCNRatio": 40.0,
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "Carbon": [
+     2.561,
+     2.561,
+     2.561,
+     0.63,
+     0.42,
+     0.32
+    ],
+    "CarbonUnits": 0,
+    "SoilCNRatio": [
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0
+    ],
+    "FBiom": [
+     0.04,
+     0.037,
+     0.02,
+     0.02,
+     0.018,
+     0.01
+    ],
+    "FInert": [
+     0.4,
+     0.433,
+     0.6,
+     0.8,
+     1.0,
+     1.0
+    ],
+    "FOM": [
+     347.1,
+     333.0,
+     270.3,
+     164.0,
+     91.5,
+     28.5
+    ],
+    "CarbonMetadata": null,
+    "FOMMetadata": null,
+    "Name": "Organic",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Chemical, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "PH": [
+     6.4,
+     6.8,
+     6.7,
+     6.7,
+     6.9,
+     6.9
+    ],
+    "PHUnits": 0,
+    "EC": null,
+    "ESP": null,
+    "CEC": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "ECMetadata": null,
+    "CLMetadata": null,
+    "ESPMetadata": null,
+    "PHMetadata": null,
+    "Name": "Chemical",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Water, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     0.363,
+     0.355,
+     0.349,
+     0.333,
+     0.327,
+     0.323
+    ],
+    "InitialPAWmm": 303.6,
+    "RelativeTo": "LL15",
+    "FilledFromTop": false,
+    "Name": "Water",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.CERESSoilTemperature, Models",
+    "Name": "Temperature",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Nutrients.Nutrient, Models",
+    "Name": "Nutrient",
+    "ResourceName": "Nutrient",
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Solute, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "InitialValuesUnits": 0,
+    "WaterTableConcentration": 0.0,
+    "D0": 0.0,
+    "Exco": null,
+    "FIP": null,
+    "DepthConstant": 0.0,
+    "MaxDepthSoluteAccessible": 0.0,
+    "RunoffEffectivenessAtMovingSolute": 0.0,
+    "MaxEffectiveRunoff": 0.0,
+    "Name": "NO3",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Solute, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "InitialValuesUnits": 0,
+    "WaterTableConcentration": 0.0,
+    "D0": 0.0,
+    "Exco": null,
+    "FIP": null,
+    "DepthConstant": 0.0,
+    "MaxDepthSoluteAccessible": 0.0,
+    "RunoffEffectivenessAtMovingSolute": 0.0,
+    "MaxEffectiveRunoff": 0.0,
+    "Name": "NH4",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Solute, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "InitialValuesUnits": 1,
+    "WaterTableConcentration": 0.0,
+    "D0": 0.0,
+    "Exco": null,
+    "FIP": null,
+    "DepthConstant": 0.0,
+    "MaxDepthSoluteAccessible": 0.0,
+    "RunoffEffectivenessAtMovingSolute": 0.0,
+    "MaxEffectiveRunoff": 0.0,
+    "Name": "Urea",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   }
+  ],
+  "Enabled": true,
+  "ReadOnly": false
+ },
+ {
+  "$type": "Models.Soils.Soil, Models",
+  "RecordNumber": 0,
+  "ASCOrder": null,
+  "ASCSubOrder": null,
+  "SoilType": "silty clay loam / silty clay",
+  "LocalName": null,
+  "Site": "Jura alsacien et Alsace Bossue",
+  "NearestTown": null,
+  "Region": "Jura alsacien et Alsace Bossue",
+  "State": null,
+  "Country": "France",
+  "NaturalVegetation": null,
+  "ApsoilNumber": null,
+  "Latitude": 48.9054,
+  "Longitude": 7.15,
+  "LocationAccuracy": "crop-weighted centroid of the soil class",
+  "YearOfSampling": 0,
+  "DataSource": "SoilGrids 2.0 (ISRIC, 250 m, mean); crop-weighted median of the soil class under the crop mask; study 'study'",
+  "Comments": "PTF rosetta3 (region 'Europe', DUL 33 kPa); ensemble rosetta3, hypres_1999, saxton_rawls_2006; difficult soil: none; crop weight 0.150. Non-PTF parameters are defaults to calibrate (see traceability.json). soil_builder.",
+  "Name": "R4S2",
+  "ResourceName": null,
+  "Children": [
+   {
+    "$type": "Models.Soils.Physical, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "ParticleSizeClay": [
+     34.4,
+     35.8,
+     34.9,
+     40.1,
+     41.5,
+     41.4
+    ],
+    "ParticleSizeSand": [
+     18.4,
+     16.3,
+     17.4,
+     15.4,
+     14.3,
+     14.9
+    ],
+    "ParticleSizeSilt": [
+     47.2,
+     48.0,
+     47.8,
+     44.5,
+     44.3,
+     43.7
+    ],
+    "Rocks": [
+     0.115,
+     0.122,
+     0.14,
+     0.163,
+     0.202,
+     0.216
+    ],
+    "Texture": null,
+    "BD": [
+     1.29,
+     1.35,
+     1.36,
+     1.47,
+     1.5,
+     1.54
+    ],
+    "AirDry": [
+     0.087,
+     0.088,
+     0.139,
+     0.187,
+     0.19,
+     0.19
+    ],
+    "LL15": [
+     0.174,
+     0.177,
+     0.174,
+     0.187,
+     0.19,
+     0.19
+    ],
+    "DUL": [
+     0.363,
+     0.356,
+     0.352,
+     0.341,
+     0.339,
+     0.332
+    ],
+    "SAT": [
+     0.464,
+     0.451,
+     0.447,
+     0.428,
+     0.422,
+     0.411
+    ],
+    "KS": [
+     173.787,
+     122.175,
+     117.568,
+     62.493,
+     52.599,
+     43.014
+    ],
+    "BDMetadata": null,
+    "AirDryMetadata": null,
+    "LL15Metadata": null,
+    "DULMetadata": null,
+    "SATMetadata": null,
+    "KSMetadata": null,
+    "RocksMetadata": null,
+    "TextureMetadata": null,
+    "ParticleSizeSandMetadata": null,
+    "ParticleSizeSiltMetadata": null,
+    "ParticleSizeClayMetadata": null,
+    "Name": "Physical",
+    "ResourceName": null,
+    "Children": [
+     {
+      "$type": "Models.Soils.SoilCrop, Models",
+      "LL": [
+       0.174,
+       0.177,
+       0.174,
+       0.187,
+       0.19,
+       0.19
+      ],
+      "KL": [
+       0.06,
+       0.06,
+       0.06,
+       0.06,
+       0.04,
+       0.015
+      ],
+      "XF": [
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ],
+      "LLMetadata": null,
+      "KLMetadata": null,
+      "XFMetadata": null,
+      "Name": "WheatSoil",
+      "ResourceName": null,
+      "Children": [],
+      "Enabled": true,
+      "ReadOnly": false
+     }
+    ],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.WaterModel.WaterBalance, Models",
+    "SummerDate": "1-May",
+    "SummerU": 5.0,
+    "SummerCona": 5.0,
+    "WinterDate": "1-Oct",
+    "WinterU": 5.0,
+    "WinterCona": 5.0,
+    "DiffusConst": 40.0,
+    "DiffusSlope": 16.0,
+    "Salb": 0.12,
+    "CN2Bare": 73.0,
+    "CNRed": 20.0,
+    "CNCov": 0.8,
+    "DischargeWidth": "NaN",
+    "CatchmentArea": "NaN",
+    "PSIDul": -100.0,
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "SWCON": [
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3
+    ],
+    "KLAT": null,
+    "Name": "SoilWater",
+    "ResourceName": "WaterBalance",
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Organic, Models",
+    "FOMCNRatio": 40.0,
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "Carbon": [
+     2.465,
+     2.465,
+     2.465,
+     0.59,
+     0.374,
+     0.29
+    ],
+    "CarbonUnits": 0,
+    "SoilCNRatio": [
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0
+    ],
+    "FBiom": [
+     0.04,
+     0.037,
+     0.02,
+     0.02,
+     0.018,
+     0.01
+    ],
+    "FInert": [
+     0.4,
+     0.433,
+     0.6,
+     0.8,
+     1.0,
+     1.0
+    ],
+    "FOM": [
+     347.1,
+     333.0,
+     270.3,
+     164.0,
+     91.5,
+     28.5
+    ],
+    "CarbonMetadata": null,
+    "FOMMetadata": null,
+    "Name": "Organic",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Chemical, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "PH": [
+     6.4,
+     6.8,
+     6.8,
+     6.8,
+     7.0,
+     7.1
+    ],
+    "PHUnits": 0,
+    "EC": null,
+    "ESP": null,
+    "CEC": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "ECMetadata": null,
+    "CLMetadata": null,
+    "ESPMetadata": null,
+    "PHMetadata": null,
+    "Name": "Chemical",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Water, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     0.363,
+     0.356,
+     0.352,
+     0.341,
+     0.339,
+     0.332
+    ],
+    "InitialPAWmm": 301.9,
+    "RelativeTo": "LL15",
+    "FilledFromTop": false,
+    "Name": "Water",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.CERESSoilTemperature, Models",
+    "Name": "Temperature",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Nutrients.Nutrient, Models",
+    "Name": "Nutrient",
+    "ResourceName": "Nutrient",
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Solute, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "InitialValuesUnits": 0,
+    "WaterTableConcentration": 0.0,
+    "D0": 0.0,
+    "Exco": null,
+    "FIP": null,
+    "DepthConstant": 0.0,
+    "MaxDepthSoluteAccessible": 0.0,
+    "RunoffEffectivenessAtMovingSolute": 0.0,
+    "MaxEffectiveRunoff": 0.0,
+    "Name": "NO3",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Solute, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "InitialValuesUnits": 0,
+    "WaterTableConcentration": 0.0,
+    "D0": 0.0,
+    "Exco": null,
+    "FIP": null,
+    "DepthConstant": 0.0,
+    "MaxDepthSoluteAccessible": 0.0,
+    "RunoffEffectivenessAtMovingSolute": 0.0,
+    "MaxEffectiveRunoff": 0.0,
+    "Name": "NH4",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Solute, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "InitialValuesUnits": 1,
+    "WaterTableConcentration": 0.0,
+    "D0": 0.0,
+    "Exco": null,
+    "FIP": null,
+    "DepthConstant": 0.0,
+    "MaxDepthSoluteAccessible": 0.0,
+    "RunoffEffectivenessAtMovingSolute": 0.0,
+    "MaxEffectiveRunoff": 0.0,
+    "Name": "Urea",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   }
+  ],
+  "Enabled": true,
+  "ReadOnly": false
+ },
+ {
+  "$type": "Models.Soils.Soil, Models",
+  "RecordNumber": 0,
+  "ASCOrder": null,
+  "ASCSubOrder": null,
+  "SoilType": "clay loam / silty clay loam",
+  "LocalName": null,
+  "Site": "Jura alsacien et Alsace Bossue",
+  "NearestTown": null,
+  "Region": "Jura alsacien et Alsace Bossue",
+  "State": null,
+  "Country": "France",
+  "NaturalVegetation": null,
+  "ApsoilNumber": null,
+  "Latitude": 48.6688,
+  "Longitude": 7.1962,
+  "LocationAccuracy": "crop-weighted centroid of the soil class",
+  "YearOfSampling": 0,
+  "DataSource": "SoilGrids 2.0 (ISRIC, 250 m, mean); crop-weighted median of the soil class under the crop mask; study 'study'",
+  "Comments": "PTF rosetta3 (region 'Europe', DUL 33 kPa); ensemble rosetta3, hypres_1999, saxton_rawls_2006; difficult soil: none; crop weight 0.112. Non-PTF parameters are defaults to calibrate (see traceability.json). soil_builder.",
+  "Name": "R4S3",
+  "ResourceName": null,
+  "Children": [
+   {
+    "$type": "Models.Soils.Physical, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "ParticleSizeClay": [
+     33.6,
+     34.5,
+     33.7,
+     37.5,
+     39.3,
+     38.4
+    ],
+    "ParticleSizeSand": [
+     21.2,
+     19.1,
+     20.9,
+     18.7,
+     18.4,
+     19.4
+    ],
+    "ParticleSizeSilt": [
+     45.2,
+     46.4,
+     45.4,
+     43.9,
+     42.4,
+     42.2
+    ],
+    "Rocks": [
+     0.108,
+     0.116,
+     0.126,
+     0.132,
+     0.13,
+     0.152
+    ],
+    "Texture": null,
+    "BD": [
+     1.32,
+     1.37,
+     1.38,
+     1.482,
+     1.52,
+     1.54
+    ],
+    "AirDry": [
+     0.086,
+     0.086,
+     0.137,
+     0.18,
+     0.185,
+     0.183
+    ],
+    "LL15": [
+     0.171,
+     0.173,
+     0.171,
+     0.18,
+     0.185,
+     0.183
+    ],
+    "DUL": [
+     0.353,
+     0.347,
+     0.342,
+     0.333,
+     0.329,
+     0.324
+    ],
+    "SAT": [
+     0.453,
+     0.442,
+     0.438,
+     0.418,
+     0.411,
+     0.404
+    ],
+    "KS": [
+     151.477,
+     113.269,
+     109.764,
+     61.369,
+     49.95,
+     45.684
+    ],
+    "BDMetadata": null,
+    "AirDryMetadata": null,
+    "LL15Metadata": null,
+    "DULMetadata": null,
+    "SATMetadata": null,
+    "KSMetadata": null,
+    "RocksMetadata": null,
+    "TextureMetadata": null,
+    "ParticleSizeSandMetadata": null,
+    "ParticleSizeSiltMetadata": null,
+    "ParticleSizeClayMetadata": null,
+    "Name": "Physical",
+    "ResourceName": null,
+    "Children": [
+     {
+      "$type": "Models.Soils.SoilCrop, Models",
+      "LL": [
+       0.171,
+       0.173,
+       0.171,
+       0.18,
+       0.185,
+       0.183
+      ],
+      "KL": [
+       0.06,
+       0.06,
+       0.06,
+       0.06,
+       0.04,
+       0.015
+      ],
+      "XF": [
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ],
+      "LLMetadata": null,
+      "KLMetadata": null,
+      "XFMetadata": null,
+      "Name": "WheatSoil",
+      "ResourceName": null,
+      "Children": [],
+      "Enabled": true,
+      "ReadOnly": false
+     }
+    ],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.WaterModel.WaterBalance, Models",
+    "SummerDate": "1-May",
+    "SummerU": 5.0,
+    "SummerCona": 5.0,
+    "WinterDate": "1-Oct",
+    "WinterU": 5.0,
+    "WinterCona": 5.0,
+    "DiffusConst": 40.0,
+    "DiffusSlope": 16.0,
+    "Salb": 0.12,
+    "CN2Bare": 73.0,
+    "CNRed": 20.0,
+    "CNCov": 0.8,
+    "DischargeWidth": "NaN",
+    "CatchmentArea": "NaN",
+    "PSIDul": -100.0,
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "SWCON": [
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3,
+     0.3
+    ],
+    "KLAT": null,
+    "Name": "SoilWater",
+    "ResourceName": "WaterBalance",
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Organic, Models",
+    "FOMCNRatio": 40.0,
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "Carbon": [
+     2.659,
+     2.659,
+     2.659,
+     0.664,
+     0.436,
+     0.37
+    ],
+    "CarbonUnits": 0,
+    "SoilCNRatio": [
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0,
+     12.0
+    ],
+    "FBiom": [
+     0.04,
+     0.037,
+     0.02,
+     0.02,
+     0.018,
+     0.01
+    ],
+    "FInert": [
+     0.4,
+     0.433,
+     0.6,
+     0.8,
+     1.0,
+     1.0
+    ],
+    "FOM": [
+     347.1,
+     333.0,
+     270.3,
+     164.0,
+     91.5,
+     28.5
+    ],
+    "CarbonMetadata": null,
+    "FOMMetadata": null,
+    "Name": "Organic",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Chemical, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "PH": [
+     6.4,
+     6.8,
+     6.71,
+     6.8,
+     6.9,
+     7.0
+    ],
+    "PHUnits": 0,
+    "EC": null,
+    "ESP": null,
+    "CEC": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "ECMetadata": null,
+    "CLMetadata": null,
+    "ESPMetadata": null,
+    "PHMetadata": null,
+    "Name": "Chemical",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Water, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     0.353,
+     0.347,
+     0.342,
+     0.333,
+     0.329,
+     0.324
+    ],
+    "InitialPAWmm": 296.7,
+    "RelativeTo": "LL15",
+    "FilledFromTop": false,
+    "Name": "Water",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.CERESSoilTemperature, Models",
+    "Name": "Temperature",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Nutrients.Nutrient, Models",
+    "Name": "Nutrient",
+    "ResourceName": "Nutrient",
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Solute, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "InitialValuesUnits": 0,
+    "WaterTableConcentration": 0.0,
+    "D0": 0.0,
+    "Exco": null,
+    "FIP": null,
+    "DepthConstant": 0.0,
+    "MaxDepthSoluteAccessible": 0.0,
+    "RunoffEffectivenessAtMovingSolute": 0.0,
+    "MaxEffectiveRunoff": 0.0,
+    "Name": "NO3",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Solute, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1,
+     0.1
+    ],
+    "InitialValuesUnits": 0,
+    "WaterTableConcentration": 0.0,
+    "D0": 0.0,
+    "Exco": null,
+    "FIP": null,
+    "DepthConstant": 0.0,
+    "MaxDepthSoluteAccessible": 0.0,
+    "RunoffEffectivenessAtMovingSolute": 0.0,
+    "MaxEffectiveRunoff": 0.0,
+    "Name": "NH4",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   },
+   {
+    "$type": "Models.Soils.Solute, Models",
+    "Thickness": [
+     50.0,
+     100.0,
+     150.0,
+     300.0,
+     400.0,
+     1000.0
+    ],
+    "InitialValues": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "InitialValuesUnits": 1,
+    "WaterTableConcentration": 0.0,
+    "D0": 0.0,
+    "Exco": null,
+    "FIP": null,
+    "DepthConstant": 0.0,
+    "MaxDepthSoluteAccessible": 0.0,
+    "RunoffEffectivenessAtMovingSolute": 0.0,
+    "MaxEffectiveRunoff": 0.0,
+    "Name": "Urea",
+    "ResourceName": null,
+    "Children": [],
+    "Enabled": true,
+    "ReadOnly": false
+   }
+  ],
+  "Enabled": true,
+  "ReadOnly": false
+ }
+]
