@@ -10,6 +10,33 @@ python -m soilbuilder serve                # web app → http://127.0.0.1:8765
 
 ## 1. The 12 steps, and where each lives
 
+```mermaid
+flowchart LR
+    subgraph P["01–04 · Prepare the data"]
+        direction TB
+        S1["01 Define the request<br/><i>regions · drawn area · points</i>"] --> S2["02 Retrieve soil data<br/><i>SoilGrids 2.0, 250 m</i>"]
+        S2 --> S3["03 Overlay crop mask<br/><i>RPG · own mask · WorldCover (Planetary Computer)</i>"]
+        S3 --> S4["04 Profiles and areas<br/><i>USDA classes or clusters, 80 % cover</i>"]
+    end
+    subgraph E["05–08 · Estimate and check"]
+        direction TB
+        S5["05 Choose the PTF<br/><i>workbook ranking by region</i>"] --> S6["06 Hydraulic properties<br/><i>LL15 · DUL · SAT · KS + ensemble</i>"]
+        S6 --> S7["07 Check<br/><i>APSIM Soil.Check rules</i>"]
+        S7 --> S8["08 Fit to APSIM layers"]
+    end
+    subgraph R["09–12 · Simulate and report"]
+        direction TB
+        S9["09 APSIM configuration<br/><i>Soil nodes, vercye templates</i>"] --> S10["10 Run simulation sets<br/><i>NASA POWER .met + ready .apsimx</i>"]
+        S10 --> S11["11 Weight by crop area<br/><i>region yield</i>"]
+        S11 --> S12["12 Record and report<br/><i>logs, traceability</i>"]
+    end
+    P --> E --> R
+    classDef partial stroke-dasharray: 5 5
+    class S11,S12 partial
+```
+
+Solid boxes are done by **Build soils** in one click. Dashed boxes are partly covered: step 11 weights the yields once APSIM has run (`apsim.weighted_yield`; LAI matching is not done), step 12 keeps `run_log.json`, `checks.json` and `traceability.json` but writes no report.
+
 | Step (slide "Automating APSIM soils") | Module | What it does |
 |---|---|---|
 | 01 Define the request | `pipeline.Study`, `settings.py` | Defines the area as a regions file, an area drawn on the map, or points. Also sets the crop, the selection (classes covering X %, top N, all) and every threshold. |
@@ -22,9 +49,11 @@ python -m soilbuilder serve                # web app → http://127.0.0.1:8765
 | 07 Check | `checks.py` | Checks inputs and units, applies the minimal fixes APSIM needs (logged), then runs the APSIM NG `Soil.Check` rules. |
 | 08 Fit to APSIM layers | `layers.py` | Keeps the 6 SoilGrids layers, or fits custom layers (thickness-weighted mean, harmonic mean for KS). |
 | 09 APSIM configuration | `apsim.py` | Writes Soil nodes (ApsimX Wheat template v168), SoilCrop nodes for several crops, and dates by hemisphere. Produces the vercye files (options 1 and 2) and the full traceability. |
-| 10–11 Simulate, weight | `apsim.weighted_yield` | After APSIM runs, gives the crop-weighted yield per region and year (Alsace step 10). |
+| 10 Run simulation sets | `weather.py`, `apsim.build_simulations` | NASA POWER weather per region (`.met`), then one ready-to-run `.apsimx` per region or cluster, one simulation per soil, sowing by climate (Alsace steps 08–09). You open it in APSIM and press Run. |
+| 11 Weight by crop area | `apsim.weighted_yield` | After APSIM runs, gives the crop-weighted yield per region and year, and per parent region for clusters (Alsace step 10). |
+| 12 Record and report | `run_log.json`, `checks.json`, `traceability.json` | Logs every step, check and source; no written report yet. |
 
-The weather and the APSIM run itself (Alsace 08–09) stay on the vercye_ops side.
+vercye_ops can still run the weather and APSIM itself from the step 09 templates.
 
 ## 2. Which PTF where
 
