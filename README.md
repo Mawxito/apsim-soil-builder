@@ -94,3 +94,15 @@ The map control (top right) shows a SoilGrids layer from the ISRIC WMS (property
 ## Sub-regions as soil clusters (step 3 of the app, "Sub-regions")
 
 With `subregions = "clusters"`, each region is split into `subregion_k` sub-regions before the main soils are chosen: the 250 m soil pixels under the crop are grouped by crop-weighted k-means on their soil % (`subregion_vars`, default clay and sand, over `subregion_horizons`, default 0–30 and 30–100 cm). A cluster with less than `subregion_min_share` of the region's crop is merged into the nearest one. Sub-regions are numbered by increasing topsoil clay (`<region>_C1`, `_C2`…), are not contiguous, and then go through the usual steps: main soils (80 % cover rule), PTF, APSIM nodes, one `.apsimx` and `.met` each. `subregions.csv` gives each one's dominant texture, clay/sand/silt %, crop ha and share of its region (as on the R2 review slide 14); `subregions.geojson` draws them on the map. `legend.csv` carries `parent_region` and `parent_share`, and `apsim.weighted_yield` adds the parent region's yield, weighted by the sub-regions' crop shares.
+
+## Licence, data and citations
+
+The code is released under the [MIT licence](LICENSE): anyone may use, copy, modify and redistribute it, keeping the copyright notice. The data the app downloads keep their own terms:
+
+| Data | Provider | Terms |
+|---|---|---|
+| SoilGrids 2.0 (250 m soil properties) | ISRIC – World Soil Information | CC-BY 4.0: cite Poggio et al. (2021), *SOIL* 7, 217–240 |
+| ESA WorldCover 10 m (crop mask fallback), read through Microsoft Planetary Computer | ESA | CC-BY 4.0: cite "© ESA WorldCover project / contains modified Copernicus Sentinel data" |
+| NASA POWER daily weather | NASA Langley Research Center | Free use; acknowledge the NASA POWER project |
+| euptf2 R package (euptfv2 PTFs) | Szabó et al. (2021), *Geosci. Model Dev.* 14, 151–175 | See the package's own licence |
+| ApsimX Wheat example (default template) | APSIM Initiative | APSIM licence terms |
