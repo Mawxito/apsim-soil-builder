@@ -150,6 +150,7 @@ async function load(fit) {
   const hasSims = !!(st.results && (st.results.simulations || []).length);
   $("#simZip").classList.toggle("hidden", !hasSims);
   if (hasSims) $("#simZip").href = `/api/studies/${S.sid}/zip?what=simulations`;
+  $("#laiBox").classList.toggle("hidden", !hasSims);
   if (st.job?.state === "running") watch();
   render();
 }
@@ -245,14 +246,21 @@ $("#extraCrops").onchange = async e => {
 /* ---------------------------------------------------------------- run */
 $("#run").onclick = async () => {
   try { await api(`/api/studies/${S.sid}/run`, { method: "POST", body: {} }); watch() } catch (e) { toast(e.message) } };
+$("#laiBtn").onclick = async () => {
+  try { await api(`/api/studies/${S.sid}/lai`, { method: "POST" }); S.tab = "lai"; syncTabs(); watch() } catch (e) { toast(e.message) } };
+$("#dbFile").onchange = async e => {
+  const fd = new FormData(); [...e.target.files].forEach(f => fd.append("files", f));
+  try { const r = await api(`/api/studies/${S.sid}/apsim_db`, { method: "POST", body: fd });
+    toast(`Compared on ${r.pairs} date(s).`); S.tab = "lai"; syncTabs(); load() } catch (err) { toast(err.message) }
+  e.target.value = "" };
 function watch() {
-  clearInterval(S.poll); $("#run").disabled = true;
+  clearInterval(S.poll); $("#run").disabled = true; $("#laiBtn").disabled = true;
   S.poll = setInterval(async () => {
     const j = await api(`/api/studies/${S.sid}/status`);
     $("#bar").style.width = `${Math.round(100 * (j.fraction || 0))}%`;
     $("#runMsg").textContent = j.state === "error" ? `Error: ${j.error}` : j.message || "";
-    if (j.state !== "running") { clearInterval(S.poll); $("#run").disabled = false;
-      if (j.state === "done") { $("#bar").style.width = "100%"; toast((j.warnings || []).length ? `Done with ${j.warnings.length} warning(s).` : "Soils built."); load() } }
+    if (j.state !== "running") { clearInterval(S.poll); $("#run").disabled = false; $("#laiBtn").disabled = false;
+      if (j.state === "done") { $("#bar").style.width = "100%"; toast((j.warnings || []).length ? `Done with ${j.warnings.length} warning(s).` : j.kind === "lai" ? "Sentinel-2 LAI fetched." : "Soils built."); load() } }
   }, 700);
 }
 
@@ -276,6 +284,7 @@ function render() {
   }
   const out = $("#out");
   if (S.tab === "ranking") return out.innerHTML = rankingHtml();
+  if (S.tab === "lai") return out.innerHTML = laiHtml();
   if (!r.soils) return out.innerHTML = `<p class="empty">No results yet. Choose an area, then <b>Build soils</b>.</p>`;
   out.innerHTML = { soils: soilsHtml, profile: profileHtml, ptf: ptfHtml, checks: checksHtml, files: filesHtml }[S.tab]();
   $$("tr[data-soil]", out).forEach(tr => tr.onclick = () => { S.soil = tr.dataset.soil; S.tab = "profile"; syncTabs(); render() });
@@ -298,6 +307,31 @@ function soilsHtml() {
     <td>${tagFor(checkOf(s.soil_id)?.status)}</td></tr>` }).join("")}</tbody></table>
   ${subsHtml()}
   ${crop ? `<h2 style="margin-top:18px">Crop area check</h2><table><thead><tr><th>Region</th><th class="num">ha (mask)</th><th class="num">ha (soil grid)</th><th class="num">Δ</th><th>Source</th><th>Mask</th></tr></thead><tbody>${crop}</tbody></table>` : ""}`;
+}
+
+function laiHtml() {
+  const r = S.study?.results || {}, O = r.lai_obs || [], Sm = r.lai_sim || [], M = r.lai_metrics || [];
+  if (!O.length) return `<p class="empty">No observed LAI yet. After <b>Build soils</b>, click <b>Fetch Sentinel-2 LAI</b>: it reads every
+    Sentinel-2 scene of the simulation period over the crop pixels of each region (or cluster). Then run the .apsimx in APSIM and
+    load its <b>.db</b> with <b>Compare with APSIM output</b>.</p>`;
+  const regs = [...new Set(O.map(o => o.region))];
+  return `<p class="hint">Points: Sentinel-2 median LAI of the crop pixels (bar: p25–p75), SNAP / LEAF network as in vercye.
+    Line: simulated LAI (APSIM, soils weighted).</p>` + regs.map(reg => {
+    const o = O.filter(x => x.region === reg), s = Sm.filter(x => x.region === reg), m = M.find(x => x.region === reg);
+    return `<h2 style="margin-top:14px">${esc(reg)}</h2>${m ? `<p class="hint">${m.n_dates} dates · RMSE ${fmt(m.rmse, 2)} · bias ${fmt(m.bias, 2)}${m.r != null ? " · r " + fmt(m.r, 2) : ""} · peak obs ${fmt(m.obs_peak, 1)} / sim ${fmt(m.sim_peak, 1)}</p>` : ""}${laiSvg(o, s)}`;
+  }).join("");
+}
+function laiSvg(o, s) {
+  const W = 760, H = 220, P = { l: 34, r: 8, t: 8, b: 22 };
+  const t = d => new Date(d).getTime(), all = [...o.map(x => t(x.date)), ...s.map(x => t(x.date))];
+  const x0 = Math.min(...all), x1 = Math.max(...all), ymax = Math.max(4, ...o.map(x => x.lai_p75 || 0), ...s.map(x => x.lai_sim || 0));
+  const X = d => P.l + (t(d) - x0) / Math.max(1, x1 - x0) * (W - P.l - P.r), Y = v => H - P.b - v / ymax * (H - P.t - P.b);
+  const grid = [0, 2, 4, 6, 8].filter(v => v <= ymax).map(v => `<line x1="${P.l}" x2="${W - P.r}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${P.l - 6}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`).join("");
+  const yrs = []; for (let y = new Date(x0).getFullYear() + 1; y <= new Date(x1).getFullYear(); y++) yrs.push(y);
+  const xt = yrs.map(y => `<line x1="${X(y + "-01-01")}" x2="${X(y + "-01-01")}" y1="${P.t}" y2="${H - P.b}" class="gl"/><text x="${X(y + "-01-01")}" y="${H - 6}" text-anchor="middle">${y}</text>`).join("");
+  const line = s.length ? `<path class="sim" d="${s.map((p, i) => (i ? "L" : "M") + X(p.date).toFixed(1) + " " + Y(p.lai_sim).toFixed(1)).join("")}"/>` : "";
+  const pts = o.map(p => `<line class="obsr" x1="${X(p.date)}" x2="${X(p.date)}" y1="${Y(p.lai_p25)}" y2="${Y(p.lai_p75)}"/><circle class="obs" cx="${X(p.date)}" cy="${Y(p.lai_median)}" r="2.6"><title>${p.date}: LAI ${p.lai_median} (${Math.round(100 * p.clear_frac)} % clear)</title></circle>`).join("");
+  return `<svg class="laichart" viewBox="0 0 ${W} ${H}">${grid}${xt}${line}${pts}</svg>`;
 }
 
 function subsHtml() {

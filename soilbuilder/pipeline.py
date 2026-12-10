@@ -23,7 +23,7 @@ from typing import Callable
 import numpy as np
 import pandas as pd
 
-from . import __version__, apsim, checks, weather, cropmask, hydraulics, layers, profiles, ptf_regions, soilgrids
+from . import __version__, apsim, checks, weather, cropmask, hydraulics, layers, profiles, ptf_regions, soilgrids, lai
 from .settings import Settings
 
 Progress = Callable[[str, float], None]
@@ -404,6 +404,91 @@ class Study:
         self.p("run_log.json").write_text(json.dumps(log, indent=1, default=str))
         return log
 
+    # ---------------------------------------------------------- step 11: observed LAI (Sentinel-2)
+    def lai_targets(self) -> list[dict]:
+        """One target per simulated region or cluster: geometry (lon/lat), crop mask, period, cluster cells."""
+        from shapely.geometry import Point
+        import geopandas as gpd
+        leg_p = self.p("apsimx", "simulations", "legend.csv")
+        if not leg_p.exists():
+            raise ValueError("no simulations yet: run Build soils first (step 10)")
+        leg = pd.read_csv(leg_p)
+        s = self.settings
+        out = []
+        if self.points:
+            pts = {p["name"]: p for p in self.points}
+            for reg, g in leg.groupby("region", sort=False):
+                pt = pts.get(reg)
+                if pt is None:
+                    continue
+                geom = gpd.GeoSeries([Point(pt["lon"], pt["lat"])], crs=4326).to_crs(
+                    lai.utm_crs(pt["lon"], pt["lat"])).buffer(50).to_crs(4326).iloc[0]
+                out.append(dict(region=reg, geom=geom, mask=(None, 1, None, (), "none"), cells=None,
+                                start=g.start.iloc[0], end=g.end.iloc[0]))
+            return out
+        reg = self.regions().to_crs(4326).set_index("region")
+        px = cells_by = soil_grid = None
+        if "parent_region" in leg and leg.parent_region.notna().any():
+            import rasterio
+            px = pd.read_csv(self.p("pixels.csv.gz"))
+            cells_by = {r: set(zip(g.row, g.col)) for r, g in px.groupby("region")}
+            with rasterio.open(self.p("crop_by_region.tif")) as src:
+                soil_grid = (src.crs, src.transform)
+        for r, g in leg.groupby("region", sort=False):
+            parent = g.parent_region.iloc[0] if "parent_region" in g and pd.notna(g.parent_region.iloc[0]) else r
+            out.append(dict(region=r, geom=reg.loc[parent].geometry, mask=self.mask_for(parent),
+                            cells=cells_by.get(r) if cells_by else None, soil_grid=soil_grid,
+                            start=g.start.iloc[0], end=g.end.iloc[0]))
+        return out
+
+    def fetch_lai(self, progress: Progress | None = None, regions: list[str] | None = None) -> dict:
+        """Sentinel-2 LAI over the crop pixels of every simulated region, over its simulation period."""
+        prog = progress or (lambda m, f: None)
+        s = self.settings
+        out_dir = self.p("lai")
+        out_dir.mkdir(exist_ok=True)
+        targets = [t for t in self.lai_targets() if not regions or t["region"] in regions]
+        frames, warn = [], []
+        for i, t in enumerate(targets):
+            start = t["start"] if s.lai_start == "auto" else s.lai_start
+            end = t["end"] if s.lai_end == "auto" else s.lai_end
+            prog(f"11 Sentinel-2 LAI · {t['region']} ({start} to {end})", i / len(targets))
+            try:
+                d = lai.observed_lai(t["geom"], t["mask"], start, end, s, t["cells"], t.get("soil_grid"),
+                                     lambda f, i=i: prog(f"11 Sentinel-2 LAI · {t['region']}",
+                                                         (i + f) / len(targets)))
+            except Exception as e:  # noqa: BLE001
+                warn.append(f"{t['region']}: Sentinel-2 LAI failed ({e})")
+                continue
+            d.insert(0, "region", t["region"])
+            frames.append(d)
+        if not frames:
+            raise RuntimeError("; ".join(warn) or "no region to process")
+        allr = pd.concat(frames, ignore_index=True).sort_values(["region", "date"])
+        allr.to_csv(out_dir / "lai_dates.csv", index=False)
+        obs = allr[allr.kept].drop(columns=[c for c in ("error",) if c in allr])
+        obs.to_csv(out_dir / "lai_obs.csv", index=False)
+        info = dict(regions=len(frames), scenes=int(allr.scenes.sum()), dates=int(len(allr)), kept=int(len(obs)),
+                    warnings=warn, method="SNAP S2ToolBox LAI network (as vercye 20 m), Sentinel-2 L2A, MPC")
+        self.p("lai", "lai_log.json").write_text(json.dumps(info, indent=1))
+        prog("11 Sentinel-2 LAI · done", 1.0)
+        return info
+
+    def compare_lai(self, db_paths) -> dict:
+        """Simulated (APSIM .db) vs observed LAI, per region: lai/lai_compare.csv, lai/lai_metrics.csv."""
+        obs_p = self.p("lai", "lai_obs.csv")
+        if not obs_p.exists():
+            raise ValueError("no observed LAI yet: fetch the Sentinel-2 LAI first")
+        leg = pd.read_csv(self.p("apsimx", "simulations", "legend.csv"))
+        sim = lai.simulated_lai(db_paths, leg)
+        sim.to_csv(self.p("lai", "lai_sim.csv"), index=False)
+        obs = pd.read_csv(obs_p)
+        obs["kept"] = obs.kept.astype(bool)
+        pairs, met = lai.compare(obs, sim)
+        pairs.to_csv(self.p("lai", "lai_compare.csv"), index=False)
+        met.to_csv(self.p("lai", "lai_metrics.csv"), index=False)
+        return dict(metrics=json.loads(met.to_json(orient="records")), pairs=len(pairs))
+
     # ---------------------------------------------------------- results for the UI
     def results(self) -> dict:
         r = {}
@@ -418,7 +503,8 @@ class Study:
         for key, f in (("layers", "apsim/apsim_layers.csv"), ("ptf", "ptf_layers.csv"), ("crop", "crop_check.csv"),
                        ("simulations", "apsimx/simulations/legend.csv"),
                        ("weather_points", "apsimx/simulations/weather_points.csv"),
-                       ("subregions", "subregions.csv")):
+                       ("subregions", "subregions.csv"), ("lai_obs", "lai/lai_obs.csv"),
+                       ("lai_sim", "lai/lai_sim.csv"), ("lai_metrics", "lai/lai_metrics.csv")):
             d = rd(f)
             if d is not None:
                 r[key] = json.loads(d.to_json(orient="records"))

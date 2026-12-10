@@ -27,7 +27,7 @@ flowchart LR
     subgraph R["09–12 · Simulate and report"]
         direction TB
         S9["09 APSIM configuration<br/><i>Soil nodes, vercye templates</i>"] --> S10["10 Run simulation sets<br/><i>NASA POWER .met + ready .apsimx</i>"]
-        S10 --> S11["11 Weight by crop area<br/><i>region yield</i>"]
+        S10 --> S11["11 Weight by crop area + compare<br/><i>region yield, Sentinel-2 LAI vs simulated</i>"]
         S11 --> S12["12 Record and report<br/><i>logs, traceability</i>"]
     end
     P --> E --> R
@@ -35,7 +35,7 @@ flowchart LR
     class S11,S12 partial
 ```
 
-Solid boxes are done by **Build soils** in one click. Dashed boxes are partly covered: step 11 weights the yields once APSIM has run (`apsim.weighted_yield`; LAI matching is not done), step 12 keeps `run_log.json`, `checks.json` and `traceability.json` but writes no report.
+Solid boxes are done by **Build soils** in one click. Dashed boxes are partly covered: step 11 fetches the observed Sentinel-2 LAI of each simulation (button **Fetch Sentinel-2 LAI**) and, once APSIM has run, weights the yields and compares simulated with observed LAI (upload the `.db`), step 12 keeps `run_log.json`, `checks.json` and `traceability.json` but writes no report.
 
 | Step (slide "Automating APSIM soils") | Module | What it does |
 |---|---|---|
@@ -86,7 +86,7 @@ With R and euptf2 installed, the Alsace primary is euptfv2: PAW 175–262 mm per
 
 ## 4. Tests
 
-Run `pytest -q`: 32 offline tests. They cover the reference PTF values, the workbook rules, location to region, difficult soils, the selection rule, layer fitting, APSIM nodes and checks, insertion into .apsimx, a full synthetic run, point mode, and the web API.
+Run `pytest -q`: 38 offline tests. They cover the reference PTF values, the workbook rules, location to region, difficult soils, the selection rule, layer fitting, APSIM nodes and checks, insertion into .apsimx, a full synthetic run, point mode, the web API, climate zones, soil clusters, and the Sentinel-2 LAI (SNAP network, cloud masking, simulated vs observed).
 
 Not tested from the build environment, which has no access to ISRIC or Planetary Computer: the live SoilGrids COG download, WorldCover, and opening the files in APSIM 2025.11.7927.
 
@@ -97,6 +97,8 @@ python -m soilbuilder init studies/alsace --regions regions.gpkg --layer regions
 python -m soilbuilder run studies/alsace --set dul_kpa=10 selection=top_n
 python -m soilbuilder ptf --lat 13.5 --lon 2.1          # PTF plan for a place, no download
 python -m soilbuilder init studies/pts --point Niamey 13.5 2.1 --point Iowa 42 -93.5
+python -m soilbuilder lai studies/alsace                 # step 11: Sentinel-2 LAI of every simulation
+python -m soilbuilder compare-lai studies/alsace --db Alsace.db
 ```
 
 ## Background map
@@ -123,6 +125,21 @@ The map control (top right) shows a SoilGrids layer from the ISRIC WMS (property
 ## Sub-regions as soil clusters (step 3 of the app, "Sub-regions")
 
 With `subregions = "clusters"`, each region is split into `subregion_k` sub-regions before the main soils are chosen: the 250 m soil pixels under the crop are grouped by crop-weighted k-means on their soil % (`subregion_vars`, default clay and sand, over `subregion_horizons`, default 0–30 and 30–100 cm). A cluster with less than `subregion_min_share` of the region's crop is merged into the nearest one. Sub-regions are numbered by increasing topsoil clay (`<region>_C1`, `_C2`…), are not contiguous, and then go through the usual steps: main soils (80 % cover rule), PTF, APSIM nodes, one `.apsimx` and `.met` each. `subregions.csv` gives each one's dominant texture, clay/sand/silt %, crop ha and share of its region (as on the R2 review slide 14); `subregions.geojson` draws them on the map. `legend.csv` carries `parent_region` and `parent_share`, and `apsim.weighted_yield` adds the parent region's yield, weighted by the sub-regions' crop shares.
+
+## Observed LAI from Sentinel-2 (step 11)
+
+**Fetch Sentinel-2 LAI** (box under Build soils, or `python -m soilbuilder lai STUDY`) gets the real LAI curve of every simulated region or cluster, at the same place and over the same period as its simulation, so that it can be compared with the simulated LAI. The method is the one of vercye_ops (LAI, STAC option B):
+
+1. Sentinel-2 L2A scenes are searched on the Microsoft Planetary Computer STAC (`sentinel-2-l2a`) over the region, from the simulation's start to its end (`legend.csv`), with scene cloud cover ≤ `lai_max_cloud` (60 %). Reading is anonymous, signed with a Planetary Computer SAS token.
+2. A 20 m UTM grid covers the region. The crop mask of the region is redrawn on it: the region's own mask, the study mask or the RPG parcels, or WorldCover cropland, as in step 03. Only pixels inside the region polygon are kept. For a soil cluster, only pixels on that cluster's 250 m soil cells are kept. For a point, a 50 m buffer is used. The LAI therefore comes from the same fields as the soils.
+3. For each day, B3, B4, B5, B6, B7, B8A, B11, B12 and the scene classification (SCL) are read on that grid. Scenes of the same day are mosaicked. A pixel counts when SCL is 4 or 5 (clear vegetation or bare soil). A date is kept when at least `lai_min_valid` (50 %) of the crop pixels are clear.
+4. The LAI comes from the SNAP S2ToolBox / LEAF neural network (Weiss & Baret 2016, 20 m model, as in vercye). It uses the reflectances plus the view, sun and relative azimuth angles. Baseline ≥ 04.00 offset is applied. `lai_crop_adjust` optionally applies the vercye wheat or maize correction.
+5. Outputs in `lai/`:
+   - `lai_obs.csv`: kept dates, with median, mean, p25 and p75 of the crop pixels.
+   - `lai_dates.csv`: every date, with clear fraction, tiles and cloud.
+   - `lai_log.json`.
+
+The `.apsimx` of step 10 carry a daily report **DailyLAI** (`[Clock].Today`, `[Wheat].LAI`, Zadok stage). After running them in APSIM, use **Compare with APSIM output (.db)** to upload the `.db` files, or run `compare-lai STUDY --db …`. The simulated LAI is weighted by each soil's crop share (`weight_used`) to give one curve per region, matched to the observed dates. This writes `lai_sim.csv`, `lai_compare.csv` and `lai_metrics.csv` (RMSE, bias, r, observed and simulated peak). The **LAI** tab draws both curves, with the observed p25–p75 range. Settings, under "LAI settings" in the LAI box or with `run --set`: `lai_start`, `lai_end` (`auto` uses the simulation period), `lai_max_cloud`, `lai_min_valid`, `lai_resolution`, `lai_crop_adjust` and `lai_workers`. One season over a 100 km² region reads about 60–100 dates, which takes a few minutes. Contains modified Copernicus Sentinel data.
 
 ## Licence, data and citations
 

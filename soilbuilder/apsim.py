@@ -247,6 +247,28 @@ def _set_params(m, values):
             p["Value"] = str(values[p["Key"]])
 
 
+def add_daily_lai(sim: dict, crop: str = "Wheat") -> None:
+    """Daily report 'DailyLAI' (date, LAI) next to the first Report, to compare with Sentinel-2 (step 11)."""
+    if any(c.get("Name") == "DailyLAI" for c in _desc(sim, "Models.Report")):
+        return
+
+    def find(n):
+        for c in n.get("Children", []):
+            if c.get("$type", "").startswith("Models.Report"):
+                return n
+            f = find(c)
+            if f is not None:
+                return f
+        return None
+    parent = find(sim)
+    if parent is None:
+        return
+    parent["Children"].append({"$type": "Models.Report, Models", "VariableNames": [
+        "[Clock].Today", f"[{crop}].LAI", f"[{crop}].Phenology.Zadok.Stage"], "EventNames": ["[Clock].DoReport"],
+        "GroupByVariableName": None, "Name": "DailyLAI", "ResourceName": None, "Children": [], "Enabled": True,
+        "ReadOnly": False})
+
+
 def configure_sim(sim: dict, met_name: str | None, start: str, end: str, mgmt: dict | None) -> dict:
     """Clock, weather file (relative to the .apsimx) and management of one Simulation node (in place)."""
     for c in _desc(sim, "Models.Clock"):
@@ -293,6 +315,7 @@ def build_simulations(out: Path, nodes: dict, weights: pd.DataFrame, template_pa
             _replace(sim, nodes[r.soil_id])
             sim["Name"] = f"{rs}__{r.soil_id}"
             configure_sim(sim, info.get("met"), info["start"], info["end"], mg)
+            add_daily_lai(sim, s.crop)
             rest.insert(pos + k, sim)
             legend.append(dict(file=f"{rs}.apsimx", simulation=sim["Name"], region=region, soil_id=r.soil_id,
                                soil_class=r.soil_class, weight=round(float(r.weight), 4),

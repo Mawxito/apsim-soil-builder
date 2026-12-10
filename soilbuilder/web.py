@@ -269,6 +269,46 @@ def create_app(studies_dir="studies"):
         threading.Thread(target=work, daemon=True).start()
         return _jobs[sid]
 
+    @app.post("/api/studies/{sid}/lai")
+    def run_lai(sid: str):
+        st = study(sid)
+        with _lock:
+            if _jobs.get(sid, {}).get("state") == "running":
+                raise HTTPException(409, "already running")
+            _jobs[sid] = dict(state="running", message="11 Sentinel-2 LAI · searching scenes", fraction=0.0,
+                              error=None, kind="lai")
+
+        def prog(m, f):
+            _jobs[sid].update(message=m, fraction=float(f))
+
+        def work():
+            try:
+                info = st.fetch_lai(prog)
+                _jobs[sid].update(state="done", message="Sentinel-2 LAI done", fraction=1.0,
+                                  warnings=info.get("warnings", []), kind="lai")
+            except Exception as e:  # noqa: BLE001
+                _jobs[sid].update(state="error", error=str(e), trace=traceback.format_exc()[-2000:], kind="lai")
+
+        threading.Thread(target=work, daemon=True).start()
+        return _jobs[sid]
+
+    @app.post("/api/studies/{sid}/apsim_db")
+    async def apsim_db(sid: str, files: list[UploadFile] = File(...)):
+        st = study(sid)
+        d = st.p("apsimx", "simulations", "outputs")
+        d.mkdir(parents=True, exist_ok=True)
+        paths = []
+        for f in files:
+            name = Path(f.filename or "out.db").name
+            if not name.lower().endswith(".db"):
+                raise HTTPException(400, f"{name}: expected the APSIM output .db")
+            (d / name).write_bytes(await f.read())
+            paths.append(d / name)
+        try:
+            return st.compare_lai(paths)
+        except Exception as e:  # noqa: BLE001
+            raise HTTPException(400, str(e))
+
     @app.get("/api/studies/{sid}/status")
     def status(sid: str):
         return _jobs.get(sid, dict(state="idle"))

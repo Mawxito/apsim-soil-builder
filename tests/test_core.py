@@ -221,6 +221,25 @@ def test_pipeline_end_to_end(tmp_path, monkeypatch):
     met = (sim_dir / "west.met").read_text().splitlines()
     assert met[0] == "[weather.met.weather]" and any(l.startswith("tav =") for l in met)
     assert log["steps"]["10 weather + simulations"]["met"] == 2
+    assert txt.count('"Name": "DailyLAI"') == 1 and "[Wheat].LAI" in txt
+    # step 11: Sentinel-2 LAI at the place and over the period of each simulation (network faked)
+    from soilbuilder import lai as lai_mod
+    seen = []
+
+    def fake_obs(geom, mask, start, end, s, cells=None, soil_grid=None, progress=None):
+        seen.append((geom.bounds, mask[4], start, end))
+        days = pd.date_range(start, end, freq="30D").strftime("%Y-%m-%d")
+        return pd.DataFrame(dict(date=days, kept=True, lai_median=np.linspace(0, 5, len(days)),
+                                 lai_p25=0.0, lai_p75=6.0, scenes=1))
+    monkeypatch.setattr(lai_mod, "observed_lai", fake_obs)
+    info = st.fetch_lai()
+    assert info["regions"] == 2 and len(seen) == 2 and seen[0][1] == "study mask"
+    assert seen[0][2] == leg.start.iloc[0]
+    assert sorted(round(b[0][0], 2) for b in seen) == [7.02, 7.22]          # each region's own polygon
+    obs = pd.read_csv(st.p("lai", "lai_obs.csv"))
+    _fake_apsim_db(tmp_path / "out.db", leg, obs)
+    res = st.compare_lai([tmp_path / "out.db"])
+    assert res["pairs"] == len(obs) and all(m["rmse"] == 0.5 for m in res["metrics"])
     # custom APSIM layers + k-means + forced primary
     st.settings.update(dict(layers_mm=[[0, 300], [300, 1000], [1000, 2000]], classifier="kmeans", kmeans_k=3,
                             ptf_primary="ensemble_median"))
@@ -228,6 +247,54 @@ def test_pipeline_end_to_end(tmp_path, monkeypatch):
     lay = pd.read_csv(st.p("apsim", "apsim_layers.csv"))
     assert sorted(lay.thickness_mm.unique()) == [300, 700, 1000]
     assert all(p["primary_used"] == "ensemble_median" for p in json.loads(st.p("ptf_plans.json").read_text()).values())
+
+
+def _fake_apsim_db(path, leg, obs):
+    """APSIM output with a DailyLAI report: simulated LAI = observed + 0.5 for every soil of the region."""
+    import sqlite3
+    con = sqlite3.connect(path)
+    sims = pd.DataFrame(dict(ID=range(1, len(leg) + 1), Name=leg.simulation))
+    sims.to_sql("_Simulations", con, index=False)
+    rows = [dict(SimulationID=i, **{"Clock.Today": f"{o.date} 00:00:00", "Wheat.LAI": o.lai_median + 0.5})
+            for i, r in zip(sims.ID, leg.itertuples()) for o in obs[obs.region == r.region].itertuples()]
+    pd.DataFrame(rows).to_sql("DailyLAI", con, index=False)
+    con.close()
+
+
+def test_snap_lai_green_wheat_vs_bare_soil():
+    from soilbuilder import lai
+    green = np.array([0.06, 0.035, 0.09, 0.30, 0.40, 0.45, 0.20, 0.10])
+    bare = np.array([0.10, 0.13, 0.15, 0.17, 0.18, 0.20, 0.28, 0.24])
+    v = lai.snap_lai(np.c_[green, bare], np.cos(np.radians(5)), np.cos(np.radians(40)), np.cos(np.radians(100)))
+    assert 2 < v[0] < 6 and v[1] < 0.8
+    assert lai.crop_adjust(np.array([3.0]), "Wheat")[0] == pytest.approx(0.0482 * 9 + 0.9161 * 3 + 0.0026)
+
+
+def test_observed_lai_clouds_and_mask():
+    from shapely.geometry import box
+    from soilbuilder import lai
+    s = Settings()
+    geom = box(7.30, 48.10, 7.305, 48.104)          # ~370 x 450 m -> ~19 x 23 px at 20 m
+    def item(day, scl, cloud):
+        a = {b: {"href": f"{day}/{b}/{scl}"} for b in lai.BANDS + ["SCL"]}
+        return {"assets": a, "properties": {"datetime": f"{day}T10:30:00Z", "eo:cloud_cover": cloud,
+                                            "s2:processing_baseline": "05.00", "s2:mgrs_tile": "32ULU",
+                                            "s2:mean_solar_zenith": 40.0, "s2:mean_solar_azimuth": 160.0}}
+    items = [item("2024-04-01", 4, 5.0), item("2024-04-11", 9, 80.0)]
+    dn = dict(zip(lai.BANDS, [600, 350, 900, 3000, 4000, 4500, 2000, 1000]))
+    def factory(grid):
+        crs, tr, w, h = grid
+        def rd(href, res):
+            day, band, scl = href.split("/")
+            if band == "SCL":
+                return np.full((h, w), int(scl), "uint8")
+            return np.full((h, w), dn[band] + 1000, "uint16")   # baseline >= 4: offset 1000
+        return rd
+    d = lai.observed_lai(geom, (None, 1, None, (), "none"), "2024-03-01", "2024-07-31", s,
+                         search_fn=lambda *a: items, reader_factory=factory).set_index("date")
+    assert d.loc["2024-04-01"].kept and 2 < d.loc["2024-04-01"].lai_median < 6
+    assert not d.loc["2024-04-11"].kept and d.loc["2024-04-11"].clear_frac == 0
+    assert d.loc["2024-04-01"].n_crop_px > 300
 
 
 def test_point_mode(tmp_path, monkeypatch):

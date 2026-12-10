@@ -73,6 +73,14 @@ class Settings:
     # ----------------------------------------------------------------- 08 APSIM layers
     layers_mm: list[list[float]] | None = None   # None = the 6 SoilGrids layers (0-2000 mm)
     # ----------------------------------------------------------------- 09 APSIM
+    # ----------------------------------------------------------------- 11 observed LAI (Sentinel-2)
+    lai_start: str = "auto"                 # "auto" = the simulation period of each region
+    lai_end: str = "auto"
+    lai_max_cloud: float = 60.0             # skip scenes whose cloud cover is above this (%)
+    lai_min_valid: float = 0.5              # keep a date if >= this share of crop pixels is clear (SCL 4-5)
+    lai_resolution: int = 20                # m (the vercye default model)
+    lai_crop_adjust: bool = False           # vercye wheat/maize LAI correction
+    lai_workers: int = 6                    # dates read in parallel
     # ----------------------------------------------------------------- 10 ready-to-run simulations
     simulations: bool = True                # also write <Region>.apsimx + .met, ready to open and Run in APSIM
     weather: str = "nasa_power"             # "nasa_power" (one .met per region) or "template" (keep its weather)

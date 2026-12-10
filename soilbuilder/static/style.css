@@ -105,3 +105,12 @@ a{color:var(--accent)}
 a.primary{display:block;margin-top:8px;height:36px;line-height:36px;text-align:center;border-radius:6px;background:var(--accent);color:var(--surface);font-weight:600;text-decoration:none}
 
 .swatch{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:baseline}
+
+#laiBox{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#laiBox button,#laiBox .file{font-size:12px}
+.laichart{width:100%;height:auto;display:block}
+.laichart text{font-size:10px;fill:var(--muted,#888)}
+.laichart .gl{stroke:currentColor;opacity:.12}
+.laichart .sim{fill:none;stroke:var(--dul,#2f6690);stroke-width:1.6}
+.laichart .obs{fill:#c8553d}
+.laichart .obsr{stroke:#c8553d;opacity:.45}
