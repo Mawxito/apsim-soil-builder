@@ -130,7 +130,8 @@ def create_app(studies_dir="studies"):
         out = []
         for f in sorted(root.glob("*/study.json"), key=lambda p: p.stat().st_mtime, reverse=True):
             d = json.loads(f.read_text())
-            out.append(dict(id=f.parent.name, name=d["settings"].get("name", f.parent.name),
+            nm = d["settings"].get("name") or f.parent.name
+            out.append(dict(id=f.parent.name, name=f.parent.name if nm == "study" else nm,
                             done=(f.parent / "apsim" / "soils.json").exists()))
         return out
 

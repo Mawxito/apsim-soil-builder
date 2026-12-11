@@ -109,6 +109,7 @@ def crop_from_vector(path, regions, grid, column=None, values=None, res_m=10.0, 
     from rasterio.transform import from_origin
     crs, tr, w, h = grid
     reg = regions.to_crs(crs)
+    reg["geometry"] = reg.geometry.make_valid()
     out = np.zeros((len(reg), h, w), "float32")
     rows = []
     want = {str(v).strip() for v in (values or []) if str(v).strip()}
@@ -120,7 +121,10 @@ def crop_from_vector(path, regions, grid, column=None, values=None, res_m=10.0, 
                 raise ValueError(f"column '{column}' not in {Path(path).name} (columns: {', '.join(map(str, g.columns[:15]))})")
             g = g[g[column].astype(str).str.strip().isin(want)]
         g = g.to_crs(crs)
-        g = g[g.intersects(r.geometry)]
+        bad = ~g.is_valid                     # some RPG fields self-intersect: GEOS TopologyException otherwise
+        if bad.any():
+            g.loc[bad, "geometry"] = g.loc[bad].geometry.make_valid().buffer(0)
+        g = g[~g.is_empty & g.intersects(r.geometry)]
         clipped = g.geometry.intersection(r.geometry)
         ha_exact = float(clipped.union_all().area / 1e4) if len(clipped) else 0.0   # overlaps counted once
         acc = np.zeros((h, w), "float64")
@@ -199,7 +203,10 @@ def crop_from_worldcover(regions, grid, progress: Callable | None = None, sample
                 with rasterio.open(u) as src:
                     b = r.geometry.bounds
                     win = from_bounds(*b, transform=src.transform).round_offsets().round_lengths()
-                    win = win.intersection(Window(0, 0, src.width, src.height)) if win.width > 0 else None
+                    try:              # a tile that only touches the region (e.g. its edge) has no overlap
+                        win = win.intersection(Window(0, 0, src.width, src.height)) if win.width > 0 else None
+                    except Exception:  # noqa: BLE001  rasterio WindowError
+                        continue
                     if win is None or win.width <= 0 or win.height <= 0:
                         continue
                     step = max(1, int(round(sample_m / 10)))

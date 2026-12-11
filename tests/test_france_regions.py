@@ -196,6 +196,7 @@ def test_baden_uses_worldcover(online):
     assert src["country"] == "DE" and src["kind"] == "worldcover" and not src["crop_specific"]
     info = st.generate_mask()
     assert info["crop_ha"] > 100
+    assert not [w for w in info["warnings"] if "WorldCover unavailable" in w], info["warnings"]
     assert pd.read_csv(st.p("crop_check.csv")).mask_origin.iloc[0] == "worldcover"
 
 
