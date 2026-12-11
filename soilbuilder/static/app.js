@@ -130,10 +130,8 @@ async function load(fit) {
   $$("[data-k]").forEach(el => { const v = s[el.dataset.k]; if (el.type === "checkbox") el.checked = !!v; else el.value = v ?? "" });
   subOpt();
   $("#maskPath").value = st.mask_file || "";
-  $("#layersMm").value = (s.layers_mm || []).map(l => l.join("-")).join(",");
-  $("#extraCrops").value = (s.extra_crops || []).join(", ");
   $("#maskCodes").value = (s.mask_codes || []).join(", ");
-  regionMasks();
+  parcelOpt(st.mask_file);
   $("#tplName").textContent = st.template_file ? "Template: inputs/template.apsimx (click to replace)" : "Optional .apsimx (default: ApsimX Wheat example)";
   layers.regions.clearLayers(); layers.pts.clearLayers(); layers.soils.clearLayers();
   if (st.regions) { layers.regions.addData(st.regions); styleRegions();
@@ -195,53 +193,23 @@ $("#maskPath").onchange = async e => {
     $("#maskInfo").innerHTML = !r.info ? "No mask: fallback used." : r.info.kind === "parcels"
       ? `Parcels · ${esc(r.info.crs)} · ${r.info.features} features · columns: ${r.info.columns.slice(0, 8).map(esc).join(", ")}`
       : `${esc(r.info.crs)} · ${fmt(r.info.res, 1)} m · ${r.info.size.join(" × ")} px`;
+    parcelOpt(r.mask_file);
+    if (r.info?.kind === "parcels" && !$('[data-k="mask_column"]').value && r.info.columns.includes("CODE_CULTU")) {
+      $('[data-k="mask_column"]').value = "CODE_CULTU";
+      await api(`/api/studies/${S.sid}/settings`, { method: "POST", body: { mask_column: "CODE_CULTU" } }) }
     $('[data-step="2"]').classList.toggle("done", !!r.mask_file) }
   catch (err) { $("#maskInfo").textContent = err.message } };
 
+function parcelOpt(path) { $(".parcel-opt").classList.toggle("hidden", !/\.(gpkg|shp|zip|geojson|json|parquet)$/i.test(path || "")) }
 function subOpt() { $$(".sub-opt").forEach(e => e.classList.toggle("hidden", $('[data-k="subregions"]').value !== "clusters")) }
 $$("[data-k]").forEach(el => el.onchange = async () => {
   if (el.dataset.k === "subregions") subOpt();
   let v = el.type === "checkbox" ? el.checked : el.type === "number" ? +el.value : el.value;
   if (el.dataset.k === "resolution_m") v = +v;
   try { await api(`/api/studies/${S.sid}/settings`, { method: "POST", body: { [el.dataset.k]: v } }) } catch (e) { toast(e.message) } });
-$("#layersMm").onchange = async e => {
-  const t = e.target.value.trim();
-  const v = t ? t.split(",").map(x => x.split("-").map(Number)) : null;
-  try { await api(`/api/studies/${S.sid}/settings`, { method: "POST", body: { layers_mm: v } }) } catch (err) { toast(err.message) } };
 $("#maskCodes").onchange = async e => {
   const v = e.target.value.split(",").map(x => x.trim()).filter(Boolean);
   await api(`/api/studies/${S.sid}/settings`, { method: "POST", body: { mask_codes: v } }) };
-
-/* per-region masks */
-function regionMasks() {
-  const st = S.study, names = st.regions ? st.regions.features.map(f => f.properties.region) : [];
-  $("#regionMasks").classList.toggle("hidden", !names.length);
-  const cur = $("#rmRegion").value;
-  $("#rmRegion").innerHTML = names.map(n => `<option>${esc(n)}</option>`).join("");
-  if (names.includes(cur)) $("#rmRegion").value = cur;
-  const rm = st.region_masks || {};
-  $("#rmList").innerHTML = names.map(n => { const m = rm[n];
-    return `<li><b>${esc(n)}</b>: ${m ? esc(m.path.split("/").pop()) + (m.codes?.length ? ` · ${esc(m.column)} ∈ {${m.codes.map(esc).join(", ")}}` : "") : `<span class="muted">${st.mask_file ? "study mask" : "fallback (" + esc(st.settings.mask_fallback) + ")"}</span>`}</li>` }).join("");
-  fillRm();
-}
-function fillRm() {
-  const m = (S.study.region_masks || {})[$("#rmRegion").value] || {};
-  $("#rmPath").value = m.path || ""; $("#rmValue").value = m.value ?? ""; $("#rmColumn").value = m.column || "";
-  $("#rmCodes").value = (m.codes || []).join(", ");
-}
-$("#rmRegion").onchange = fillRm;
-async function saveRm(clear) {
-  const body = { region: $("#rmRegion").value, path: clear ? "" : $("#rmPath").value.trim(),
-    value: +$("#rmValue").value || null, column: $("#rmColumn").value.trim() || null, codes: $("#rmCodes").value };
-  try { const r = await api(`/api/studies/${S.sid}/region_mask`, { method: "POST", body });
-    toast(clear ? "Region mask removed." : r.info ? `Mask set: ${r.info.kind}, ${r.info.crs}` + (r.info.features ? `, ${r.info.features} parcels` : "") : "Saved.");
-    load() } catch (e) { toast(e.message) } }
-$("#rmSave").onclick = () => saveRm(false);
-$("#rmClear").onclick = () => saveRm(true);
-
-$("#extraCrops").onchange = async e => {
-  const v = e.target.value.split(",").map(x => x.trim()).filter(Boolean);
-  await api(`/api/studies/${S.sid}/settings`, { method: "POST", body: { extra_crops: v } }) };
 
 /* ---------------------------------------------------------------- run */
 $("#run").onclick = async () => {
@@ -439,8 +407,5 @@ function rankingHtml() {
 /* ---------------------------------------------------------------- start */
 (async () => {
   S.meta = await api("/api/meta");
-  $("#ptfRegion").innerHTML = `<option value="auto">auto (from location)</option>` + S.meta.regions.map(r => `<option>${esc(r)}</option>`).join("");
-  $("#ptfPrimary").innerHTML = `<option value="auto">auto (workbook ranking)</option><option value="ensemble_median">ensemble median</option>` +
-    S.meta.ptfs.filter(p => p.executable).map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
   studies();
 })();
