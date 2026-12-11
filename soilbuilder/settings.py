@@ -30,6 +30,10 @@ WV_PROPS = ["wv0010", "wv0033", "wv1500"]                     # SoilGrids water-
 class Settings:
     # ----------------------------------------------------------------- 01 request
     name: str = "study"
+    country: str = ""                       # ISO code (FR, DE...) or "" = from the regions' location
+    continent: str = ""                     # only to centre the map when no country is chosen
+    crop_type: str = "wheat"                # parcels.CROPS key: which fields make the crop mask
+    rpg_year: str = "latest"                # France: RPG year ("latest" = most recent the API serves)
     crop: str = "Wheat"                     # APSIM crop name for the SoilCrop node(s)
     extra_crops: list[str] = field(default_factory=list)   # more SoilCrop nodes (same LL/KL/XF)
     region_column: str = "region"           # column of the regions file holding the region name

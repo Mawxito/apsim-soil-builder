@@ -1,0 +1,13 @@
+soil_id,region,cosby,hypres,saxton_rawls
+R1S1,Collines de loess,274.0,252.0,308.0
+R1S2,Collines de loess,280.0,250.0,315.0
+R1S3,Collines de loess,282.0,255.0,317.0
+R1S4,Collines de loess,281.0,256.0,316.0
+R2S1,Plaine de l'Ill et du Rhin,260.0,234.0,288.0
+R2S2,Plaine de l'Ill et du Rhin,268.0,245.0,295.0
+R3S1,Collines sous-vosgiennes,269.0,248.0,298.0
+R3S2,Collines sous-vosgiennes,276.0,256.0,305.0
+R3S3,Collines sous-vosgiennes,279.0,244.0,310.0
+R4S1,Jura alsacien et Alsace Bossue,263.0,215.0,287.0
+R4S2,Jura alsacien et Alsace Bossue,254.0,208.0,276.0
+R4S3,Jura alsacien et Alsace Bossue,255.0,209.0,278.0

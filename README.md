@@ -86,9 +86,18 @@ With R and euptf2 installed, the Alsace primary is euptfv2: PAW 175–262 mm per
 
 ## 4. Tests
 
-Run `pytest -q`: 40 offline tests. They cover the reference PTF values, the workbook rules, location to region, difficult soils, the selection rule, layer fitting, APSIM nodes and checks, insertion into .apsimx, a full synthetic run, point mode, the web API, climate zones, soil clusters, and the Sentinel-2 LAI (SNAP network, cloud masking, simulated vs observed).
+`pytest -q` runs tests on real French regions with the real data (SoilGrids, RPG through the IGN API, WorldCover, NASA POWER). They need the internet, take a few minutes each, and are skipped when ISRIC or IGN cannot be reached. Studies are kept in `tests/out/` (open them with `python -m soilbuilder serve --studies tests/out`).
 
-Not tested from the build environment, which has no access to ISRIC or Planetary Computer: the live SoilGrids COG download, WorldCover, and opening the files in APSIM 2025.11.7927.
+| Test | Region | What it checks |
+|---|---|---|
+| `alsace_reproduces_reference` | Alsace, 5 RRP small regions, Mathias's 10 m wheat mask | wheat ha per region within 2 % of pipeline-alsace-2, same dominant soil, HYPRES profile PAW within 15 mm, no APSIM check error |
+| `alsace_rpg_wheat_from_api` | same regions, RPG soft wheat from the API | wheat ha of the same order as the mask (0.5–1.6×), the loess hills carry the most wheat, almost none in the Vosges |
+| `beauce_wheat_mask_and_clusters` | Beauce (Chartres) | 15–60 % of the area in wheat, 250 m cells, 3 clusters adding up to the wheat area, silty/loamy soils, APSIM files |
+| `santerre_wheat_and_maize` | Picardie (Santerre) | far more wheat than maize, maize mapped to APSIM Maize |
+| `luneville_full_build` | Lorraine (Lunéville) | every step to the ready-to-run .apsimx, .met and DailyLAI report, winter wheat |
+| `lauragais_durum_on_clay` | Lauragais (Castelnaudary) | durum wheat fields (BDH/BDP), clay topsoils |
+| `baden_uses_worldcover` | Baden (Germany) | no parcel API there: WorldCover default |
+| `country_detection` | – | country from the location (Natural Earth borders) and mask source |
 
 ## 5. Command line
 
@@ -97,13 +106,26 @@ python -m soilbuilder init studies/alsace --regions regions.gpkg --layer regions
 python -m soilbuilder run studies/alsace --set dul_kpa=10 selection=top_n
 python -m soilbuilder ptf --lat 13.5 --lon 2.1          # PTF plan for a place, no download
 python -m soilbuilder init studies/pts --point Niamey 13.5 2.1 --point Iowa 42 -93.5
+python -m soilbuilder mask studies/beauce --crop wheat    # RPG (France) or WorldCover, 250 m grid
+python -m soilbuilder clusters studies/beauce -k 3
 python -m soilbuilder lai studies/alsace                 # step 11: Sentinel-2 LAI of every simulation
 python -m soilbuilder compare-lai studies/alsace --db Alsace.db
 ```
 
+## Place, crop mask and clusters (sidebar steps 1, 3 and 4)
+
+1. **Place & crop**: pick a continent and a country (the map moves there; "auto" takes the country of the area) and the crop: soft wheat, durum wheat, all wheat, barley, maize, rapeseed, sunflower, soybean, potato, oats, or all crops. The line under it says which mask will be used.
+2. **Generate crop mask** fetches the mask for that place and crop and computes the crop hectares on each SoilGrids 250 m cell (steps 01–03), shown on the map:
+   - France: the RPG fields of the crop (codes in `parcels.CROPS`, e.g. BTH/BTP for soft wheat) from the free IGN Géoplateforme WFS (`RPG.LATEST:parcelles_graphiques`, or `rpg_year` 2015–2024), with IGN API Carto as a second route. Saved as `inputs/rpg_<crop>.gpkg`.
+   - Elsewhere, or if the API does not answer: ESA WorldCover 10 m cropland (all crops, not only the chosen one; the app says so).
+   - Your own raster or parcel file can still be given under "Use my own mask instead".
+3. **Generate clusters** splits each region into k sub-regions of similar soil (k-means on clay and sand %, 0–30 and 30–100 cm) made of the same 250 m cells, shown on the map with their table. "Build with: the clusters" makes Build soils use them.
+
+Mask, clusters and soils share one grid, the native SoilGrids 250 m grid, so the crop hectares, the clusters and the soil profiles always refer to the same pixels. Step 03 is reused when nothing it depends on changed (`crop_signature.json`). Only France has a parcel API wired in so far; the country list marks it "parcels".
+
 ## The app's sidebar
 
-The sidebar keeps only what is needed to build APSIM files anywhere: 1 Area (file, drawn box or points), 2 Crop (name and an optional mask; without one, WorldCover cropland; for parcels such as the RPG, the column and codes appear), 3 Soils (sub-regions as soil clusters or not), 4 Simulation (start/end, optional .apsimx template), then **Build soils**. Everything else (PTF choice, DUL, classes, APSIM layers, management, LAI options, per-region masks) is chosen automatically and can still be changed with `python -m soilbuilder run STUDY --set key=value` or the API.
+The sidebar keeps only what is needed to build APSIM files anywhere: 1 Place & crop, 2 Area (file, drawn box or points), 3 Crop mask (button), 4 Soil clusters (k and button), 5 Simulation (start/end, optional .apsimx template), then **Build soils**. Everything else (PTF choice, DUL, classes, APSIM layers, management, LAI options, per-region masks) is chosen automatically and can still be changed with `python -m soilbuilder run STUDY --set key=value` or the API.
 
 ## Background map
 
@@ -152,6 +174,8 @@ The code is released under the [MIT licence](LICENSE): anyone may use, copy, mod
 | Data | Provider | Terms |
 |---|---|---|
 | SoilGrids 2.0 (250 m soil properties) | ISRIC – World Soil Information | CC-BY 4.0: cite Poggio et al. (2021), *SOIL* 7, 217–240 |
+| Natural Earth 1:50m countries (country detection) | Natural Earth | public domain |
+| RPG (Registre Parcellaire Graphique), IGN Géoplateforme / API Carto | IGN, ASP | Licence Ouverte Etalab 2.0: cite "IGN – RPG" |
 | ESA WorldCover 10 m (crop mask fallback), read through Microsoft Planetary Computer | ESA | CC-BY 4.0: cite "© ESA WorldCover project / contains modified Copernicus Sentinel data" |
 | NASA POWER daily weather | NASA Langley Research Center | Free use; acknowledge the NASA POWER project |
 | euptf2 R package (euptfv2 PTFs) | Szabó et al. (2021), *Geosci. Model Dev.* 14, 151–175 | See the package's own licence |

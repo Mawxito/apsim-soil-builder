@@ -114,3 +114,4 @@ a.primary{display:block;margin-top:8px;height:36px;line-height:36px;text-align:c
 .laichart .sim{fill:none;stroke:var(--dul,#2f6690);stroke-width:1.6}
 .laichart .obs{fill:#c8553d}
 .laichart .obsr{stroke:#c8553d;opacity:.45}
+#maskBtn,#clusterBtn{width:100%;margin:2px 0 8px}

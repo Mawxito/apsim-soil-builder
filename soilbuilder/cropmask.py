@@ -122,7 +122,7 @@ def crop_from_vector(path, regions, grid, column=None, values=None, res_m=10.0, 
         g = g.to_crs(crs)
         g = g[g.intersects(r.geometry)]
         clipped = g.geometry.intersection(r.geometry)
-        ha_exact = float(clipped.area.sum() / 1e4)
+        ha_exact = float(clipped.union_all().area / 1e4) if len(clipped) else 0.0   # overlaps counted once
         acc = np.zeros((h, w), "float64")
         if len(g):
             xmin, ymin, xmax, ymax = r.geometry.bounds

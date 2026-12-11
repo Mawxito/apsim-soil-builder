@@ -73,7 +73,10 @@ $("#mapKeyBtn").onclick = () => {
 $("#mapKey").onchange = e => { localStorage.setItem("mapKey", e.target.value.trim()); e.target.hidden = true; setBase(); };
 const SUBCOL = ["#c8553d", "#2f6690", "#e0a458", "#588157", "#8e5572", "#3a7ca5", "#bc6c25", "#6d597a", "#81b29a", "#d4a373"];
 const subColor = name => { const all = (S.study?.results?.subregions || []).map(x => x.region); return SUBCOL[Math.max(0, all.indexOf(name)) % SUBCOL.length] };
-const layers = { subs: L.geoJSON(null, { style: f => ({ color: subColor(f.properties.region), weight: 0, fillOpacity: .55 }),
+const cropStyle = f => ({ color: "#3f7d4e", weight: 0, fillOpacity: Math.min(.85, .15 + .8 * f.properties.share) });
+const layers = { crop: L.geoJSON(null, { style: cropStyle,
+    onEachFeature: (f, l) => l.bindTooltip(`${fmt(f.properties.crop_ha, 1)} ha of crop · ${fmt(100 * f.properties.share, 0)} % of the 250 m cell`, { sticky: true }) }).addTo(map),
+  subs: L.geoJSON(null, { style: f => ({ color: subColor(f.properties.region), weight: 0, fillOpacity: .55 }),
     onEachFeature: (f, l) => l.bindTooltip(`${esc(f.properties.region)} · ${fmt(f.properties.crop_ha, 0)} ha`, { sticky: true }) }).addTo(map),
   regions: L.geoJSON(null).addTo(map), pts: L.layerGroup().addTo(map), soils: L.layerGroup().addTo(map), draft: L.layerGroup().addTo(map) };
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
@@ -128,7 +131,7 @@ async function load(fit) {
   S.study = await api(`/api/studies/${S.sid}`);
   const st = S.study, s = st.settings;
   $$("[data-k]").forEach(el => { const v = s[el.dataset.k]; if (el.type === "checkbox") el.checked = !!v; else el.value = v ?? "" });
-  subOpt();
+  subOpt(); placeOpts(); srcInfo(); cropCells();
   $("#maskPath").value = st.mask_file || "";
   $("#maskCodes").value = (s.mask_codes || []).join(", ");
   parcelOpt(st.mask_file);
@@ -143,7 +146,11 @@ async function load(fit) {
   $("#areaInfo").innerHTML = st.regions ? `<b>${st.regions.features.length}</b> region(s): ${st.regions.features.map(f => esc(f.properties.region)).join(", ")}`
     : st.points ? `<b>${st.points.length}</b> point(s)` : "No area yet.";
   $('[data-step="1"]').classList.toggle("done", !!(st.regions || st.points));
-  $('[data-step="2"]').classList.toggle("done", !!st.mask_file);
+  $('[data-step="place"]').classList.toggle("done", !!s.country);
+  $('[data-step="2"]').classList.toggle("done", !!(st.results && st.results.crop));
+  $('[data-step="3"]').classList.toggle("done", !!(st.results && st.results.subregions));
+  $("#clusterInfo").innerHTML = st.results?.subregions ? st.results.subregions.map(x =>
+    `<span class="swatch" style="background:${subColor(x.region)}"></span>${esc(x.region)} · ${esc(x.texture || x.dominant_texture || "")} · ${fmt(100 * (x.parent_share ?? x.share ?? 0), 0)} %`).join("<br>") : "";
   $('[data-step="4"]').classList.toggle("done", !!st.template_file);
   const hasSims = !!(st.results && (st.results.simulations || []).length);
   $("#simZip").classList.toggle("hidden", !hasSims);
@@ -204,9 +211,43 @@ function parcelOpt(path) { $(".parcel-opt").classList.toggle("hidden", !/\.(gpkg
 function subOpt() { $$(".sub-opt").forEach(e => e.classList.toggle("hidden", $('[data-k="subregions"]').value !== "clusters")) }
 $$("[data-k]").forEach(el => el.onchange = async () => {
   if (el.dataset.k === "subregions") subOpt();
+  if (el.dataset.k === "continent") { placeOpts(el.value); const b = S.meta.continents[el.value]; if (b) fitBox(b) }
+  if (el.dataset.k === "country") { const c = S.meta.countries[el.value]; if (c) fitBox(c.bbox) }
   let v = el.type === "checkbox" ? el.checked : el.type === "number" ? +el.value : el.value;
   if (el.dataset.k === "resolution_m") v = +v;
-  try { await api(`/api/studies/${S.sid}/settings`, { method: "POST", body: { [el.dataset.k]: v } }) } catch (e) { toast(e.message) } });
+  try { await api(`/api/studies/${S.sid}/settings`, { method: "POST", body: { [el.dataset.k]: v } });
+    if (["country", "crop_type", "continent"].includes(el.dataset.k)) { S.study.settings[el.dataset.k] = v; srcInfo() } } catch (e) { toast(e.message) } });
+
+/* place, crop, mask source */
+const fitBox = b => map.fitBounds([[b[1], b[0]], [b[3], b[2]]]);
+function placeOpts(cont) {
+  const s = S.study.settings, M = S.meta;
+  cont = cont ?? s.continent ?? "";
+  $("#continent").innerHTML = `<option value="">any</option>` + Object.keys(M.continents).map(c => `<option>${esc(c)}</option>`).join("");
+  $("#continent").value = cont;
+  const list = Object.entries(M.countries).filter(([, c]) => !cont || c.continent === cont);
+  $("#country").innerHTML = `<option value="">auto (from the area)</option>` + list.map(([k, c]) =>
+    `<option value="${k}">${esc(c.name)}${c.parcels ? " · parcels" : ""}</option>`).join("");
+  $("#country").value = list.some(([k]) => k === s.country) ? s.country : "";
+  $("#cropType").innerHTML = Object.entries(M.crops).map(([k, c]) => `<option value="${k}">${esc(c.label)}</option>`).join("");
+  $("#cropType").value = s.crop_type || "wheat";
+}
+async function srcInfo() {
+  try { const r = await api(`/api/studies/${S.sid}/masksource`);
+    $("#srcInfo").innerHTML = `Mask: <b>${esc(r.label)}</b>` + (r.country ? ` · ${esc(S.meta.countries[r.country]?.name || r.country)}` : "") +
+      ` · APSIM crop ${esc(r.crop.apsim)}` } catch (e) { $("#srcInfo").textContent = "" } }
+async function cropCells() {
+  const gj = await api(`/api/studies/${S.sid}/cropcells`).catch(() => null);
+  layers.crop.clearLayers(); if (gj && gj.features.length) layers.crop.addData(gj);
+  if (S.fitCrop && gj && gj.features.length) { S.fitCrop = false; map.fitBounds(layers.crop.getBounds(), { padding: [20, 20] }) }
+  const r = S.study.results?.crop;
+  if (r) $("#maskInfo").innerHTML = r.map(c => `${esc(c.region)}: <b>${fmt(c.crop_ha_soilgrid ?? c.crop_ha, 0)}</b> ha` +
+    (c.source ? ` <span class="muted">· ${esc(c.source)}</span>` : "")).join("<br>") + (gj ? `<br><span class="muted">${gj.features.length} cells of ${fmt(gj.cell_ha, 2)} ha</span>` : "");
+}
+async function job(url, body) {
+  try { await api(url, { method: "POST", body: body || {} }); watch() } catch (e) { toast(e.message) } }
+$("#maskBtn").onclick = () => job(`/api/studies/${S.sid}/cropmask`);
+$("#clusterBtn").onclick = () => job(`/api/studies/${S.sid}/clusters`, { k: +$('[data-k="subregion_k"]').value || 4 });
 $("#maskCodes").onchange = async e => {
   const v = e.target.value.split(",").map(x => x.trim()).filter(Boolean);
   await api(`/api/studies/${S.sid}/settings`, { method: "POST", body: { mask_codes: v } }) };
@@ -222,13 +263,16 @@ $("#dbFile").onchange = async e => {
     toast(`Compared on ${r.pairs} date(s).`); S.tab = "lai"; syncTabs(); load() } catch (err) { toast(err.message) }
   e.target.value = "" };
 function watch() {
-  clearInterval(S.poll); $("#run").disabled = true; $("#laiBtn").disabled = true;
+  const btns = ["#run", "#laiBtn", "#maskBtn", "#clusterBtn"].map(q => $(q));
+  clearInterval(S.poll); btns.forEach(b => b.disabled = true);
   S.poll = setInterval(async () => {
     const j = await api(`/api/studies/${S.sid}/status`);
     $("#bar").style.width = `${Math.round(100 * (j.fraction || 0))}%`;
     $("#runMsg").textContent = j.state === "error" ? `Error: ${j.error}` : j.message || "";
-    if (j.state !== "running") { clearInterval(S.poll); $("#run").disabled = false; $("#laiBtn").disabled = false;
-      if (j.state === "done") { $("#bar").style.width = "100%"; toast((j.warnings || []).length ? `Done with ${j.warnings.length} warning(s).` : j.kind === "lai" ? "Sentinel-2 LAI fetched." : "Soils built."); load() } }
+    if (j.state !== "running") { clearInterval(S.poll); btns.forEach(b => b.disabled = false);
+      if (j.state === "done") { $("#bar").style.width = "100%"; S.fitCrop = ["mask", "clusters"].includes(j.kind);
+        const what = { lai: "Sentinel-2 LAI fetched.", mask: "Crop mask ready.", clusters: "Clusters ready." }[j.kind] || "Soils built.";
+        toast((j.warnings || []).length ? `${what} ${j.warnings.length} warning(s): ${j.warnings[0]}` : what); load() } }
   }, 700);
 }
 

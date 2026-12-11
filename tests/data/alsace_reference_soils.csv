@@ -1,0 +1,36 @@
+region,rank,soil_class,wheat_ha,share,cum_share,kept,weight,wheat_lost_on_nodata_ha,soil_id
+Collines de loess,1,clay loam / clay loam,1073.5,0.4466,0.4466,True,0.5323,29.4,R1S1
+Collines de loess,2,silty clay loam / silty clay loam,649.9,0.2704,0.7169,True,0.3222,29.4,R1S2
+Collines de loess,3,silt loam / clay loam,163.8,0.0681,0.7851,True,0.0812,29.4,R1S3
+Collines de loess,4,silty clay loam / clay loam,129.7,0.054,0.839,True,0.0643,29.4,R1S4
+Collines de loess,5,silt loam / silt loam,115.6,0.0481,0.8871,False,0.0,29.4,
+Collines de loess,6,loam / clay loam,91.4,0.038,0.9251,False,0.0,29.4,
+Collines de loess,7,silt loam / silty clay loam,53.7,0.0223,0.9475,False,0.0,29.4,
+Collines de loess,8,loam / loam,42.8,0.0178,0.9653,False,0.0,29.4,
+Collines de loess,9,clay loam / silty clay loam,29.2,0.0121,0.9774,False,0.0,29.4,
+Collines de loess,10,silt loam / loam,28.3,0.0118,0.9892,False,0.0,29.4,
+Collines de loess,11,silty clay loam / silt loam,14.8,0.0062,0.9953,False,0.0,29.4,
+Collines de loess,12,clay loam / silt loam,8.1,0.0034,0.9987,False,0.0,29.4,
+Collines de loess,13,clay loam / loam,3.1,0.0013,1.0,False,0.0,29.4,
+Plaine de l'Ill et du Rhin,1,clay loam / clay loam,497.0,0.5906,0.5906,True,0.6519,17.2,R2S1
+Plaine de l'Ill et du Rhin,2,loam / clay loam,265.3,0.3153,0.906,True,0.3481,17.2,R2S2
+Plaine de l'Ill et du Rhin,3,loam / loam,71.7,0.0852,0.9912,False,0.0,17.2,
+Plaine de l'Ill et du Rhin,4,silt loam / loam,7.4,0.0088,1.0,False,0.0,17.2,
+Collines sous-vosgiennes,1,clay loam / clay loam,251.3,0.6786,0.6786,True,0.7995,6.2,R3S1
+Collines sous-vosgiennes,2,loam / loam,40.9,0.1103,0.7889,True,0.13,6.2,R3S2
+Collines sous-vosgiennes,3,silty clay loam / silty clay loam,22.2,0.0599,0.8488,True,0.0705,6.2,R3S3
+Collines sous-vosgiennes,4,silt loam / silt loam,17.9,0.0484,0.8972,False,0.0,6.2,
+Collines sous-vosgiennes,5,silty clay loam / clay loam,17.6,0.0475,0.9447,False,0.0,6.2,
+Collines sous-vosgiennes,6,clay loam / loam,12.1,0.0328,0.9775,False,0.0,6.2,
+Collines sous-vosgiennes,7,loam / clay loam,5.1,0.0138,0.9913,False,0.0,6.2,
+Collines sous-vosgiennes,8,clay loam / silt loam,2.4,0.0065,0.9977,False,0.0,6.2,
+Collines sous-vosgiennes,9,silty clay loam / silt loam,0.8,0.0023,1.0,False,0.0,6.2,
+Jura alsacien et Alsace Bossue,1,silty clay loam / silty clay loam,366.0,0.6286,0.6286,True,0.7414,1.8,R4S1
+Jura alsacien et Alsace Bossue,2,silty clay loam / silty clay,71.6,0.1231,0.7517,True,0.1451,1.8,R4S2
+Jura alsacien et Alsace Bossue,3,clay loam / silty clay loam,56.0,0.0962,0.8479,True,0.1135,1.8,R4S3
+Jura alsacien et Alsace Bossue,4,clay loam / clay loam,36.9,0.0634,0.9113,False,0.0,1.8,
+Jura alsacien et Alsace Bossue,5,silty clay / silty clay loam,23.8,0.0409,0.9522,False,0.0,1.8,
+Jura alsacien et Alsace Bossue,6,silty clay / silty clay,11.3,0.0194,0.9717,False,0.0,1.8,
+Jura alsacien et Alsace Bossue,7,clay loam / silty clay,8.2,0.0141,0.9858,False,0.0,1.8,
+Jura alsacien et Alsace Bossue,8,clay loam / clay,6.2,0.0106,0.9964,False,0.0,1.8,
+Jura alsacien et Alsace Bossue,9,clay / silty clay,2.1,0.0036,1.0,False,0.0,1.8,

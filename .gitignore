@@ -16,3 +16,5 @@ studies/
 backup_*/
 .env
 .DS_Store
+tests/out/
+!tests/data/*.tif

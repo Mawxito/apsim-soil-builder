@@ -23,7 +23,7 @@ try:  # module level: with "from __future__ import annotations" FastAPI resolves
 except ImportError:  # pragma: no cover  (CLI without the web extras)
     File = UploadFile = None
 
-from . import __version__, ptf_regions, ptfs, soilgrids
+from . import __version__, parcels, ptf_regions, ptfs, soilgrids
 from .pipeline import STEPS, Study
 
 STATIC = Path(__file__).resolve().parent / "static"
@@ -91,7 +91,9 @@ def create_app(studies_dir="studies"):
         return dict(version=__version__, steps=STEPS, regions=ptf_regions.REGIONS,
                     ptfs=[dict(id=k, name=p.label or p.name, executable=p.executable, note=p.note, origin=p.origin, reference=p.reference)
                           for k, p in ptfs.CATALOGUE.items()],
-                    ranking=ptf_regions.ranking_table(), euptf=ptfs.euptf_status())
+                    ranking=ptf_regions.ranking_table(), euptf=ptfs.euptf_status(),
+                    crops={k: dict(label=v[0], apsim=v[1], codes=v[2]) for k, v in parcels.CROPS.items()},
+                    countries=parcels.country_table()[0], continents=parcels.country_table()[1])
 
     @app.get("/api/sggrid")
     def sg_grid(w: float, s: float, e: float, n: float, max_cells: int = 40000):
@@ -273,6 +275,45 @@ def create_app(studies_dir="studies"):
 
         threading.Thread(target=work, daemon=True).start()
         return _jobs[sid]
+
+    def _job(sid, kind, first, fn, done_msg):
+        with _lock:
+            if _jobs.get(sid, {}).get("state") == "running":
+                raise HTTPException(409, "already running")
+            _jobs[sid] = dict(state="running", message=first, fraction=0.0, error=None, kind=kind)
+
+        def prog(m, f):
+            _jobs[sid].update(message=m, fraction=float(f))
+
+        def work():
+            try:
+                info = fn(prog)
+                _jobs[sid].update(state="done", message=done_msg, fraction=1.0, kind=kind,
+                                  warnings=info.get("warnings", []), info=_clean(info))
+            except Exception as e:  # noqa: BLE001
+                _jobs[sid].update(state="error", error=str(e), trace=traceback.format_exc()[-2000:], kind=kind)
+
+        threading.Thread(target=work, daemon=True).start()
+        return _jobs[sid]
+
+    @app.get("/api/studies/{sid}/masksource")
+    def mask_source(sid: str):
+        return study(sid).mask_source()
+
+    @app.post("/api/studies/{sid}/cropmask")
+    def crop_mask(sid: str):
+        st = study(sid)
+        return _job(sid, "mask", "03 crop mask · starting", st.generate_mask, "Crop mask ready")
+
+    @app.post("/api/studies/{sid}/clusters")
+    def clusters(sid: str, body: dict = Body(default={})):
+        st = study(sid)
+        return _job(sid, "clusters", "04 clusters · starting", lambda p: st.generate_clusters(body.get("k"), p),
+                    "Clusters ready")
+
+    @app.get("/api/studies/{sid}/cropcells")
+    def crop_cells(sid: str):
+        return study(sid).crop_cells()
 
     @app.post("/api/studies/{sid}/lai")
     def run_lai(sid: str):

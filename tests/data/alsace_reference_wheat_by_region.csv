@@ -1,0 +1,6 @@
+region_id,region,wheat_ha_10m,wheat_ha_soilgrid,rel_error_pct,region_km2,wheat_share_pct
+1,Collines de loess,2556.6,2559.7,0.124,163.6,15.6
+2,Plaine de l'Ill et du Rhin,910.6,911.7,0.126,189.2,4.8
+3,Collines sous-vosgiennes,394.3,393.1,-0.321,90.8,4.3
+4,Jura alsacien et Alsace Bossue,624.2,625.8,0.261,133.2,4.7
+5,Massif vosgien,0.0,0.0,,98.2,0.0

@@ -23,7 +23,7 @@ from typing import Callable
 import numpy as np
 import pandas as pd
 
-from . import __version__, apsim, checks, weather, cropmask, hydraulics, layers, profiles, ptf_regions, soilgrids, lai
+from . import __version__, apsim, checks, weather, cropmask, hydraulics, layers, profiles, ptf_regions, soilgrids, lai, parcels
 from .settings import Settings
 
 Progress = Callable[[str, float], None]
@@ -138,9 +138,19 @@ class Study:
             # 03 crop mask
             say(3, "crop area per soil pixel", 0)
             land = np.isfinite(stack["clay_0-5cm"]).astype("float32")
-            crop, chk = self._crop(reg, grid, land, log, lambda m, f: say(3, m, f))
-            cropmask.write_crop_raster(self.p("crop_by_region.tif"), crop, grid, names)
-            chk.to_csv(self.p("crop_check.csv"), index=False)
+            sig = self._crop_signature(reg, grid)
+            sig_p = self.p("crop_signature.json")
+            if (sig_p.exists() and json.loads(sig_p.read_text()) == sig and self.p("crop_by_region.tif").exists()
+                    and self.p("crop_check.csv").exists()):
+                import rasterio
+                with rasterio.open(self.p("crop_by_region.tif")) as src:     # same mask, regions, grid: reuse
+                    crop = src.read().astype("float32")
+                chk = pd.read_csv(self.p("crop_check.csv"))
+            else:
+                crop, chk = self._crop(reg, grid, land, log, lambda m, f: say(3, m, f))
+                cropmask.write_crop_raster(self.p("crop_by_region.tif"), crop, grid, names)
+                chk.to_csv(self.p("crop_check.csv"), index=False)
+                sig_p.write_text(json.dumps(sig))
             bad = chk[chk.rel_error_pct.abs() > 100 * s.area_tolerance] if chk.rel_error_pct.notna().any() else chk.iloc[0:0]
             if len(bad):
                 log.setdefault("warnings", []).append(f"crop area not conserved > {100 * s.area_tolerance:g} %: "
@@ -325,7 +335,8 @@ class Study:
             return (rm["path"], int(rm.get("value", self.settings.crop_mask_value)), rm.get("column"),
                     tuple(rm.get("codes") or ()), "region mask")
         if self.mask_file:
-            return (self.mask_file, self.settings.crop_mask_value, self.settings.mask_column,
+            mf = self.mask_file if Path(self.mask_file).is_absolute() else str(self.p(self.mask_file))
+            return (mf, self.settings.crop_mask_value, self.settings.mask_column,
                     tuple(self.settings.mask_codes or ()), "study mask")
         return None, self.settings.crop_mask_value, None, (), self.settings.mask_fallback
 
@@ -355,6 +366,111 @@ class Study:
             checks_.append(c)
         chk = pd.concat(checks_, ignore_index=True).set_index("region").loc[list(reg.region)].reset_index()
         return crop, chk
+
+    def _crop_signature(self, reg, grid) -> dict:
+        """What step 03 depends on: regions, masks (with file size/date), grid. Same signature = reuse."""
+        def fsig(path):
+            p = Path(path) if path else None
+            if p and not p.is_absolute():
+                p = self.p(path)
+            return [str(path), p.stat().st_size, int(p.stat().st_mtime)] if p and p.exists() else [str(path)]
+        masks = {r: list(self.mask_for(r)) for r in reg.region}
+        return dict(regions=fsig(self.regions_file), names=list(reg.region),
+                    masks={r: [fsig(m[0])] + [str(x) for x in m[1:]] for r, m in masks.items()},
+                    grid=[str(grid[0]), list(grid[1])[:6], grid[2], grid[3]], min_crop=self.settings.min_crop_ha)
+
+    # ---------------------------------------------------------- mask and clusters buttons
+    def mask_source(self) -> dict:
+        """Country (chosen, or from the area's location) and the mask source for the chosen crop."""
+        s = self.settings
+        country = (s.country or "").upper()
+        if not country:
+            reg = self.regions()
+            if reg is not None and len(reg):
+                c = reg.to_crs(4326).geometry.union_all().representative_point()
+                country = parcels.country_of(c.x, c.y) or ""
+            elif self.points:
+                country = parcels.country_of(self.points[0]["lon"], self.points[0]["lat"]) or ""
+        src = parcels.source_for(country, s.crop_type)
+        return dict(country=country, crop=parcels.crop_info(s.crop_type), **src)
+
+    def generate_mask(self, progress: Progress | None = None) -> dict:
+        """Button "Generate crop mask": fetch the parcels of the chosen crop (France: RPG) or fall back on
+        WorldCover, then run steps 01-03: crop hectares per SoilGrids 250 m pixel (crop_by_region.tif)."""
+        prog = progress or (lambda m, f: None)
+        if self.points:
+            raise ValueError("points have no crop mask: draw an area or import regions")
+        reg = self.regions()
+        if reg is None or reg.empty:
+            raise ValueError("no area yet: import regions or draw a box first")
+        s, src = self.settings, self.mask_source()
+        info = dict(source=src)
+        s.crop = src["crop"]["apsim"]
+        if src["kind"] == "rpg":
+            geom = reg.to_crs(4326).geometry.union_all()
+            out = self.p("inputs", f"rpg_{src['crop']['key']}.gpkg")
+            prog("03 crop mask · RPG parcels (IGN API Carto)", 0)
+            try:
+                got = parcels.fetch_rpg(geom, src["crop"]["codes"], out, s.rpg_year,
+                                        lambda m, f: prog(f"03 crop mask · {m}", 0.6 * f))
+                info["rpg"] = got
+                if got["parcels"] == 0:
+                    raise RuntimeError(f"no {src['crop']['label']} field in the area for RPG {got['year']}")
+                self.mask_file = str(out.relative_to(self.folder))
+                s.mask_column, s.mask_codes = "code_cultu", list(src["crop"]["codes"])
+            except Exception as e:  # noqa: BLE001  API down: WorldCover so the user is never stuck
+                info["warning"] = f"RPG unavailable ({e}); ESA WorldCover cropland used instead"
+                self.mask_file, s.mask_column, s.mask_codes = None, None, []
+                s.mask_fallback = "worldcover"
+        elif src["kind"] == "worldcover":
+            if not (self.mask_file and Path(self.mask_file).is_absolute()):   # keep a mask the user gave
+                self.mask_file, s.mask_column, s.mask_codes = None, None, []
+            s.mask_fallback = "worldcover"
+        self.save()
+        log = self.run(3, lambda m, f: prog(m, 0.6 + 0.4 * f) if src["kind"] == "rpg" else prog(m, f))
+        chk = pd.read_csv(self.p("crop_check.csv"))
+        info.update(crop_ha=round(float(chk.filter(like="soilgrid").sum(axis=1).sum()), 1),
+                    regions=json.loads(chk.to_json(orient="records")), warnings=log.get("warnings", []))
+        if info.get("warning"):
+            info["warnings"].insert(0, info["warning"])
+        self.p("crop_mask_info.json").write_text(json.dumps(info, indent=1, default=str))
+        return info
+
+    def generate_clusters(self, k: int | None = None, progress: Progress | None = None) -> dict:
+        """Button "Generate clusters": k-means sub-regions of the crop's 250 m soil pixels (steps 01-04)."""
+        s = self.settings
+        if k:
+            s.subregion_k = int(k)
+        s.subregions = "clusters"
+        self.save()
+        if not self.p("crop_by_region.tif").exists():
+            self.generate_mask(lambda m, f: (progress or (lambda *_: None))(m, 0.5 * f))
+        log = self.run(4, progress)
+        sub = pd.read_csv(self.p("subregions.csv"))
+        return dict(k=s.subregion_k, clusters=json.loads(sub.to_json(orient="records")),
+                    warnings=log.get("warnings", []))
+
+    def crop_cells(self) -> dict:
+        """The crop mask on the SoilGrids grid as GeoJSON 250 m cells (crop ha, share of the cell)."""
+        import rasterio
+        from pyproj import Transformer
+        p = self.p("crop_by_region.tif")
+        if not p.exists():
+            return dict(type="FeatureCollection", features=[])
+        with rasterio.open(p) as src:
+            a, tr, crs = src.read().sum(axis=0), src.transform, src.crs
+        t = Transformer.from_crs(crs, "EPSG:4326", always_xy=True)
+        cell_ha = abs(tr.a * tr.e) / 1e4
+        feats = []
+        for r, c in zip(*np.nonzero(a > 0)):
+            xs = [tr.c + c * tr.a, tr.c + (c + 1) * tr.a]
+            ys = [tr.f + r * tr.e, tr.f + (r + 1) * tr.e]
+            X, Y = t.transform([xs[0], xs[1], xs[1], xs[0], xs[0]], [ys[0], ys[0], ys[1], ys[1], ys[0]])
+            feats.append(dict(type="Feature", properties=dict(crop_ha=round(float(a[r, c]), 2),
+                                                              share=round(float(a[r, c]) / cell_ha, 3)),
+                              geometry=dict(type="Polygon", coordinates=[[[round(x, 6), round(y, 6)]
+                                                                          for x, y in zip(X, Y)]])))
+        return dict(type="FeatureCollection", features=feats, cell_ha=round(cell_ha, 2))
 
     def _template(self):
         return self.p(self.template_file) if self.template_file else None

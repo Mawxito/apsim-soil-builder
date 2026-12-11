@@ -45,6 +45,13 @@ def main(argv=None):
     c_ = sub.add_parser("compare-lai", help="simulated (APSIM .db) vs observed Sentinel-2 LAI")
     c_.add_argument("study")
     c_.add_argument("--db", action="append", required=True, help="APSIM output .db (repeatable)")
+    m_ = sub.add_parser("mask", help="crop mask for the study's place and crop (France: RPG via IGN), on the 250 m grid")
+    m_.add_argument("study")
+    m_.add_argument("--crop", help="wheat, durum, wheat_all, barley, maize, rapeseed, sunflower, soybean, potato, oats, cropland")
+    m_.add_argument("--country", help="ISO code, e.g. FR (default: from the area)")
+    k_ = sub.add_parser("clusters", help="k soil clusters of the crop's 250 m cells")
+    k_.add_argument("study")
+    k_.add_argument("-k", type=int, default=None)
     sub.add_parser("setup-r", help="install the R package euptf2 (euptfv2, first choice in Europe); needs R")
     a_ = ap.parse_args(argv)
 
@@ -79,6 +86,16 @@ def main(argv=None):
         st = Study.open(a_.study)
         info = st.fetch_lai(lambda m, f: print(f"\r{m} {100 * f:5.1f} %", end="", flush=True), a_.region)
         print("\n" + json.dumps(info, indent=1))
+    elif a_.cmd in ("mask", "clusters"):
+        st = Study.open(a_.study)
+        say = lambda m, f: print(f"\r{m} {100 * f:5.1f} %", end="", flush=True)
+        if a_.cmd == "mask":
+            st.settings.update({k: v for k, v in (("crop_type", a_.crop), ("country", a_.country)) if v})
+            st.save()
+            info = st.generate_mask(say)
+        else:
+            info = st.generate_clusters(a_.k, say)
+        print("\n" + json.dumps(info, indent=1, default=str, ensure_ascii=False))
     elif a_.cmd == "compare-lai":
         st = Study.open(a_.study)
         print(json.dumps(st.compare_lai(a_.db), indent=1))

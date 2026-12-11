@@ -24,8 +24,16 @@
 
 <main>
   <aside>
+    <section data-step="place">
+      <h2><span>1</span>Place &amp; crop</h2>
+      <div class="row"><label>Continent</label><select id="continent" data-k="continent"></select></div>
+      <div class="row"><label>Country</label><select id="country" data-k="country"></select></div>
+      <div class="row"><label>Crop</label><select id="cropType" data-k="crop_type"></select></div>
+      <p id="srcInfo" class="hint"></p>
+    </section>
+
     <section data-step="1">
-      <h2><span>1</span>Area</h2>
+      <h2><span>2</span>Area</h2>
       <div class="seg" id="areaMode">
         <button data-m="file" class="on">File</button><button data-m="draw">Draw</button><button data-m="points">Points</button>
       </div>
@@ -49,24 +57,27 @@
     </section>
 
     <section data-step="2">
-      <h2><span>2</span>Crop</h2>
-      <div class="row"><label>Crop</label><input id="s_crop" data-k="crop"></div>
-      <div class="row"><label>Crop mask</label><input id="maskPath" placeholder="optional: mask.tif or RPG .gpkg/.shp"></div>
-      <div class="row parcel-opt hidden"><label>Parcel column / codes</label><input data-k="mask_column" placeholder="CODE_CULTU"><input id="maskCodes" placeholder="BTH, BTP"></div>
-      <p class="hint">Without a mask: ESA WorldCover cropland (all crops).</p>
+      <h2><span>3</span>Crop mask</h2>
+      <button id="maskBtn" class="ghost">Generate crop mask</button>
       <div id="maskInfo" class="info"></div>
+      <details class="small"><summary>Use my own mask instead</summary>
+        <div class="row"><label>Path</label><input id="maskPath" placeholder="mask.tif or parcels .gpkg/.shp"></div>
+        <div class="row parcel-opt hidden"><label>Column / codes</label><input data-k="mask_column" placeholder="CODE_CULTU"><input id="maskCodes" placeholder="BTH, BTP"></div>
+      </details>
     </section>
 
     <section data-step="3">
-      <h2><span>3</span>Soils</h2>
-      <div class="row"><label>Sub-regions</label>
-        <select data-k="subregions"><option value="none">no, my regions as they are</option><option value="clusters">clusters of soil % (k-means)</option></select></div>
-      <div class="row sub-opt"><label>Number of clusters</label><input data-k="subregion_k" type="number" min="1"></div>
-      <p class="hint">PTF, layers and checks are chosen automatically for the location.</p>
+      <h2><span>4</span>Soil clusters</h2>
+      <div class="row"><label>Clusters (k)</label><input data-k="subregion_k" type="number" min="1" max="12"></div>
+      <button id="clusterBtn" class="ghost">Generate clusters</button>
+      <div class="row"><label>Build with</label>
+        <select data-k="subregions"><option value="none">my regions as they are</option><option value="clusters">the clusters</option></select></div>
+      <div id="clusterInfo" class="info"></div>
+      <p class="hint">Mask and clusters are on the SoilGrids 250 m grid, like the soils.</p>
     </section>
 
     <section data-step="4">
-      <h2><span>4</span>Simulation</h2>
+      <h2><span>5</span>Simulation</h2>
       <div class="row"><label>Start / end</label><input data-k="sim_start" placeholder="auto"><input data-k="sim_end" placeholder="auto"></div>
       <label class="drop" id="dropTpl">
         <input type="file" id="tplFile" accept=".apsimx" hidden>
