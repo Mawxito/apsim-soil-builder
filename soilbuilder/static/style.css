@@ -143,10 +143,34 @@ aside,.out{scrollbar-gutter:stable}
 ::-webkit-scrollbar-thumb{background:var(--sb-thumb);border-radius:10px;border:3px solid transparent;background-clip:padding-box;min-height:40px}
 ::-webkit-scrollbar-thumb:hover{background-color:var(--sb-hover)}
 ::-webkit-scrollbar-thumb:active{background-color:var(--accent)}
-aside::-webkit-scrollbar-thumb:hover{background-color:var(--accent)}
 @supports not selector(::-webkit-scrollbar){
   *{scrollbar-width:thin;scrollbar-color:var(--sb-thumb) transparent}
+  aside{scrollbar-color:var(--aside-sb) transparent}
+  aside:hover{scrollbar-color:var(--aside-sb-on) transparent}
 }
+
+/* Left panel: slim rail tinted with the accent, discreet at rest, revealed on hover,
+   plus soft edge shadows that only appear when there is more content above / below */
+aside{
+  --aside-sb:color-mix(in srgb,var(--muted) 22%,transparent);
+  --aside-sb-on:color-mix(in srgb,var(--accent) 55%,transparent);
+  --aside-shade:color-mix(in srgb,var(--text) 10%,transparent);
+  overscroll-behavior:contain;
+  background:
+    linear-gradient(var(--surface) 40%,transparent) top/100% 28px no-repeat local,
+    linear-gradient(transparent,var(--surface) 60%) bottom/100% 28px no-repeat local,
+    linear-gradient(var(--aside-shade),transparent) top/100% 10px no-repeat scroll,
+    linear-gradient(transparent,var(--aside-shade)) bottom/100% 10px no-repeat scroll,
+    var(--surface);
+}
+aside::-webkit-scrollbar{width:12px}
+aside::-webkit-scrollbar-track{background:transparent;margin:8px 0}
+aside::-webkit-scrollbar-thumb{background-color:var(--aside-sb);border:4px solid transparent;border-radius:12px;
+  background-clip:padding-box;min-height:48px}
+aside:hover::-webkit-scrollbar-thumb{background-color:var(--aside-sb-on)}
+aside::-webkit-scrollbar-thumb:hover{background-color:var(--accent);border-width:3px}
+aside::-webkit-scrollbar-thumb:active{background-color:var(--accent);border-width:3px}
+
 
 /* per-cluster visibility list */
 .subrow{display:flex;align-items:center;gap:6px;padding:2px 0;cursor:pointer;font-size:12px}
