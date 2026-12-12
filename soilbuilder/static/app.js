@@ -25,29 +25,32 @@ function tileOpts() {
            : { url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", attribution: "© OpenStreetMap contributors",
                cls: t === "dark" ? "osm-dark" : "" };
 }
-const map = L.map("map", { zoomControl: true, worldCopyJump: true }).setView([20, 10], 2);
+const map = L.map("map", { zoomControl: false, worldCopyJump: true }).setView([20, 10], 2);
+L.control.zoom({ position: "topright" }).addTo(map);   // the layer panel takes the left side
 let base = null;
 function setBase() {
   const o = tileOpts();
   if (base) map.removeLayer(base);
-  base = L.tileLayer(o.url, { attribution: o.attribution, maxZoom: 18, className: o.cls }).addTo(map);
-  base.bringToBack();
+  base = L.tileLayer(o.url, { attribution: o.attribution, maxZoom: 18, className: o.cls });
+  if (!document.getElementById("lyNoMap")?.checked) base.addTo(map).bringToBack();
 }
 setBase();
 /* SoilGrids overlay (ISRIC WMS, as on soilgrids.org) and the 250 m pixel grid, each toggled from the map */
 const SG = { wms: null, grid: L.geoJSON(null, { style: { color: "#888", weight: .6, opacity: .8, interactive: false } }) };
-const sgCtl = L.control({ position: "topright" });
+const sgCtl = L.control({ position: "topleft" });
 sgCtl.onAdd = () => {
   const d = L.DomUtil.create("div", "sgctl");
-  d.innerHTML = `<label><input type="checkbox" id="sgOn"> SoilGrids</label>
-    <select id="sgProp">${["clay", "sand", "silt", "soc", "bdod", "phh2o", "cec", "cfvo", "nitrogen"].map(p => `<option>${p}</option>`).join("")}</select>
-    <select id="sgDepth">${["0-5cm", "5-15cm", "15-30cm", "30-60cm", "60-100cm", "100-200cm"].map(p => `<option>${p}</option>`).join("")}</select>
-    <label><input type="checkbox" id="sgGrid"> 250 m grid</label><span id="sgHint" class="hint"></span>
+  d.innerHTML = `<div class="ctlhead">Layers</div>
     <div class="layctl"><label><input type="checkbox" id="lyMask" checked> Mask</label>
     <label><input type="checkbox" id="lyClusters" checked> Clusters</label>
     <label><input type="checkbox" id="lyRegions" checked> Regions</label>
     <label><input type="checkbox" id="lySoils" checked> Soils</label>
-    <label title="hide the background map and every other layer"><input type="checkbox" id="lyOnly"> Mask only</label></div>`;
+    <label title="hide the background map, keep the layers"><input type="checkbox" id="lyNoMap"> Disable map</label></div>
+    <div class="ctlhead">SoilGrids</div>
+    <label><input type="checkbox" id="sgOn"> Show</label>
+    <div class="ctlrow"><select id="sgProp">${["clay", "sand", "silt", "soc", "bdod", "phh2o", "cec", "cfvo", "nitrogen"].map(p => `<option>${p}</option>`).join("")}</select>
+    <select id="sgDepth">${["0-5cm", "5-15cm", "15-30cm", "30-60cm", "60-100cm", "100-200cm"].map(p => `<option>${p}</option>`).join("")}</select></div>
+    <label><input type="checkbox" id="sgGrid"> 250 m grid</label><span id="sgHint" class="hint"></span>`;
   L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d);
   return d;
 };
@@ -110,18 +113,17 @@ const layers = { crop: L.geoJSON(null, { style: f => cropStyle(f),
     onEachFeature: (f, l) => l.bindTooltip(`${esc(f.properties.region)} · ${fmt(f.properties.crop_ha, 0)} ha`, { sticky: true }) }).addTo(map),
   regions: L.geoJSON(null).addTo(map), pts: L.layerGroup().addTo(map), soils: L.layerGroup().addTo(map), draft: L.layerGroup().addTo(map) };
 function layerVis() {
-  const only = $("#lyOnly").checked;
+  const noMap = $("#lyNoMap").checked;
   const show = (l, on) => on ? (map.hasLayer(l) || l.addTo(map)) : map.removeLayer(l);
-  show(layers.crop, $("#lyMask").checked || only);
-  show(layers.subs, $("#lyClusters").checked && !only);
-  show(layers.regions, $("#lyRegions").checked && !only);
-  show(layers.soils, $("#lySoils").checked && !only);
-  show(layers.pts, !only);
-  map.getContainer().classList.toggle("maskonly", only);
-  if (SG.wms) SG.wms.setOpacity(only ? 0 : .65);
-  layers.crop.setStyle(only ? cropOnlyStyle : cropStyle);
+  show(layers.crop, $("#lyMask").checked);
+  show(layers.subs, $("#lyClusters").checked);
+  show(layers.regions, $("#lyRegions").checked);
+  show(layers.soils, $("#lySoils").checked);
+  if (base) noMap ? map.removeLayer(base) : (map.hasLayer(base) || base.addTo(map).bringToBack());
+  map.getContainer().classList.toggle("nomap", noMap);
+  layers.crop.setStyle(noMap ? cropOnlyStyle : cropStyle);   // stronger greens on a plain background
 }
-["#lyMask", "#lyClusters", "#lyRegions", "#lySoils", "#lyOnly"].forEach(q => $(q).onchange = layerVis);
+["#lyMask", "#lyClusters", "#lyRegions", "#lySoils", "#lyNoMap"].forEach(q => $(q).onchange = layerVis);
 // one checkbox per cluster: hide or show it on the map
 const restyleSubs = () => layers.subs.setStyle(layers.subs.options.style);
 $("#clusterInfo").addEventListener("change", e => {

@@ -128,7 +128,7 @@ Mask, clusters and soils share one grid, the native SoilGrids 250 m grid, so the
 - **Admin units** (step 1): after choosing a country, pick the level (regions/states ADM1, departments/counties ADM2, districts ADM3), filter by name and select one or several units (e.g. Jura and Doubs): they become the area. Boundaries come from geoBoundaries (open, CC-BY 4.0, every country), cached in `~/.cache/soilbuilder`. In France ADM1 are the 13 régions (Alsace is part of Grand Est; take Bas-Rhin + Haut-Rhin at ADM2 for Alsace).
 - **Mask figure (PNG)**: the crop share of every 250 m cell, a zoom on the real 10 m mask (RPG fields, raster or WorldCover) where the crop is densest, and the key figures (fields, declared area, area from the mask and on the grid, difference, crop share, cells).
 - **Clusters figure (PNG)**: the same two maps coloured by soil cluster (colour-blind friendly palette), and for each cluster its USDA texture, sand/silt/clay 0–30 and 30–100 cm with the clay p10–p90, crop ha and share. The clusters must hold at least 70 % of the crop mask (`MIN_PARTITION`): if small crop patches left out by `min_crop_ha` bring it below, they are taken back in; what remains outside is crop on SoilGrids no-data (towns, water), reported as a warning.
-- **Map layers** (control at the top right): Mask, Clusters, Regions, Soils, and **Mask only** (hides the background map and every other layer).
+- **Map layers** (panel on the left of the map): Mask, Clusters, Regions, Soils, and **Disable map** (hides the background map and keeps the layers).
 - **APSIM inputs** tab: every input value of a generated simulation (.apsimx), in two groups: *deduced or calculated from the data* (SoilGrids, PTF, crop mask, weather, climate) and *defaults* (with a link to edit those the soil builder sets; the others are fixed by the APSIM template).
 - **Defaults** tab: the soil defaults (KL, XF, AirDry factors, SWCON, CN2Bare, CNRed, CNCov, Salb, U/Cona, diffusivity, SoilCNRatio, FOMCNRatio, FBiom, FInert, FOM, initial water, NO3, NH4; depth profiles as 7 values at 7.5–165 cm) and management (population, row spacing, sowing depth, N at sowing, MinESW, MinRain). Changes are saved in the study (`apsim_defaults`) and written by the next Build soils.
 - **LAI tab**: both curves drawn in the app (Sentinel-2 points with p25–p75, APSIM line), overlaid or side by side, for a region and a period you choose; download as PNG (overlaid, side by side, Sentinel-2 only, APSIM only, both apart in a .zip) or the points of both curves as CSV (`date, s2_lai_median, s2_lai_p25, s2_lai_p75, ..., apsim_lai`).
@@ -156,7 +156,7 @@ Tropical points and growing seasons with less than 150 mm of rain get a warning 
 
 ## SoilGrids on the map
 
-The map control (top right) shows a SoilGrids layer from the ISRIC WMS (property and depth to choose, as on soilgrids.org) and the 250 m Homolosine pixel grid (from zoom 11), each switched on or off.
+The map panel (left) shows a SoilGrids layer from the ISRIC WMS (property and depth to choose, as on soilgrids.org) and the 250 m Homolosine pixel grid (from zoom 11), each switched on or off.
 
 ## Sub-regions as soil clusters (step 3 of the app, "Sub-regions")
 
