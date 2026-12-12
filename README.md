@@ -2,11 +2,69 @@
 
 This is part 1 ("soils") of the VeRCYe automation framework (PI15, axis A). It rebuilds `apsim_soil_builder`. It reuses the full logic of `pipeline-alsace-2` (steps 01–07 and 10) and generalises it to the whole world. It chooses the PTF for each region from the workbook *PTF par région APSIM SoilGrids* (18 Oct 2026).
 
+## Install and run on your own computer
+
+You need Python 3.10 or newer, git, and an internet connection (the app downloads SoilGrids, WorldCover,
+RPG parcels, NASA POWER weather and Sentinel-2 while it runs). Nothing to pay and no account to create.
+
+**1. Get the code**
+
 ```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-python -m soilbuilder serve                # web app → http://127.0.0.1:8765
+git clone https://github.com/Mawxito/apsim-soil-builder.git
+cd apsim-soil-builder
 ```
+
+**2. Create a virtual environment and install the packages**
+
+macOS / Linux:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+Windows (PowerShell):
+
+```powershell
+py -m venv .venv
+.venv\Scripts\Activate.ps1      # if refused: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+**3. Optional: R + euptf2 (euptfv2, the first-choice PTF in Europe)**
+
+Without R, Europe falls back to Rosetta3 and everything else works. To get euptfv2, install R, then run the setup
+once (about 10 min, it downloads 170 MB):
+
+- macOS: `brew install r` (or the installer from https://cloud.r-project.org/bin/macosx/)
+- Windows: the installer from https://cloud.r-project.org/bin/windows/base/
+- Linux (Debian/Ubuntu): `sudo apt install r-base build-essential`
+
+```bash
+python -m soilbuilder setup-r
+```
+
+**4. Start the app**
+
+```bash
+python -m soilbuilder serve       # then open http://127.0.0.1:8765
+```
+
+Stop it with Ctrl+C. Next time, only activate the environment (`source .venv/bin/activate`, or
+`.venv\Scripts\Activate.ps1` on Windows) and run step 4. Studies are saved in `./studies`. To update the code:
+`git pull` then `pip install -r requirements.txt`.
+
+**Keys and accounts.** All the data services are public and used without a key: SoilGrids (ISRIC), ESA WorldCover
+and Sentinel-2 (Microsoft Planetary Computer, anonymous token fetched by the app), IGN RPG, geoBoundaries,
+NASA POWER. The only optional key is the CARTO basemap key (free, see "Background map" below); each user gets
+their own, and it stays in their browser. Never put a key or token in this repository.
+
+**With Docker instead** (R and euptf2 included, nothing else to install):
+`docker build -t soilbuilder .` then `docker run -p 7860:7860 -v "$PWD/studies:/data/studies" soilbuilder`, and open
+http://127.0.0.1:7860 (the `-v` keeps the studies in `./studies`).
 
 ## 1. The 12 steps, and where each lives
 
@@ -176,16 +234,6 @@ With `subregions = "clusters"`, the 250 m soil pixels under the crop are grouped
    - `lai_log.json`.
 
 The `.apsimx` of step 10 carry a daily report **DailyLAI** (`[Clock].Today`, `[Wheat].LAI`, Zadok stage). After running them in APSIM, use **Compare with APSIM output (.db)** to upload the `.db` files, or run `compare-lai STUDY --db …`. The simulated LAI is weighted by each soil's crop share (`weight_used`) to give one curve per region, matched to the observed dates. This writes `lai_sim.csv`, `lai_compare.csv` and `lai_metrics.csv` (RMSE, bias, r, observed and simulated peak). The **LAI** tab draws both curves, with the observed p25–p75 range. Settings, with `run --set`: `lai_start`, `lai_end` (`auto` uses the simulation period), `lai_max_cloud`, `lai_min_valid`, `lai_resolution`, `lai_crop_adjust`, `lai_workers`, `lai_daily_report` (DailyLAI report in the `.apsimx`, on by default) and `lai_at_build` (fetch the LAI at the end of Build soils, off by default because it adds a few minutes). A region with no crop pixel under the mask (for example WorldCover missing the fields) uses the whole region, and one with fewer than 25 crop pixels gets a warning. For wheat alone, give the RPG wheat parcels as the mask: WorldCover keeps every crop, so near Colmar the mean curve peaks with maize in July. Expect about 40 Sentinel-2 dates per year per region. Measured on a MacBook: 4 clusters near Colmar over 4 seasons (576 dates) took 42 min, and 4 points took 22 min. Narrow `lai_start`/`lai_end` to go faster. The Planetary Computer token is renewed before it expires (about 15 min), and dates that cannot be read are reported as a warning. Contains modified Copernicus Sentinel data.
-
-## Online demo (Hugging Face Space)
-
-The `Dockerfile` runs the web app on port 7860 with R + euptf2 installed (euptfv2 in Europe). The workflow
-`.github/workflows/hf-space.yml` uploads the repository to a Hugging Face Space (Docker SDK) on each push to
-`main`. To set it up once: create a Hugging Face token with write access, then in the GitHub repository settings
-add the secret `HF_TOKEN` and the variable `HF_SPACE` (`<hf-user>/apsim-soil-builder`); add the variable
-`HF_SPACE_PUBLIC=0` for a private Space (public by default). Run it from the Actions tab the first time. By hand:
-`HF_TOKEN=... python deploy/push_to_hf_space.py <hf-user>/apsim-soil-builder`. The free CPU Space sleeps after
-48 h without visitors, its disk is wiped at each restart, and all visitors share the same study list.
 
 ## Licence, data and citations
 
