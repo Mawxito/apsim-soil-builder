@@ -1,6 +1,6 @@
 # Publishes the app to a Hugging Face Space on each push to main (or by hand from the Actions tab).
 # Needs: repository secret HF_TOKEN (a Hugging Face token with write access) and repository variable
-# HF_SPACE (e.g. "my-hf-name/apsim-soil-builder"). Optional variable HF_SPACE_PUBLIC=1 for a public Space.
+# HF_SPACE (e.g. "my-hf-name/apsim-soil-builder"). Optional variable HF_SPACE_PUBLIC=0 for a private Space (public by default).
 name: Hugging Face Space
 on:
   push:

@@ -2,7 +2,7 @@
 
 Used by .github/workflows/hf-space.yml; can also run by hand:
     HF_TOKEN=hf_... python deploy/push_to_hf_space.py <user>/<space>
-The Space is created if missing (private unless HF_SPACE_PUBLIC=1). Its README is this README with the
+The Space is created if missing (public unless HF_SPACE_PUBLIC=0). Its README is this README with the
 Space header (deploy/hf_space_header.md) on top; files removed here are removed from the Space too.
 """
 import os
@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 space = sys.argv[1] if len(sys.argv) > 1 else os.environ["HF_SPACE"]
 api = HfApi(token=os.environ["HF_TOKEN"])
 api.create_repo(space, repo_type="space", space_sdk="docker", exist_ok=True,
-                private=os.environ.get("HF_SPACE_PUBLIC", "0") != "1")
+                private=os.environ.get("HF_SPACE_PUBLIC", "1") == "0")
 
 files = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split("\n")
 skip = (".github/", "tests/", "deploy/")

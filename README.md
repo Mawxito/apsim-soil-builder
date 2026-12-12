@@ -183,7 +183,7 @@ The `Dockerfile` runs the web app on port 7860 with R + euptf2 installed (euptfv
 `.github/workflows/hf-space.yml` uploads the repository to a Hugging Face Space (Docker SDK) on each push to
 `main`. To set it up once: create a Hugging Face token with write access, then in the GitHub repository settings
 add the secret `HF_TOKEN` and the variable `HF_SPACE` (`<hf-user>/apsim-soil-builder`); add the variable
-`HF_SPACE_PUBLIC=1` for a public Space (private by default). Run it from the Actions tab the first time. By hand:
+`HF_SPACE_PUBLIC=0` for a private Space (public by default). Run it from the Actions tab the first time. By hand:
 `HF_TOKEN=... python deploy/push_to_hf_space.py <hf-user>/apsim-soil-builder`. The free CPU Space sleeps after
 48 h without visitors, its disk is wiped at each restart, and all visitors share the same study list.
 
