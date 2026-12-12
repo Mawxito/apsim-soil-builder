@@ -1,6 +1,6 @@
 {
   "settings": {
-    "name": "study",
+    "name": "Alsace (example)",
     "crop": "Wheat",
     "extra_crops": [],
     "region_column": "region",
@@ -42,7 +42,7 @@
     "apsim_version_note": "APSIM NG 2025.11.7927 (vercye_ops validated version)",
     "soil_cn_ratio": 12.0
   },
-  "regions_file": "(pipeline-alsace-2/data/regions.gpkg, layer regions)",
+  "regions_file": "inputs/regions.gpkg",
   "mask_file": "(pipeline-alsace-2/input/ble_alsace_10m_cog.tif)",
   "template_file": null,
   "points": null
