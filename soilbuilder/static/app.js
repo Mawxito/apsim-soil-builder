@@ -76,13 +76,15 @@ $("#mapKeyBtn").onclick = () => {
   const i = $("#mapKey"); i.hidden = !i.hidden; i.value = mapKey(); if (!i.hidden) i.focus();
 };
 $("#mapKey").onchange = e => { localStorage.setItem("mapKey", e.target.value.trim()); e.target.hidden = true; setBase(); };
-const SUBCOL = ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#D55E00", "#56B4E9", "#F0E442", "#7F3C8D", "#11A579", "#3969AC", "#F2B701", "#E73F74"];
+const HIDDEN_SUBS = new Set();  // clusters unticked in the sidebar
+const SUBCOL = ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#D55E00", "#56B4E9", "#F0E442", "#7F3C8D", "#11A579", "#3969AC", "#F2B701", "#E73F74", "#80BA5A", "#8B4513", "#4B4B8F", "#FF6F61", "#008080", "#B8860B", "#9C27B0", "#5D6D7E"];  // same list as CLUSTER_COLORS in figures.py
 const subColor = name => { const all = (S.study?.results?.subregions || []).map(x => x.region); return SUBCOL[Math.max(0, all.indexOf(name)) % SUBCOL.length] };
 const cropStyle = f => ({ color: "#3f7d4e", weight: 0, fillOpacity: Math.min(.85, .15 + .8 * f.properties.share) });
 const cropOnlyStyle = f => ({ color: "#1b5e20", weight: 0, fillOpacity: Math.min(1, .35 + .65 * f.properties.share) });
 const layers = { crop: L.geoJSON(null, { style: f => cropStyle(f),
     onEachFeature: (f, l) => l.bindTooltip(`${fmt(f.properties.crop_ha, 1)} ha of crop · ${fmt(100 * f.properties.share, 0)} % of the 250 m cell`, { sticky: true }) }).addTo(map),
-  subs: L.geoJSON(null, { style: f => ({ color: subColor(f.properties.region), weight: 0, fillOpacity: .85 }),
+  subs: L.geoJSON(null, { style: f => ({ color: subColor(f.properties.region), weight: 0,
+      fillOpacity: HIDDEN_SUBS.has(f.properties.region) ? 0 : .85 }),
     onEachFeature: (f, l) => l.bindTooltip(`${esc(f.properties.region)} · ${fmt(f.properties.crop_ha, 0)} ha`, { sticky: true }) }).addTo(map),
   regions: L.geoJSON(null).addTo(map), pts: L.layerGroup().addTo(map), soils: L.layerGroup().addTo(map), draft: L.layerGroup().addTo(map) };
 function layerVis() {
@@ -98,6 +100,20 @@ function layerVis() {
   layers.crop.setStyle(only ? cropOnlyStyle : cropStyle);
 }
 ["#lyMask", "#lyClusters", "#lyRegions", "#lySoils", "#lyOnly"].forEach(q => $(q).onchange = layerVis);
+// one checkbox per cluster: hide or show it on the map
+const restyleSubs = () => layers.subs.setStyle(layers.subs.options.style);
+$("#clusterInfo").addEventListener("change", e => {
+  const n = e.target.dataset.sub; if (n == null) return;
+  e.target.checked ? HIDDEN_SUBS.delete(n) : HIDDEN_SUBS.add(n);
+  restyleSubs();
+});
+$("#clusterInfo").addEventListener("click", e => {
+  const a = e.target.dataset.subs; if (!a) return; e.preventDefault();
+  document.querySelectorAll("#clusterInfo [data-sub]").forEach(c => {
+    c.checked = a === "all"; a === "all" ? HIDDEN_SUBS.delete(c.dataset.sub) : HIDDEN_SUBS.add(c.dataset.sub);
+  });
+  restyleSubs();
+});
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 function setTheme(t) {
   document.documentElement.dataset.theme = t; localStorage.setItem("theme", t);
@@ -168,8 +184,10 @@ async function load(fit) {
   $('[data-step="place"]').classList.toggle("done", !!s.country);
   $('[data-step="2"]').classList.toggle("done", !!(st.results && st.results.crop));
   $('[data-step="3"]').classList.toggle("done", !!(st.results && st.results.subregions));
-  $("#clusterInfo").innerHTML = st.results?.subregions ? st.results.subregions.map(x =>
-    `<span class="swatch" style="background:${subColor(x.region)}"></span>${esc(x.region)} · ${esc(x.texture || x.dominant_texture || "")} · ${fmt(100 * (x.parent_share ?? x.share ?? 0), 0)} %`).join("<br>") : "";
+  $("#clusterInfo").innerHTML = st.results?.subregions ? `<div class="subrow subhead"><span>Show on map</span>
+    <span><a href="#" data-subs="all">all</a> · <a href="#" data-subs="none">none</a></span></div>` + st.results.subregions.map(x =>
+    `<label class="subrow"><input type="checkbox" data-sub="${esc(x.region)}" ${HIDDEN_SUBS.has(x.region) ? "" : "checked"}>
+    <span class="swatch" style="background:${subColor(x.region)}"></span><span>${esc(x.region)} · ${esc(x.texture || x.dominant_texture || "")} · ${fmt(100 * (x.parent_share ?? x.share ?? 0), 0)} %</span></label>`).join("") : "";
   $('[data-step="4"]').classList.toggle("done", !!st.template_file);
   const hasSims = !!(st.results && (st.results.simulations || []).length);
   $("#simZip").classList.toggle("hidden", !hasSims);

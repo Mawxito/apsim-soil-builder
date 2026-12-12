@@ -20,8 +20,7 @@ GREEN = "#1f5f3a"
 MUTED = "#5f6b66"
 ORANGE = "#e07b00"
 # well separated colours for clusters (Okabe-Ito + Tableau, colour-blind friendly first)
-CLUSTER_COLORS = ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#D55E00", "#56B4E9", "#F0E442", "#7F3C8D",
-                  "#11A579", "#3969AC", "#F2B701", "#E73F74"]
+CLUSTER_COLORS = ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#D55E00", "#56B4E9", "#F0E442", "#7F3C8D", "#11A579", "#3969AC", "#F2B701", "#E73F74", "#80BA5A", "#8B4513", "#4B4B8F", "#FF6F61", "#008080", "#B8860B", "#9C27B0", "#5D6D7E"]  # 20 colours, same list as SUBCOL in app.js
 
 
 def _plt():
@@ -39,9 +38,14 @@ def _png(fig) -> bytes:
     return buf.getvalue()
 
 
-def _scalebar(ax, extent_m, units_per_m=1.0, y=0.05):
-    """Scale bar of a round length at the bottom left (axes in metres)."""
+def _scalebar(ax, extent_m, units_per_m=1.0, y=0.05, margin=False):
+    """Scale bar of a round length at the bottom left (axes in metres).
+    margin=True first adds an empty strip under the map so the bar never covers data."""
     x0, x1, y0, y1 = ax.get_xlim()[0], ax.get_xlim()[1], ax.get_ylim()[0], ax.get_ylim()[1]
+    if margin:
+        y0 -= 0.09 * (y1 - y0)
+        ax.set_ylim(y0, y1)
+        y = 0.035
     span = (x1 - x0) / units_per_m
     nice = [100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000]
     L = max([n for n in nice if n <= span / 4] or [nice[0]])
@@ -183,7 +187,7 @@ def mask_figure(st, zoom_km: float = 5.0) -> bytes:
     size = min(zoom_km * 1000, 0.5 * max(ax1.get_xlim()[1] - ax1.get_xlim()[0], 2000))
     cx, cy = _zoom_window(a, tr, size)
     ax1.add_patch(Rectangle((cx - size / 2, cy - size / 2), size, size, fill=False, ec=ORANGE, lw=1.6))
-    _scalebar(ax1, None)
+    _scalebar(ax1, None, margin=True)
     cax = fig.add_axes([0.01, 0.06, 0.25, 0.018])
     cb = fig.colorbar(im, cax=cax, orientation="horizontal")
     cb.set_label(f"share of each {abs(tr.a):.0f} m cell covered by the crop (%)", fontsize=8, color=MUTED)
@@ -243,7 +247,9 @@ def clusters_figure(st, zoom_km: float = 5.0) -> bytes:
     idx = np.full(a.shape, -1, int)
     idx[px.row.values, px.col.values] = px.region.map({n: i for i, n in enumerate(names)}).fillna(-1).astype(int).values
     reg = _regions_in(st, crs)
-    fig = plt.figure(figsize=(13.5, 6.0))
+    H = max(6.0, 1.3 + 0.62 * len(names))  # taller figure when there are many clusters
+    k = 6.0 / H                            # keeps the table spacing constant in inches
+    fig = plt.figure(figsize=(13.5, H))
     ha_mask = float(a.sum())
     ha_cl = float(sub.crop_ha.sum())
     _title(fig, f"{st.mask_source()['crop']['label'].split(' (')[0]} by soil cluster — {_place_name(st)}",
@@ -267,7 +273,7 @@ def clusters_figure(st, zoom_km: float = 5.0) -> bytes:
     size = min(zoom_km * 1000, 0.5 * max(ax1.get_xlim()[1] - ax1.get_xlim()[0], 2000))
     cx, cy = _zoom_window(a, tr, size)
     ax1.add_patch(Rectangle((cx - size / 2, cy - size / 2), size, size, fill=False, ec=ORANGE, lw=1.6))
-    _scalebar(ax1, None)
+    _scalebar(ax1, None, margin=True)
     ax2 = fig.add_axes([0.27, 0.06, 0.37, 0.8])
     geom = reg.geometry.union_all() if reg is not None else None
     fine, ftr, fsrc = _fine_mask(st, geom, crs, (cx, cy), size)
@@ -293,19 +299,19 @@ def clusters_figure(st, zoom_km: float = 5.0) -> bytes:
     ax2.set_title("Zoom · one pixel = 10 m · dashed line = region border", loc="left", fontsize=9, color=MUTED)
     _scalebar(ax2, None)
     # texture table
-    ax3 = fig.add_axes([0.67, 0.06, 0.32, 0.82])
+    ax3 = fig.add_axes([0.67, 0.02, 0.32, 0.88])
     ax3.axis("off")
     ax3.set_xlim(0, 1), ax3.set_ylim(0, 1)
     ax3.text(0, 1.0, "Soil texture by cluster", fontsize=11, fontweight="bold", va="top")
     ax3.text(1, 1.0, "crop ha", ha="right", va="top", color=MUTED)
-    y = 0.93
-    dy = min(0.135, 0.75 / max(len(names), 1))
+    y = 1.0 - 0.07 * k
+    dy = 0.135 * k
     for i, r in sub.iterrows():
         p = px[px.region == r.region]
-        ax3.add_patch(Rectangle((0, y - 0.022), 0.025, 0.03, color=col[r.region], transform=ax3.transAxes))
+        ax3.add_patch(Rectangle((0, y - 0.022 * k), 0.025, 0.03 * k, color=col[r.region], transform=ax3.transAxes, clip_on=False))
         ax3.text(0.04, y, f"{i + 1}  {r.region}", fontweight="bold", va="center")
         ax3.text(1, y, f"{r.crop_ha:,.0f}  ({100 * r.parent_share:.0f} %)", ha="right", va="center", fontweight="bold")
-        ax3.text(0.04, y - 0.03, f"USDA: {r.dominant_texture}", fontsize=7.5, color=MUTED, va="center")
+        ax3.text(0.04, y - 0.03 * k, f"USDA: {r.dominant_texture}", fontsize=7.5, color=MUTED, va="center")
         for j, b in enumerate(("0-30", "30-100")):
             if f"clay_{b}" in p:
                 q = np.percentile(p[f"clay_{b}"], [10, 90])
@@ -313,13 +319,13 @@ def clusters_figure(st, zoom_km: float = 5.0) -> bytes:
                      f"clay {p[f'clay_{b}'].median():.0f} %   (clay p10–p90 {q[0]:.0f}–{q[1]:.0f})")
             else:
                 t = f"{b} cm   clay {r.get(f'clay_{b}_pct', float('nan')):.0f} %  sand {r.get(f'sand_{b}_pct', float('nan')):.0f} %"
-            ax3.text(0.04, y - 0.055 - 0.024 * j, t, fontsize=7, color=MUTED, va="center")
+            ax3.text(0.04, y - (0.055 + 0.024 * j) * k, t, fontsize=7, color=MUTED, va="center")
         y -= dy
-    y = min(y, 0.16)
+    y = min(y, 0.16 * k + 0.02)
     ax3.text(0, y, "Crop in the mask", color=MUTED)
     ax3.text(1, y, f"{ha_mask:,.0f} ha", ha="right", fontweight="bold")
-    ax3.text(0, y - 0.06, f"Crop in the {len(names)} clusters", color=MUTED)
-    ax3.text(1, y - 0.06, f"{ha_cl:,.0f} ha  ({100 * ha_cl / ha_mask:.1f} %)" if ha_mask else "–", ha="right",
+    ax3.text(0, y - 0.06 * k, f"Crop in the {len(names)} clusters", color=MUTED)
+    ax3.text(1, y - 0.06 * k, f"{ha_cl:,.0f} ha  ({100 * ha_cl / ha_mask:.1f} %)" if ha_mask else "–", ha="right",
              fontweight="bold")
     return _png(fig)
 

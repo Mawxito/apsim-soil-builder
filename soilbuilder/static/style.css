@@ -142,3 +142,10 @@ aside::-webkit-scrollbar-thumb:hover{background-color:var(--accent)}
 @supports not selector(::-webkit-scrollbar){
   *{scrollbar-width:thin;scrollbar-color:var(--sb-thumb) transparent}
 }
+
+/* per-cluster visibility list */
+.subrow{display:flex;align-items:center;gap:6px;padding:2px 0;cursor:pointer;font-size:12px}
+.subrow input{width:auto;margin:0;accent-color:var(--accent)}
+.subrow .swatch{flex:0 0 auto}
+.subhead{justify-content:space-between;color:var(--muted);cursor:default;border-bottom:1px solid var(--line);margin-bottom:2px}
+.subhead a{color:var(--accent);text-decoration:none}
