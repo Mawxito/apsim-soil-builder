@@ -78,7 +78,16 @@ $("#mapKeyBtn").onclick = () => {
 $("#mapKey").onchange = e => { localStorage.setItem("mapKey", e.target.value.trim()); e.target.hidden = true; setBase(); };
 const HIDDEN_SUBS = new Set();  // clusters unticked in the sidebar
 const SUBCOL = ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#D55E00", "#56B4E9", "#F0E442", "#7F3C8D", "#11A579", "#3969AC", "#F2B701", "#E73F74", "#80BA5A", "#8B4513", "#4B4B8F", "#FF6F61", "#008080", "#B8860B", "#9C27B0", "#5D6D7E"];  // same list as CLUSTER_COLORS in figures.py
-const subColor = name => { const all = (S.study?.results?.subregions || []).map(x => x.region); return SUBCOL[Math.max(0, all.indexOf(name)) % SUBCOL.length] };
+// i-th cluster colour: the 20 fixed colours, then golden-angle hues (same rule as figures.cluster_color)
+function clusterColor(i) {
+  if (i < SUBCOL.length) return SUBCOL[i];
+  const h = (i * 0.618034) % 1, l = 0.45 + 0.12 * (i % 3) / 2, s = 0.65;
+  const q = l < .5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+  const f = t => { t = (t + 1) % 1; const v = t < 1 / 6 ? p + (q - p) * 6 * t : t < .5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p;
+    return Math.round(v * 255).toString(16).padStart(2, "0") };
+  return "#" + f(h + 1 / 3) + f(h) + f(h - 1 / 3);
+}
+const subColor = name => { const all = (S.study?.results?.subregions || []).map(x => x.region); return clusterColor(Math.max(0, all.indexOf(name))) };
 const cropStyle = f => ({ color: "#3f7d4e", weight: 0, fillOpacity: Math.min(.85, .15 + .8 * f.properties.share) });
 const cropOnlyStyle = f => ({ color: "#1b5e20", weight: 0, fillOpacity: Math.min(1, .35 + .65 * f.properties.share) });
 const layers = { crop: L.geoJSON(null, { style: f => cropStyle(f),
