@@ -30,10 +30,11 @@
       <div class="row"><label>Country</label><select id="country" data-k="country"></select></div>
       <div class="row"><label>Admin units</label><select id="admLevel"><option value="">–</option><option value="1">regions / states (ADM1)</option><option value="2">departments / counties (ADM2)</option><option value="3">districts (ADM3)</option></select></div>
       <div id="admBox" class="hidden">
-        <input id="admFilter" placeholder="filter, e.g. Alsace, Jura, Doubs">
-        <select id="admList" multiple size="6"></select>
+        <input id="admFilter" type="search" placeholder="Search, e.g. Alsace, Jura, Doubs">
+        <div class="admhead"><span id="admCount">0 selected</span><a href="#" id="admClear">clear</a></div>
+        <div id="admList" class="admlist" role="listbox" aria-multiselectable="true"></div>
         <button id="admUse" class="ghost">Use the selected unit(s) as the area</button>
-        <p class="hint">Ctrl / ⌘ + click to select several. Boundaries: geoBoundaries (whole world).</p>
+        <p class="hint">Tick one or several units. Boundaries: geoBoundaries (whole world).</p>
       </div>
       <div class="row"><label>Crop</label><select id="cropType" data-k="crop_type"></select></div>
       <p id="srcInfo" class="hint"></p>
@@ -65,8 +66,8 @@
 
     <section data-step="2">
       <h2><span>3</span>Crop mask</h2>
-      <button id="maskBtn" class="ghost">Generate crop mask</button>
-      <button id="maskFig" class="ghost">Mask figure (PNG)</button>
+      <div class="btns"><button id="maskBtn" class="ghost">Generate crop mask</button>
+      <button id="maskFig" class="ghost">Figure (PNG)</button></div>
       <div id="maskInfo" class="info"></div>
       <details class="small"><summary>Use my own mask instead</summary>
         <div class="row"><label>Path</label><input id="maskPath" placeholder="mask.tif or parcels .gpkg/.shp"></div>
@@ -77,8 +78,8 @@
     <section data-step="3">
       <h2><span>4</span>Soil clusters</h2>
       <div class="row"><label>Clusters (k)</label><input data-k="subregion_k" type="number" min="1" max="30" title="number of soil clusters over the whole crop mask (= number of colours)"></div>
-      <button id="clusterBtn" class="ghost">Generate clusters</button>
-      <button id="clusterFig" class="ghost">Clusters figure (PNG)</button>
+      <div class="btns"><button id="clusterBtn" class="ghost">Generate clusters</button>
+      <button id="clusterFig" class="ghost">Figure (PNG)</button></div>
       <div class="row"><label>Build with</label>
         <select data-k="subregions"><option value="none">my regions as they are</option><option value="clusters">the clusters</option></select></div>
       <div id="clusterInfo" class="info"></div>
@@ -102,7 +103,7 @@
       <a id="simZip" class="primary hidden" href="#">Download APSIM simulations (.zip)</a>
       <div id="laiBox" class="hidden">
         <button id="laiBtn" title="Sentinel-2 L2A (Planetary Computer) over the crop pixels of each simulated region, over its simulation period">Fetch Sentinel-2 LAI</button>
-        <label class="file small" title="The .db APSIM writes next to the .apsimx after Run">Compare with APSIM output (.db)<input id="dbFile" type="file" accept=".db" multiple hidden></label>
+        <label class="file small" title="The .db APSIM writes next to the .apsimx after Run">Compare APSIM .db<input id="dbFile" type="file" accept=".db" multiple hidden></label>
       </div>
     </section>
   </aside>

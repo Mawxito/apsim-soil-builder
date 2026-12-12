@@ -285,19 +285,32 @@ $("#admLevel").onchange = async e => {
   $("#admBox").classList.toggle("hidden", !lv);
   if (!lv) return;
   if (!c) { toast("Choose a country first."); e.target.value = ""; $("#admBox").classList.add("hidden"); return }
-  $("#admList").innerHTML = `<option disabled>loading…</option>`;
+  $("#admList").innerHTML = `<p class="hint admempty">Loading…</p>`; S.admSel = new Set(); admCount();
   try { S.adm = await api(`/api/admin?country=${c}&level=${lv}`); admFill() }
   catch (err) { $("#admList").innerHTML = ""; toast(err.message) } };
+// a list of ticked units (S.admSel), searchable; ticks survive the search filter
 function admFill() {
-  const f = $("#admFilter").value.trim().toLowerCase();
-  $("#admList").innerHTML = (S.adm || []).filter(a => !f || a.name.toLowerCase().includes(f))
-    .map(a => `<option value="${esc(a.name)}">${esc(a.name)}</option>`).join("");
+  const f = $("#admFilter").value.trim().toLowerCase(), sel = S.admSel || (S.admSel = new Set());
+  const rows = (S.adm || []).filter(a => !f || a.name.toLowerCase().includes(f));
+  $("#admList").innerHTML = rows.length ? rows.map(a => `<label class="admrow${sel.has(a.name) ? " on" : ""}">
+    <input type="checkbox" value="${esc(a.name)}" ${sel.has(a.name) ? "checked" : ""}><span>${esc(a.name)}</span></label>`).join("")
+    : `<p class="hint admempty">No unit matches “${esc(f)}”.</p>`;
+  admCount();
+}
+function admCount() {
+  const n = (S.admSel || new Set()).size;
+  $("#admCount").textContent = n ? `${n} selected: ${[...S.admSel].slice(0, 3).join(", ")}${n > 3 ? "…" : ""}` : `${(S.adm || []).length} units · none selected`;
+  $("#admUse").disabled = !n;
 }
 $("#admFilter").oninput = admFill;
-$("#admList").onchange = () => { const a = (S.adm || []).filter(x => [...$("#admList").selectedOptions].some(o => o.value === x.name));
+$("#admList").onchange = e => {
+  const n = e.target.value; e.target.checked ? S.admSel.add(n) : S.admSel.delete(n);
+  e.target.closest(".admrow").classList.toggle("on", e.target.checked); admCount();
+  const a = (S.adm || []).filter(x => S.admSel.has(x.name));
   if (a.length) fitBox([Math.min(...a.map(x => x.bbox[0])), Math.min(...a.map(x => x.bbox[1])), Math.max(...a.map(x => x.bbox[2])), Math.max(...a.map(x => x.bbox[3]))]) };
+$("#admClear").onclick = e => { e.preventDefault(); S.admSel = new Set(); admFill() };
 $("#admUse").onclick = async () => {
-  const names = [...$("#admList").selectedOptions].map(o => o.value);
+  const names = [...(S.admSel || [])];
   if (!names.length) return toast("Select at least one unit.");
   try { await api(`/api/studies/${S.sid}/regions/admin`, { method: "POST", body: { country: $("#country").value, level: +$("#admLevel").value, names } });
     toast(`Area: ${names.join(", ")}`); setMode("file"); load(true) } catch (e) { toast(e.message) } };
