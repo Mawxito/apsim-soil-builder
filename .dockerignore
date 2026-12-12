@@ -1,0 +1,10 @@
+.git
+.github
+.venv
+venv
+studies
+tests/out
+**/__pycache__
+*.pyc
+backup_*
+.env

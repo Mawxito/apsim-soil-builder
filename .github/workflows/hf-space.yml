@@ -1,0 +1,35 @@
+# Publishes the app to a Hugging Face Space on each push to main (or by hand from the Actions tab).
+# Needs: repository secret HF_TOKEN (a Hugging Face token with write access) and repository variable
+# HF_SPACE (e.g. "my-hf-name/apsim-soil-builder"). Optional variable HF_SPACE_PUBLIC=0 for a private Space (public by default).
+name: Hugging Face Space
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check configuration
+        id: cfg
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE: ${{ vars.HF_SPACE }}
+        run: |
+          if [ -z "$HF_TOKEN" ] || [ -z "$HF_SPACE" ]; then
+            echo "HF_TOKEN secret or HF_SPACE variable missing: nothing published."; echo "ok=0" >> "$GITHUB_OUTPUT"
+          else echo "ok=1" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-python@v5
+        if: steps.cfg.outputs.ok == '1'
+        with:
+          python-version: "3.12"
+      - name: Upload to the Space
+        if: steps.cfg.outputs.ok == '1'
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE: ${{ vars.HF_SPACE }}
+          HF_SPACE_PUBLIC: ${{ vars.HF_SPACE_PUBLIC }}
+        run: |
+          pip install "huggingface_hub>=0.25"
+          python deploy/push_to_hf_space.py

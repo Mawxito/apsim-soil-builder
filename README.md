@@ -177,6 +177,16 @@ With `subregions = "clusters"`, the 250 m soil pixels under the crop are grouped
 
 The `.apsimx` of step 10 carry a daily report **DailyLAI** (`[Clock].Today`, `[Wheat].LAI`, Zadok stage). After running them in APSIM, use **Compare with APSIM output (.db)** to upload the `.db` files, or run `compare-lai STUDY --db …`. The simulated LAI is weighted by each soil's crop share (`weight_used`) to give one curve per region, matched to the observed dates. This writes `lai_sim.csv`, `lai_compare.csv` and `lai_metrics.csv` (RMSE, bias, r, observed and simulated peak). The **LAI** tab draws both curves, with the observed p25–p75 range. Settings, with `run --set`: `lai_start`, `lai_end` (`auto` uses the simulation period), `lai_max_cloud`, `lai_min_valid`, `lai_resolution`, `lai_crop_adjust`, `lai_workers`, `lai_daily_report` (DailyLAI report in the `.apsimx`, on by default) and `lai_at_build` (fetch the LAI at the end of Build soils, off by default because it adds a few minutes). A region with no crop pixel under the mask (for example WorldCover missing the fields) uses the whole region, and one with fewer than 25 crop pixels gets a warning. For wheat alone, give the RPG wheat parcels as the mask: WorldCover keeps every crop, so near Colmar the mean curve peaks with maize in July. Expect about 40 Sentinel-2 dates per year per region. Measured on a MacBook: 4 clusters near Colmar over 4 seasons (576 dates) took 42 min, and 4 points took 22 min. Narrow `lai_start`/`lai_end` to go faster. The Planetary Computer token is renewed before it expires (about 15 min), and dates that cannot be read are reported as a warning. Contains modified Copernicus Sentinel data.
 
+## Online demo (Hugging Face Space)
+
+The `Dockerfile` runs the web app on port 7860 with R + euptf2 installed (euptfv2 in Europe). The workflow
+`.github/workflows/hf-space.yml` uploads the repository to a Hugging Face Space (Docker SDK) on each push to
+`main`. To set it up once: create a Hugging Face token with write access, then in the GitHub repository settings
+add the secret `HF_TOKEN` and the variable `HF_SPACE` (`<hf-user>/apsim-soil-builder`); add the variable
+`HF_SPACE_PUBLIC=0` for a private Space (public by default). Run it from the Actions tab the first time. By hand:
+`HF_TOKEN=... python deploy/push_to_hf_space.py <hf-user>/apsim-soil-builder`. The free CPU Space sleeps after
+48 h without visitors, its disk is wiped at each restart, and all visitors share the same study list.
+
 ## Licence, data and citations
 
 The code is released under the [MIT licence](LICENSE): anyone may use, copy, modify and redistribute it, keeping the copyright notice. The data the app downloads keep their own terms:
