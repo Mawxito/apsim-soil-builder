@@ -4,6 +4,8 @@ This is part 1 ("soils") of the VeRCYe automation framework (PI15, axis A). It r
 
 ## What to expect
 
+### First example: Alsace
+
 Results of the Alsace example (`examples/alsace`, 4 small agricultural regions, soft wheat): one line per
 retained soil with its crop area, weight in the region, PTF and plant-available water (PAW), then the profile of
 each soil (LL15, DUL, SAT with the PTF ensemble range) and why each PTF was chosen. The basemap is switched off
@@ -25,6 +27,24 @@ templates for vercye_ops and one APSIM NG Soil node per soil. The Alsace outputs
 
 To open the example in the app: copy the folder `examples/alsace` into `studies/`, start the app and pick
 "Alsace (example)" in the study list at the top.
+
+### Second example: Bourgogne-Franche-Comté, all wheat, 4 soil clusters
+
+The whole region, crop mask from the RPG parcels (soft and durum wheat, IGN), then k = 4 soil clusters and the
+Sentinel-2 LAI of one cluster. The two figures come from the **Figure (PNG)** buttons of the app.
+
+Crop mask: 53,261 wheat fields, 344,332 ha, brought onto the SoilGrids 250 m grid without losing area.
+
+![Wheat mask, Bourgogne-Franche-Comté](docs/screenshots/bfc_wheat_mask.png)
+
+Soil clusters: k-means on clay and sand (0–30 and 30–100 cm); the 4 clusters hold 97 % of the wheat.
+
+![Soil clusters, Bourgogne-Franche-Comté](docs/screenshots/bfc_soil_clusters.png)
+
+The app in night mode: the clusters on the map and the observed Sentinel-2 LAI of cluster C1 over four seasons
+(upload the APSIM `.db` to add the simulated curve).
+
+![Clusters and Sentinel-2 LAI in the app](docs/screenshots/bfc_app_clusters_lai_dark.png)
 
 > [!IMPORTANT]
 > **Before you start**
