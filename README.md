@@ -1,6 +1,6 @@
 # APSIM soil builder 2.0: SoilGrids → regional PTF → APSIM NG soils, anywhere in the world
 
-This is part 1 ("soils") of the VeRCYe automation framework (PI15, axis A). It rebuilds `apsim_soil_builder`. It reuses the full logic of `pipeline-alsace-2` (steps 01–07 and 10) and generalises it to the whole world. It chooses the PTF for each region from the workbook *PTF par région APSIM SoilGrids* (18 Oct 2026).
+This is part 1 ("soils") of the VeRCYe automation framework (PI15, axis A).
 
 ## What to expect
 
