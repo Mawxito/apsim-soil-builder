@@ -2,6 +2,14 @@
 
 This is part 1 ("soils") of the VeRCYe automation framework (PI15, axis A). It rebuilds `apsim_soil_builder`. It reuses the full logic of `pipeline-alsace-2` (steps 01–07 and 10) and generalises it to the whole world. It chooses the PTF for each region from the workbook *PTF par région APSIM SoilGrids* (18 Oct 2026).
 
+> [!IMPORTANT]
+> **Before you start**
+> - **No account and no API key needed.** SoilGrids (ISRIC), ESA WorldCover, Sentinel-2 (Microsoft Planetary Computer), IGN RPG parcels, geoBoundaries and NASA POWER are public and used without a key.
+> - **Internet connection required**: the data are downloaded while the app runs.
+> - **Map key optional**: the CARTO basemap needs a free key of your own ("Map key" button, kept in your browser); without it the map uses OpenStreetMap.
+> - **R optional**: R + euptf2 gives euptfv2, the first-choice PTF in Europe; without R the app uses Rosetta3.
+> - **Python 3.10+** on macOS, Windows or Linux; runs locally at http://127.0.0.1:8765.
+
 ## Install and run on your own computer
 
 You need Python 3.10 or newer, git, and an internet connection (the app downloads SoilGrids, WorldCover,
