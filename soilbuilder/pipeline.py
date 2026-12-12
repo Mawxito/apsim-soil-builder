@@ -555,6 +555,26 @@ class Study:
         regs = list(dict.fromkeys((list(obs.region) if len(obs) else []) + (list(sim.region) if sim is not None else [])))
         return figures.lai_figure(obs, sim, region or regs[0], start or None, end or None, mode)
 
+    def lai_csv(self, region=None, start=None, end=None) -> str:
+        """Both LAI curves, one row per date: Sentinel-2 (median, p25, p75, mean, clear share) and APSIM."""
+        obs = pd.read_csv(self.p("lai", "lai_obs.csv")) if self.p("lai", "lai_obs.csv").exists() else pd.DataFrame()
+        sim = pd.read_csv(self.p("lai", "lai_sim.csv")) if self.p("lai", "lai_sim.csv").exists() else pd.DataFrame()
+        if obs.empty and sim.empty:
+            raise ValueError("no LAI yet: fetch the Sentinel-2 LAI and/or upload the APSIM .db")
+        keep = [c for c in ("region", "date", "lai_median", "lai_p25", "lai_p75", "lai_mean", "clear_frac",
+                            "n_clear_px", "tiles") if c in obs]
+        o = obs[keep].rename(columns={c: f"s2_{c}" for c in keep if c not in ("region", "date")}) if len(obs) \
+            else pd.DataFrame(columns=["region", "date"])
+        sm = sim.rename(columns={"lai_sim": "apsim_lai"}) if len(sim) else pd.DataFrame(columns=["region", "date"])
+        d = o.merge(sm, on=["region", "date"], how="outer").sort_values(["region", "date"])
+        if region:
+            d = d[d.region == region]
+        if start:
+            d = d[d.date >= start]
+        if end:
+            d = d[d.date <= end]
+        return d.to_csv(index=False)
+
     def _template(self):
         return self.p(self.template_file) if self.template_file else None
 

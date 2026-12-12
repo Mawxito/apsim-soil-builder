@@ -373,63 +373,49 @@ function soilsHtml() {
 
 function laiHtml() {
   const r = S.study?.results || {}, O = r.lai_obs || [], Sm = r.lai_sim || [], M = r.lai_metrics || [];
-  if (!O.length) return `<p class="empty">No observed LAI yet. After <b>Build soils</b>, click <b>Fetch Sentinel-2 LAI</b>: it reads every
+  if (!O.length && !Sm.length) return `<p class="empty">No LAI yet. After <b>Build soils</b>, click <b>Fetch Sentinel-2 LAI</b>: it reads every
     Sentinel-2 scene of the simulation period over the crop pixels of each region (or cluster). Then run the .apsimx in APSIM and
-    load its <b>.db</b> with <b>Compare with APSIM output</b>.</p>`;
-  const regs = [...new Set(O.map(o => o.region))];
-  const d0 = O.map(o => o.date).sort()[0], d1 = O.map(o => o.date).sort().slice(-1)[0];
-  const bar = `<div class="laidl"><b>Download</b><select id="laiReg">${regs.map(r => `<option>${esc(r)}</option>`).join("")}</select>
-    <input id="laiFrom" type="date" value="${d0}"> → <input id="laiTo" type="date" value="${d1}">
-    <select id="laiMode"><option value="overlay">overlaid, one chart</option><option value="side">side by side</option><option value="zip">each chart apart (.zip)</option></select>
-    <button id="laiDl" class="ghost small">Download PNG</button></div>`;
-  return bar + `<p class="hint">Points: Sentinel-2 median LAI of the crop pixels (bar: p25–p75), SNAP / LEAF network as in vercye.
-    Line: simulated LAI (APSIM, soils weighted).</p>` + regs.map(reg => {
-    const o = O.filter(x => x.region === reg), s = Sm.filter(x => x.region === reg), m = M.find(x => x.region === reg);
-    return `<h2 style="margin-top:14px">${esc(reg)}</h2>${m ? `<p class="hint">${m.n_dates} dates · RMSE ${fmt(m.rmse, 2)} · bias ${fmt(m.bias, 2)}${m.r != null ? " · r " + fmt(m.r, 2) : ""} · peak obs ${fmt(m.obs_peak, 1)} / sim ${fmt(m.sim_peak, 1)}</p>` : ""}${laiSvg(o, s)}`;
-  }).join("");
+    load its <b>.db</b> with <b>Compare with APSIM output</b>: both curves are then drawn here.</p>`;
+  const regs = [...new Set([...O.map(o => o.region), ...Sm.map(o => o.region)])];
+  const dates = [...O.map(o => o.date), ...Sm.map(o => o.date)].sort();
+  const L_ = S.lai = Object.assign({ reg: regs[0], from: dates[0], to: dates[dates.length - 1], mode: "overlay" }, S.lai || {});
+  if (!regs.includes(L_.reg)) L_.reg = regs[0];
+  const inP = x => x.region === L_.reg && x.date >= L_.from && x.date <= L_.to;
+  const o = O.filter(inP), sm = Sm.filter(inP), m = M.find(x => x.region === L_.reg);
+  const legend = `<p class="hint"><span class="swatch" style="background:#2e8b57;border-radius:50%"></span>Sentinel-2 median LAI of the crop pixels (bar p25–p75, SNAP network as in vercye)
+    &nbsp; <span class="swatch" style="background:#0072B2;height:3px"></span>APSIM simulated LAI (soils weighted)${!Sm.length ? " · <b>upload the APSIM .db to add the simulated curve</b>" : ""}${!O.length ? " · <b>fetch the Sentinel-2 LAI to add the observed curve</b>" : ""}</p>`;
+  const charts = L_.mode === "side"
+    ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><b>Sentinel-2</b>${laiSvg(o, [])}</div><div><b>APSIM</b>${laiSvg([], sm)}</div></div>`
+    : laiSvg(o, sm);
+  return `<div class="laidl">
+      <select id="laiReg">${regs.map(x => `<option ${x === L_.reg ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>
+      <input id="laiFrom" type="date" value="${L_.from}"> → <input id="laiTo" type="date" value="${L_.to}">
+      <select id="laiMode"><option value="overlay" ${L_.mode === "overlay" ? "selected" : ""}>overlaid</option><option value="side" ${L_.mode === "side" ? "selected" : ""}>side by side</option></select>
+    </div>
+    ${m ? `<p class="hint">${m.n_dates} matched dates · RMSE ${fmt(m.rmse, 2)} · bias ${fmt(m.bias, 2)}${m.r != null ? " · r " + fmt(m.r, 2) : ""} · peak obs ${fmt(m.obs_peak, 1)} / sim ${fmt(m.sim_peak, 1)}</p>` : ""}
+    ${legend}${charts}
+    <div class="laidl"><b>Download PNG</b>
+      <button class="ghost small" data-lai="overlay">overlaid (1 chart)</button>
+      <button class="ghost small" data-lai="side">side by side (1 image)</button>
+      <button class="ghost small" data-lai="obs">Sentinel-2 only</button>
+      <button class="ghost small" data-lai="sim">APSIM only</button>
+      <button class="ghost small" data-lai="zip">both apart (.zip)</button>
+      <b style="margin-left:8px">CSV</b><button class="ghost small" data-lai="csv">points of both curves</button></div>`;
 }
 function laiBind() {
-  const b = $("#laiDl"); if (!b) return;
-  b.onclick = () => { const m = $("#laiMode").value, q = `region=${encodeURIComponent($("#laiReg").value)}&start=${$("#laiFrom").value}&end=${$("#laiTo").value}`;
-    window.open(`/api/studies/${S.sid}/figure/${m === "zip" ? "lai.zip" : "lai.png"}?${q}&mode=${m === "zip" ? "overlay" : m}`, "_blank") };
-}
-
-/* APSIM inputs: deduced from the data vs defaults */
-async function inputsTab(out) {
-  out.innerHTML = `<p class="hint">Loading…</p>`;
-  let r; try { r = await api(`/api/studies/${S.sid}/inputs${S.inSim ? `?simulation=${encodeURIComponent(S.inSim)}` : ""}`) }
-  catch (e) { return out.innerHTML = `<p class="empty">${esc(e.message)}</p>` }
-  const tbl = (g, title, note) => { const rows = r.rows.filter(x => x.group === g);
-    return `<div class="grp"><h2>${title}</h2><span class="tag ${g === "deduced" ? "ok" : "warn"}">${rows.length}</span><span class="hint">${note}</span></div>
-    <table class="inputs"><thead><tr><th>Node</th><th>Parameter</th><th>Value</th><th>Unit</th><th>${g === "deduced" ? "Deduced / calculated from" : "Default"}</th></tr></thead><tbody>
-    ${rows.map(x => `<tr><td class="muted">${esc(x.node)}</td><td><b>${esc(x.parameter)}</b></td><td class="v">${esc(String(x.value))}</td><td>${esc(x.unit || "")}</td>
-      <td>${esc(x.source)}${x.setting ? ` <a href="#" data-def="${esc(x.setting.replace("apsim_defaults.", ""))}">edit</a>` : ""}</td></tr>`).join("")}</tbody></table>` };
-  out.innerHTML = `<p>Simulation <select id="inSim">${r.simulations.map(n => `<option ${n === r.simulation ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>
-    <span class="hint">every input value of the generated .apsimx</span></p>` +
-    tbl("deduced", "Deduced or calculated from the data", "SoilGrids, PTF, crop mask, weather, climate") +
-    tbl("default", "Defaults", "values not taken from the data: editable in the Defaults tab when marked “edit”, else fixed by the APSIM template");
-  $("#inSim").onchange = e => { S.inSim = e.target.value; inputsTab(out) };
-  $$("[data-def]", out).forEach(a => a.onclick = ev => { ev.preventDefault(); S.defFocus = a.dataset.def; S.tab = "defaults"; syncTabs(); render() });
-}
-async function defaultsTab(out) {
-  const d = await api(`/api/studies/${S.sid}/defaults`);
-  const val = v => Array.isArray(v) ? v.join(", ") : v;
-  const tbl = (kind, title) => `<h2 style="margin-top:14px">${title}</h2><table class="defs"><thead><tr><th>Parameter</th><th>APSIM</th><th style="width:34%">Value</th><th>Unit</th><th>Default</th><th>What it is</th></tr></thead><tbody>
-    ${d.filter(x => x.kind === kind).map(x => `<tr class="${x.changed ? "changed" : ""}"><td><b>${esc(x.key)}</b></td><td class="muted">${esc(x.field)}</td>
-      <td><input data-dk="${esc(x.key)}" value="${esc(String(val(x.value)))}"></td><td>${esc(x.unit)}</td><td class="muted">${esc(String(val(x.default)))}</td><td>${esc(x.help)}</td></tr>`).join("")}</tbody></table>`;
-  out.innerHTML = `<p class="hint">Values the soil builder does not take from the data. Change one and press Enter; then <b>Build soils</b> again to write them into the .apsimx.
-    Depth profiles: 7 values at 7.5, 22.5, 45, 75, 105, 135, 165 cm (interpolated on the APSIM layers).</p>
-    <p><button id="defReset" class="ghost small">Reset all to defaults</button></p>` + tbl("soil", "Soil") + tbl("management", "Management (sowing, fertiliser)");
-  $$("[data-dk]", out).forEach(i => i.onchange = async () => {
-    try { await api(`/api/studies/${S.sid}/defaults`, { method: "POST", body: { values: { [i.dataset.dk]: i.value } } }); toast(`${i.dataset.dk} saved: Build soils to apply.`); defaultsTab(out) }
-    catch (e) { toast(e.message) } });
-  $("#defReset").onclick = async () => { await api(`/api/studies/${S.sid}/defaults`, { method: "POST", body: { reset: true } }); toast("Defaults restored."); defaultsTab(out) };
-  if (S.defFocus) { const i = $(`[data-dk="${S.defFocus}"]`, out); if (i) { i.focus(); i.scrollIntoView({ block: "center" }) } S.defFocus = null }
+  const L_ = S.lai; if (!L_ || !$("#laiReg")) return;
+  $("#laiReg").onchange = e => { L_.reg = e.target.value; render() };
+  $("#laiFrom").onchange = e => { L_.from = e.target.value; render() };
+  $("#laiTo").onchange = e => { L_.to = e.target.value; render() };
+  $("#laiMode").onchange = e => { L_.mode = e.target.value; render() };
+  $$("[data-lai]").forEach(b => b.onclick = () => { const m = b.dataset.lai, q = `region=${encodeURIComponent(L_.reg)}&start=${L_.from}&end=${L_.to}`;
+    window.open(`/api/studies/${S.sid}/figure/${m === "zip" ? "lai.zip" : m === "csv" ? "lai.csv" : "lai.png"}?${q}&mode=${["zip", "csv"].includes(m) ? "overlay" : m}`, "_blank") });
 }
 
 function laiSvg(o, s) {
   const W = 760, H = 220, P = { l: 34, r: 8, t: 8, b: 22 };
   const t = d => new Date(d).getTime(), all = [...o.map(x => t(x.date)), ...s.map(x => t(x.date))];
+  if (!all.length) return `<p class="empty">No data in this period.</p>`;
   const x0 = Math.min(...all), x1 = Math.max(...all), ymax = Math.max(4, ...o.map(x => x.lai_p75 || 0), ...s.map(x => x.lai_sim || 0));
   const X = d => P.l + (t(d) - x0) / Math.max(1, x1 - x0) * (W - P.l - P.r), Y = v => H - P.b - v / ymax * (H - P.t - P.b);
   const grid = [0, 2, 4, 6, 8].filter(v => v <= ymax).map(v => `<line x1="${P.l}" x2="${W - P.r}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${P.l - 6}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`).join("");

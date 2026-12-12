@@ -342,6 +342,10 @@ def create_app(studies_dir="studies"):
                 return _png(figures.clusters_figure(st, zoom_km), f"{st.folder.name}_clusters.png", st)
             if what == "lai.png":
                 return _png(st.lai_figure(region, start, end, mode), f"{st.folder.name}_lai_{mode}.png", st)
+            if what == "lai.csv":
+                name = f"{st.folder.name}_lai{'_' + region if region else ''}.csv"
+                return Response(st.lai_csv(region, start, end), media_type="text/csv",
+                                headers={"Content-Disposition": f'attachment; filename="{name}"'})
             if what == "lai.zip":
                 buf = io.BytesIO()
                 with zipfile.ZipFile(buf, "w") as z:

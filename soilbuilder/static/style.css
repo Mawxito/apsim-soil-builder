@@ -111,9 +111,9 @@ a.primary{display:block;margin-top:8px;height:36px;line-height:36px;text-align:c
 .laichart{width:100%;height:auto;display:block}
 .laichart text{font-size:10px;fill:var(--muted,#888)}
 .laichart .gl{stroke:currentColor;opacity:.12}
-.laichart .sim{fill:none;stroke:var(--dul,#2f6690);stroke-width:1.6}
-.laichart .obs{fill:#c8553d}
-.laichart .obsr{stroke:#c8553d;opacity:.45}
+.laichart .sim{fill:none;stroke:#0072B2;stroke-width:2}
+.laichart .obs{fill:#2e8b57}
+.laichart .obsr{stroke:#2e8b57;opacity:.4}
 #maskBtn,#clusterBtn{width:100%;margin:2px 0 8px}
 
 #maskFig,#clusterFig,#admUse{width:100%;margin:0 0 8px}
@@ -127,3 +127,5 @@ table.defs input{width:100%;font-family:ui-monospace,monospace;font-size:12px}
 tr.changed td{background:color-mix(in srgb,var(--accent,#3f7d4e) 10%,transparent)}
 .laidl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 10px}
 table.defs td:nth-child(3){min-width:300px}
+
+.laidl select,.laidl input,.laidl button{width:auto!important;flex:0 0 auto}

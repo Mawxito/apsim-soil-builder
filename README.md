@@ -131,7 +131,7 @@ Mask, clusters and soils share one grid, the native SoilGrids 250 m grid, so the
 - **Map layers** (control at the top right): Mask, Clusters, Regions, Soils, and **Mask only** (hides the background map and every other layer).
 - **APSIM inputs** tab: every input value of a generated simulation (.apsimx), in two groups: *deduced or calculated from the data* (SoilGrids, PTF, crop mask, weather, climate) and *defaults* (with a link to edit those the soil builder sets; the others are fixed by the APSIM template).
 - **Defaults** tab: the soil defaults (KL, XF, AirDry factors, SWCON, CN2Bare, CNRed, CNCov, Salb, U/Cona, diffusivity, SoilCNRatio, FOMCNRatio, FBiom, FInert, FOM, initial water, NO3, NH4; depth profiles as 7 values at 7.5–165 cm) and management (population, row spacing, sowing depth, N at sowing, MinESW, MinRain). Changes are saved in the study (`apsim_defaults`) and written by the next Build soils.
-- **LAI download** (LAI tab): region, period, and overlaid / side by side / each chart apart (.zip), as PNG.
+- **LAI tab**: both curves drawn in the app (Sentinel-2 points with p25–p75, APSIM line), overlaid or side by side, for a region and a period you choose; download as PNG (overlaid, side by side, Sentinel-2 only, APSIM only, both apart in a .zip) or the points of both curves as CSV (`date, s2_lai_median, s2_lai_p25, s2_lai_p75, ..., apsim_lai`).
 
 ## The app's sidebar
 
