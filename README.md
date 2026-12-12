@@ -1,6 +1,6 @@
 # APSIM soil builder 2.0: SoilGrids → regional PTF → APSIM NG soils, anywhere in the world
 
-This is part 1 ("soils") of the VeRCYe automation framework (PI15, axis A).
+APSIM Soil Builder is part 1 ("soils") of the VeRCYe automation framework. It was developed by student team 15 of the engineering school Télécom Physique Strasbourg: Maximilian AIDJA, Zinédi UDDIN, Abderrahim RHAZOUANI KHALIFA, Mathias ZOCCOLAN and Noam SALHI.
 
 ## What to expect
 
