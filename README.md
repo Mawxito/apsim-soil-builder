@@ -185,7 +185,11 @@ Supplying their coefficients would let them run.
 
 ## 3. Validation on Alsace (real data from pipeline-alsace-2)
 
-The new code ran on the same SoilGrids rasters, regions and 10 m wheat mask:
+The new code ran on the same inputs as the Alsace pipeline: the SoilGrids rasters, the regions and the 10 m wheat mask.
+Both work on the SoilGrids 250 m grid, never at 10 m: the 10 m mask is brought onto each 250 m soil pixel as a crop
+area (the share of the pixel in wheat × 6.25 ha), and SoilGrids is never resampled. Alsace did it with a warp with
+average resampling; the app counts the 10 m wheat pixels whose centre falls in each soil pixel, which conserves the
+area exactly (same result within 0.3 %). Results:
 - It finds the same 12 soils with the same classes and weights (within 0.5 %).
 - HYPRES and Saxton & Rawls PAW match the Alsace values to the millimetre.
 - Crop area is conserved within 0.001 % (Alsace: 0.33 %).
