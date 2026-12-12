@@ -10,7 +10,7 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Check configuration
         id: cfg
         env:
@@ -20,7 +20,7 @@ jobs:
           if [ -z "$HF_TOKEN" ] || [ -z "$HF_SPACE" ]; then
             echo "HF_TOKEN secret or HF_SPACE variable missing: nothing published."; echo "ok=0" >> "$GITHUB_OUTPUT"
           else echo "ok=1" >> "$GITHUB_OUTPUT"; fi
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         if: steps.cfg.outputs.ok == '1'
         with:
           python-version: "3.12"

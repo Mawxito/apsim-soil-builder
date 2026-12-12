@@ -15,7 +15,11 @@ from pathlib import Path
 from huggingface_hub import HfApi
 
 ROOT = Path(__file__).resolve().parents[1]
-space = sys.argv[1] if len(sys.argv) > 1 else os.environ["HF_SPACE"]
+space = (sys.argv[1] if len(sys.argv) > 1 else os.environ["HF_SPACE"]).strip().rstrip("/")
+# accept a pasted URL (https://huggingface.co/spaces/<user>/<space> or a profile URL) or a bare user name
+space = space.split("huggingface.co/", 1)[-1].removeprefix("spaces/")
+if "/" not in space:
+    space += "/apsim-soil-builder"
 api = HfApi(token=os.environ["HF_TOKEN"])
 api.create_repo(space, repo_type="space", space_sdk="docker", exist_ok=True,
                 private=os.environ.get("HF_SPACE_PUBLIC", "1") == "0")
