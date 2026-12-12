@@ -147,10 +147,13 @@ def test_beauce_wheat_mask_and_clusters(ign):
     cells = st.crop_cells()
     assert len(cells["features"]) > 500 and 6.0 < cells["cell_ha"] < 6.6          # 250 m SoilGrids cells
     r = st.generate_clusters(3)
-    assert len(r["clusters"]) == 3
+    assert len(r["clusters"]) == 3 and r["mask_share"] >= 0.70           # at least 70 % of the mask partitioned
     assert sum(c["crop_ha"] for c in r["clusters"]) == pytest.approx(info["crop_ha"], rel=0.05)
     gj = json.loads(st.p("subregions.geojson").read_text())
     assert {f["properties"]["region"] for f in gj["features"]} == {c["region"] for c in r["clusters"]}
+    from soilbuilder import figures
+    for png in (figures.mask_figure(st), figures.clusters_figure(st)):
+        assert png[:8] == b"\x89PNG\r\n\x1a\n" and len(png) > 50_000
     st.run(upto=9)
     checks_ok(st)
     sel = pd.read_csv(st.p("soils_by_region.csv"))
@@ -176,7 +179,17 @@ def test_luneville_full_build(ign):
     doc = (sim / "luneville.apsimx").read_text()
     assert "DailyLAI" in doc and "Winter Quick" in doc                   # temperate: winter wheat
     assert log["steps"]["10 weather + simulations"]["met"] == 1
-
+    # every input of the .apsimx is either deduced from the data or a (editable) default
+    inp = st.apsim_inputs()
+    deduced = {r["parameter"] for r in inp["rows"] if r["group"] == "deduced"}
+    assert {"LL15", "DUL", "SAT", "KS", "BD", "Carbon", "FileName", "StartDate"} <= deduced
+    assert {"KL", "SWCON", "CN2Bare"} <= {r["parameter"] for r in inp["rows"] if r["group"] == "default"}
+    st.set_defaults({"SWCON": 0.45, "population": 220})
+    st.run()
+    doc = (sim / "luneville.apsimx").read_text()
+    import re
+    assert re.search(r'"SWCON": \[\s*0\.45', doc) and re.search(r'"Population",\s*"Value": "220\.0"', doc)
+    st.set_defaults(reset=True)
 
 def test_lauragais_durum_on_clay(ign):
     st = study("lauragais", LAURAGAIS, crop_type="durum")
@@ -186,6 +199,20 @@ def test_lauragais_durum_on_clay(ign):
     prof = pd.read_csv(st.p("soil_profiles.csv"))
     top = prof[prof.depth.isin(["0-5cm", "5-15cm", "15-30cm"]) & (prof.property == "clay")]
     assert top["median"].mean() > 25                                          # terreforts: clay soils
+
+
+def test_jura_department_as_area(ign):
+    """Area = an administrative unit picked by name (geoBoundaries ADM2 = French departments)."""
+    names = set(parcels.admin_units("FR", 2).name)
+    assert {"Jura", "Doubs", "Bas-Rhin", "Haut-Rhin"} <= names
+    a = parcels.admin_units("FR", 2)
+    shutil.rmtree(OUT / "jura", ignore_errors=True)
+    st = Study.open(OUT / "jura")
+    st.set_regions(json.loads(a[a.name == "Jura"].rename(columns={"name": "region"}).to_json()), "region")
+    st.settings.update(dict(crop_type="wheat", margin_km=1.0))
+    st.save()
+    info = st.generate_mask()
+    assert info["source"]["kind"] == "rpg" and info["crop_ha"] > 1000      # Jura: wheat in the Bresse/plain
 
 
 # ------------------------------------------------------------------ outside France: WorldCover default

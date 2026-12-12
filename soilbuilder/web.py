@@ -297,6 +297,81 @@ def create_app(studies_dir="studies"):
         threading.Thread(target=work, daemon=True).start()
         return _jobs[sid]
 
+    @app.get("/api/admin")
+    def admin(country: str, level: int = 1):
+        """Names and boxes of a country's administrative units (geoBoundaries)."""
+        try:
+            a = parcels.admin_units(country, level)
+        except Exception as e:  # noqa: BLE001
+            raise HTTPException(400, str(e))
+        return [dict(name=r.name, bbox=[round(float(v), 3) for v in r.geometry.bounds]) for r in a.itertuples()]
+
+    @app.post("/api/studies/{sid}/regions/admin")
+    def set_regions_admin(sid: str, body: dict = Body(...)):
+        """Area = chosen administrative units: {"country": "FR", "level": 2, "names": ["Jura", "Doubs"]}."""
+        st = study(sid)
+        a = parcels.admin_units(body["country"], int(body.get("level", 1)))
+        sel = a[a.name.isin(body.get("names") or [])]
+        if sel.empty:
+            raise HTTPException(400, "choose at least one unit")
+        gj = json.loads(sel.rename(columns={"name": "region"}).to_json(drop_id=True))
+        st.set_regions(gj, "region")
+        st.settings.country = body["country"].upper()
+        st.save()
+        return dict(regions=list(sel.name))
+
+    def _png(data, name, st):
+        st.p("figures").mkdir(exist_ok=True)
+        st.p("figures", name).write_bytes(data)
+        return Response(data, media_type="image/png", headers={"Content-Disposition": f'inline; filename="{name}"'})
+
+    @app.get("/api/studies/{sid}/figure/{what}")
+    def figure(sid: str, what: str, region: str | None = None, start: str | None = None, end: str | None = None,
+               mode: str = "overlay", zoom_km: float = 5.0):
+        """mask.png, clusters.png, lai.png (mode overlay | side | obs | sim) or lai.zip (both curves apart)."""
+        from . import figures
+        st = study(sid)
+        try:
+            if what == "mask.png":
+                if not st.p("crop_by_region.tif").exists():
+                    raise ValueError("generate the crop mask first")
+                return _png(figures.mask_figure(st, zoom_km), f"{st.folder.name}_mask.png", st)
+            if what == "clusters.png":
+                if not st.p("subregions.csv").exists():
+                    raise ValueError("generate the clusters first")
+                return _png(figures.clusters_figure(st, zoom_km), f"{st.folder.name}_clusters.png", st)
+            if what == "lai.png":
+                return _png(st.lai_figure(region, start, end, mode), f"{st.folder.name}_lai_{mode}.png", st)
+            if what == "lai.zip":
+                buf = io.BytesIO()
+                with zipfile.ZipFile(buf, "w") as z:
+                    for m in ("obs", "sim"):
+                        z.writestr(f"{st.folder.name}_lai_{'sentinel2' if m == 'obs' else 'apsim'}.png",
+                                   st.lai_figure(region, start, end, m))
+                return Response(buf.getvalue(), media_type="application/zip",
+                                headers={"Content-Disposition": f'attachment; filename="{st.folder.name}_lai.zip"'})
+        except (ValueError, FileNotFoundError) as e:
+            raise HTTPException(400, str(e))
+        raise HTTPException(404)
+
+    @app.get("/api/studies/{sid}/inputs")
+    def inputs(sid: str, simulation: str | None = None):
+        try:
+            return _clean(study(sid).apsim_inputs(simulation))
+        except ValueError as e:
+            raise HTTPException(400, str(e))
+
+    @app.get("/api/studies/{sid}/defaults")
+    def get_defaults(sid: str):
+        return study(sid).defaults()
+
+    @app.post("/api/studies/{sid}/defaults")
+    def post_defaults(sid: str, body: dict = Body(...)):
+        try:
+            return study(sid).set_defaults(body.get("values"), bool(body.get("reset")))
+        except (KeyError, ValueError) as e:
+            raise HTTPException(400, str(e))
+
     @app.get("/api/studies/{sid}/masksource")
     def mask_source(sid: str):
         return study(sid).mask_source()

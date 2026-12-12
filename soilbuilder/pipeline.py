@@ -27,6 +27,8 @@ from . import __version__, apsim, checks, weather, cropmask, hydraulics, layers,
 from .settings import Settings
 
 Progress = Callable[[str, float], None]
+MIN_PARTITION = 0.70      # the soil clusters must hold at least this share of the crop mask
+
 STEPS = ["01 request", "02 SoilGrids", "03 crop mask", "04 main soils", "05 PTF choice", "06 hydraulics",
          "07 checks", "08 APSIM layers", "09 APSIM files", "10 weather + simulations"]
 
@@ -196,7 +198,8 @@ class Study:
                 cent[k.soil_id] = (lat[0], lon[0])
             sel["lat"] = sel.soil_id.map(lambda i: cent.get(i, (None, None))[0])
             sel["lon"] = sel.soil_id.map(lambda i: cent.get(i, (None, None))[1])
-            keep_cols = ["region", "row", "col", "crop_ha", "soil_class", "usda_0-30", "usda_30-100"]
+            keep_cols = ["region", "row", "col", "crop_ha", "soil_class", "usda_0-30", "usda_30-100"] + \
+                [f"{p}_{b}" for b in ("0-30", "30-100") for p in ("clay", "sand", "silt") if f"{p}_{b}" in px]
             if parent_of:
                 keep_cols.insert(1, "parent_region")
             px[keep_cols].to_csv(self.p("pixels.csv.gz"), index=False)
@@ -447,8 +450,26 @@ class Study:
             self.generate_mask(lambda m, f: (progress or (lambda *_: None))(m, 0.5 * f))
         log = self.run(4, progress)
         sub = pd.read_csv(self.p("subregions.csv"))
+        cover = self._cluster_cover(sub)
+        if cover < MIN_PARTITION and s.min_crop_ha > 0.01:
+            # small crop patches (< min_crop_ha per 250 m cell) left out: keep every crop pixel
+            s.min_crop_ha = 0.01
+            self.save()
+            log = self.run(4, progress)
+            sub = pd.read_csv(self.p("subregions.csv"))
+            cover = self._cluster_cover(sub)
+        warn = log.get("warnings", [])
+        if cover < MIN_PARTITION:
+            warn.append(f"the clusters hold {100 * cover:.0f} % of the crop mask only (below "
+                        f"{100 * MIN_PARTITION:.0f} %): the rest is on SoilGrids no-data (towns, water)")
         return dict(k=s.subregion_k, clusters=json.loads(sub.to_json(orient="records")),
-                    warnings=log.get("warnings", []))
+                    mask_share=round(cover, 4), warnings=warn)
+
+    def _cluster_cover(self, sub) -> float:
+        import rasterio
+        with rasterio.open(self.p("crop_by_region.tif")) as src:
+            tot = float(src.read().sum())
+        return float(sub.crop_ha.sum()) / tot if tot else 0.0
 
     def crop_cells(self) -> dict:
         """The crop mask on the SoilGrids grid as GeoJSON 250 m cells (crop ha, share of the cell)."""
@@ -471,6 +492,68 @@ class Study:
                               geometry=dict(type="Polygon", coordinates=[[[round(x, 6), round(y, 6)]
                                                                           for x, y in zip(X, Y)]])))
         return dict(type="FeatureCollection", features=feats, cell_ha=round(cell_ha, 2))
+
+    # ---------------------------------------------------------- APSIM inputs and defaults (tabs)
+    def apsim_inputs(self, simulation: str | None = None) -> dict:
+        leg_p = self.p("apsimx", "simulations", "legend.csv")
+        if not leg_p.exists():
+            raise ValueError("no simulations yet: run Build soils first")
+        leg = pd.read_csv(leg_p)
+        row = leg[leg.simulation == simulation].iloc[0] if simulation in set(leg.simulation) else leg.iloc[0]
+        rows = apsim.simulation_inputs(self.p("apsimx", "simulations", row.file), row.simulation, self.settings)
+        return dict(simulation=row.simulation, simulations=list(leg.simulation), rows=rows,
+                    counts={g: sum(r["group"] == g for r in rows) for g in ("deduced", "default")})
+
+    def defaults(self) -> list[dict]:
+        s, ov = self.settings, self.settings.apsim_defaults or {}
+        out = [dict(key=k, value=apsim.dflt(s, k), default=v[0], unit=v[1], field=v[2], help=v[3],
+                    changed=k in ov or (k == "SoilCNRatio" and s.soil_cn_ratio != 12.0), kind="soil")
+               for k, v in apsim.DEFAULTS.items()]
+        base = Settings()
+        out += [dict(key=k, value=getattr(s, k), default=getattr(base, k), unit=v[0], field=f"Manager.{v[1]}",
+                     help=v[2], changed=getattr(s, k) != getattr(base, k), kind="management")
+                for k, v in apsim.MGMT_DEFAULTS.items()]
+        return out
+
+    def set_defaults(self, values: dict | None = None, reset: bool = False) -> list[dict]:
+        s = self.settings
+        if reset:
+            s.apsim_defaults = {}
+            base = Settings()
+            s.soil_cn_ratio = base.soil_cn_ratio
+            for k in apsim.MGMT_DEFAULTS:
+                setattr(s, k, getattr(base, k))
+        for k, v in (values or {}).items():
+            if k in apsim.MGMT_DEFAULTS:
+                setattr(s, k, float(v))
+            elif k in apsim.DEFAULTS:
+                d = apsim.DEFAULTS[k][0]
+                if isinstance(d, list):
+                    vals = [float(x) for x in (v if isinstance(v, list) else str(v).split(","))]
+                    if len(vals) != len(d):
+                        raise ValueError(f"{k}: {len(d)} values expected (depths {apsim.EX_MID} cm)")
+                    v = vals
+                else:
+                    v = float(v)
+                ov = dict(s.apsim_defaults or {})
+                if v == d:
+                    ov.pop(k, None)
+                else:
+                    ov[k] = v
+                s.apsim_defaults = ov
+            else:
+                raise KeyError(f"unknown default '{k}'")
+        self.save()
+        return self.defaults()
+
+    def lai_figure(self, region=None, start=None, end=None, mode="overlay") -> bytes:
+        from . import figures
+        obs = pd.read_csv(self.p("lai", "lai_obs.csv")) if self.p("lai", "lai_obs.csv").exists() else pd.DataFrame()
+        sim = pd.read_csv(self.p("lai", "lai_sim.csv")) if self.p("lai", "lai_sim.csv").exists() else None
+        if obs.empty and sim is None:
+            raise ValueError("no LAI yet: fetch the Sentinel-2 LAI and/or upload the APSIM .db")
+        regs = list(dict.fromkeys((list(obs.region) if len(obs) else []) + (list(sim.region) if sim is not None else [])))
+        return figures.lai_figure(obs, sim, region or regs[0], start or None, end or None, mode)
 
     def _template(self):
         return self.p(self.template_file) if self.template_file else None

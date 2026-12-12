@@ -34,6 +34,52 @@ EX_FBIOM = [0.04, 0.02, 0.02, 0.02, 0.01, 0.01, 0.01]
 EX_FINERT = [0.4, 0.6, 0.8, 1.0, 1.0, 1.0, 1.0]
 EX_FOM = [347.13, 270.34, 163.97, 99.45, 60.32, 36.59, 22.19]
 
+# Every value the soil builder does NOT derive from the data: the defaults, editable in the app (tab "Defaults")
+# or with --set apsim_defaults='{"SWCON": 0.4}'. Depth profiles are given at EX_MID (cm) and interpolated.
+# key -> (default, unit, APSIM node.field, what it is)   settings fields (population...) are edited directly.
+DEFAULTS = {
+    "KL": (EX_KL, "/day", "SoilCrop.KL", "root water extraction rate by depth (7.5..165 cm)"),
+    "XF": (1.0, "0-1", "SoilCrop.XF", "root exploration factor (1 = no restriction)"),
+    "AirDry_0_15": (0.5, "x LL15", "Physical.AirDry", "air-dry water content above 15 cm"),
+    "AirDry_15_30": (0.8, "x LL15", "Physical.AirDry", "air-dry water content 15-30 cm (LL15 below)"),
+    "SWCON": (0.3, "/day", "SoilWater.SWCON", "drainage coefficient"),
+    "CN2Bare": (73.0, "-", "SoilWater.CN2Bare", "runoff curve number, bare soil"),
+    "CNRed": (20.0, "-", "SoilWater.CNRed", "curve number reduction at full cover"),
+    "CNCov": (0.8, "0-1", "SoilWater.CNCov", "cover for the full reduction"),
+    "Salb": (0.12, "0-1", "SoilWater.Salb", "bare soil albedo"),
+    "SummerU": (5.0, "mm", "SoilWater.SummerU", "stage 1 evaporation, summer"),
+    "WinterU": (5.0, "mm", "SoilWater.WinterU", "stage 1 evaporation, winter"),
+    "SummerCona": (5.0, "mm/day^0.5", "SoilWater.SummerCona", "stage 2 evaporation, summer"),
+    "WinterCona": (5.0, "mm/day^0.5", "SoilWater.WinterCona", "stage 2 evaporation, winter"),
+    "DiffusConst": (40.0, "-", "SoilWater.DiffusConst", "unsaturated flow constant"),
+    "DiffusSlope": (16.0, "-", "SoilWater.DiffusSlope", "unsaturated flow slope"),
+    "SoilCNRatio": (12.0, "-", "Organic.SoilCNRatio", "soil C:N ratio"),
+    "FOMCNRatio": (40.0, "-", "Organic.FOMCNRatio", "fresh organic matter C:N ratio"),
+    "FBiom": (EX_FBIOM, "0-1", "Organic.FBiom", "microbial fraction of humic C by depth"),
+    "FInert": (EX_FINERT, "0-1", "Organic.FInert", "inert fraction of C by depth"),
+    "FOM": (EX_FOM, "kg/ha", "Organic.FOM", "fresh organic matter by depth (log interpolated)"),
+    "InitialWater": (1.0, "0-1 of PAW", "Water.InitialValues", "initial soil water (1 = full profile, DUL)"),
+    "NO3": (1.0, "ppm", "NO3.InitialValues", "initial nitrate, every layer"),
+    "NH4": (0.1, "ppm", "NH4.InitialValues", "initial ammonium, every layer"),
+}
+MGMT_DEFAULTS = {   # settings field -> (unit, Manager parameter, what it is)
+    "population": ("plants/m2", "Population", "plant density"),
+    "row_spacing": ("mm", "RowSpacing", "row spacing"),
+    "sowing_depth": ("mm", "SowingDepth", "sowing depth"),
+    "n_at_sowing": ("kg N/ha", "Amount", "N fertiliser at sowing (NO3N)"),
+    "sow_min_esw": ("mm", "MinESW", "minimum extractable soil water to sow (-1 = fixed date)"),
+    "sow_min_rain": ("mm", "MinRain", "minimum rain to sow (-1 = fixed date)"),
+}
+
+
+def dflt(s, key):
+    """Value of a default, with the study's override (settings.apsim_defaults) if any."""
+    if key == "SoilCNRatio" and "SoilCNRatio" not in (getattr(s, "apsim_defaults", None) or {}):
+        return float(s.soil_cn_ratio)
+    v = (getattr(s, "apsim_defaults", None) or {}).get(key, DEFAULTS[key][0])
+    return [float(x) for x in v] if isinstance(v, (list, tuple)) else float(v)
+
+
 TRACE = {   # parameter -> (source, value rule)   shown in the UI and written next to every soil
     "BD": ("input_data", "SoilGrids bdod, crop-weighted median"),
     "LL15, DUL, SAT, KS": ("computed_by_PTF", "primary PTF of the soil's plan (see ptf_plan)"),
@@ -59,8 +105,8 @@ def _interp(x, xp, fp, log=False):
     return [float(v) for v in np.interp(x, xp, fp)]
 
 
-def airdry_factor(mid_cm):
-    return 0.5 if mid_cm < 15 else 0.8 if mid_cm < 30 else 1.0
+def airdry_factor(mid_cm, top=0.5, mid=0.8):
+    return top if mid_cm < 15 else mid if mid_cm < 30 else 1.0
 
 
 def safe_name(s: str) -> str:
@@ -76,10 +122,11 @@ def build_soil(prim: pd.DataFrame, plan: dict, meta: dict, s, template=None):
     thick = [float(10 * (b - t)) for t, b in zip(prim.top_cm, prim.bottom_cm)]
     mid = [(t + b) / 2 for t, b in zip(prim.top_cm, prim.bottom_cm)]
     p = checks.fix_physical(dict(BD=prim.bd, LL15=prim.LL15, DUL=prim.DUL, SAT=prim.SAT, KS=prim.KS), rep)
-    p["AirDry"] = [round(airdry_factor(m) * l, 3) for m, l in zip(mid, p["LL15"])]
+    p["AirDry"] = [round(airdry_factor(m, dflt(s, "AirDry_0_15"), dflt(s, "AirDry_15_30")) * l, 3)
+                   for m, l in zip(mid, p["LL15"])]
     p["Thickness"] = thick
-    kl = [round(x, 3) for x in _interp(mid, EX_MID, EX_KL)]
-    xf = [1.0] * len(mid)
+    kl = [round(x, 3) for x in _interp(mid, EX_MID, dflt(s, "KL"))]
+    xf = [dflt(s, "XF")] * len(mid)
     n = len(mid)
     col = lambda k, nd, f=1.0, default=None: [round(float(v) * f, nd) if np.isfinite(v) else default
                                               for v in prim[k]] if k in prim else [default] * n
@@ -114,21 +161,27 @@ def build_soil(prim: pd.DataFrame, plan: dict, meta: dict, s, template=None):
                 ch["Children"].append(sc)
         elif t == "Models.WaterModel.WaterBalance":
             ch.update(SummerDate="1-Nov" if south else "1-May", WinterDate="1-Apr" if south else "1-Oct",
-                      SWCON=[0.3] * n)
+                      SWCON=[dflt(s, "SWCON")] * n,
+                      **{k: dflt(s, k) for k in ("CN2Bare", "CNRed", "CNCov", "Salb", "SummerU", "WinterU",
+                                                 "SummerCona", "WinterCona", "DiffusConst", "DiffusSlope")})
         elif t == "Models.Soils.Organic":
-            ch.update(Carbon=col("oc_pct", 3), SoilCNRatio=[s.soil_cn_ratio] * n,
-                      FBiom=[round(x, 3) for x in _interp(mid, EX_MID, EX_FBIOM)],
-                      FInert=[round(x, 3) for x in _interp(mid, EX_MID, EX_FINERT)],
-                      FOM=[round(x, 1) for x in _interp(mid, EX_MID, EX_FOM, log=True)])
+            ch.update(Carbon=col("oc_pct", 3), SoilCNRatio=[dflt(s, "SoilCNRatio")] * n,
+                      FOMCNRatio=dflt(s, "FOMCNRatio"),
+                      FBiom=[round(x, 3) for x in _interp(mid, EX_MID, dflt(s, "FBiom"))],
+                      FInert=[round(x, 3) for x in _interp(mid, EX_MID, dflt(s, "FInert"))],
+                      FOM=[round(x, 1) for x in _interp(mid, EX_MID, dflt(s, "FOM"), log=True)])
         elif t == "Models.Soils.Chemical":
             ch.update(PH=col("ph", 2, default=7.0))
             if "CEC" in ch and "cec" in prim:
                 ch["CEC"] = col("cec", 1)
         elif t == "Models.Soils.Water":
-            ch.update(InitialValues=p["DUL"], RelativeTo="LL15", FilledFromTop=False,
-                      InitialPAWmm=round(sum((d - l) * th for d, l, th in zip(p["DUL"], p["LL15"], thick)), 1))
+            f = dflt(s, "InitialWater")
+            ini = [round(l + f * (d - l), 4) for d, l in zip(p["DUL"], p["LL15"])]
+            ch.update(InitialValues=ini, RelativeTo="LL15", FilledFromTop=False,
+                      InitialPAWmm=round(sum((v - l) * th for v, l, th in zip(ini, p["LL15"], thick)), 1))
         elif t == "Models.Soils.Solute":
-            ch["InitialValues"] = [ch["InitialValues"][0]] * n
+            v = dflt(s, ch["Name"]) if ch.get("Name") in ("NO3", "NH4") else ch["InitialValues"][0]
+            ch["InitialValues"] = [v] * n
     checks.apsim_check(p, p["LL15"], kl, xf, rep)
     rows = []
     for i in range(n):
@@ -369,3 +422,106 @@ def weighted_yield(db_paths, weights: pd.DataFrame, yield_col="Yield") -> pd.Dat
                             n_soils=int(g.n_soils.sum()), n_subregions=len(g)))
         out = pd.concat([o.drop(columns=["parent_share"]), pd.DataFrame(par)], ignore_index=True)
     return out
+
+
+# ------------------------------------------------------------------ inputs of a generated simulation (tab "APSIM inputs")
+_SKIP = {"$type", "Name", "ResourceName", "Enabled", "ReadOnly", "Children", "Code", "CodeArray", "Script"}
+_DEDUCED = {   # node.field -> how it is obtained from the data
+    "Soil.Latitude": "crop-weighted centroid of the soil's 250 m pixels",
+    "Soil.Longitude": "crop-weighted centroid of the soil's 250 m pixels",
+    "Soil.SoilType": "USDA texture class 0-30 / 30-100 cm (SoilGrids)",
+    "Soil.Region": "region or cluster of the study", "Soil.Site": "region or cluster of the study",
+    "Soil.Country": "country of the PTF plan",
+    "Physical.Thickness": "APSIM layers (SoilGrids depths or layers_mm)",
+    "Physical.BD": "SoilGrids bdod, crop-weighted median",
+    "Physical.LL15": "pedotransfer function of the region (PTF plan)",
+    "Physical.DUL": "pedotransfer function of the region (PTF plan)",
+    "Physical.SAT": "pedotransfer function of the region (PTF plan)",
+    "Physical.KS": "pedotransfer function of the region (PTF plan)",
+    "Physical.AirDry": "calculated: LL15 x AirDry factor (default)",
+    "Physical.ParticleSizeClay": "SoilGrids clay", "Physical.ParticleSizeSand": "SoilGrids sand",
+    "Physical.ParticleSizeSilt": "SoilGrids silt", "Physical.Rocks": "SoilGrids cfvo / 100",
+    "SoilCrop.LL": "= LL15 of the PTF",
+    "SoilWater.SummerDate": "hemisphere of the soil", "SoilWater.WinterDate": "hemisphere of the soil",
+    "SoilWater.Thickness": "APSIM layers", "Organic.Thickness": "APSIM layers", "Chemical.Thickness": "APSIM layers",
+    "Water.Thickness": "APSIM layers", "Solute.Thickness": "APSIM layers",
+    "Organic.Carbon": "SoilGrids soc / 10 (0-30 cm mixed if ploughed)",
+    "Chemical.PH": "SoilGrids phh2o", "Chemical.CEC": "SoilGrids cec",
+    "Water.InitialValues": "calculated: LL15 + InitialWater x (DUL - LL15)",
+    "Water.InitialPAWmm": "calculated from the initial water",
+    "Clock.Start": "simulation period (weather, sim_start)", "Clock.End": "simulation period (weather, sim_end)",
+    "Weather.FileName": "NASA POWER daily weather at the region's crop-weighted centroid",
+    "Manager.StartDate": "sowing window from the climate zone (coldest month, .met)",
+    "Manager.EndDate": "sowing window from the climate zone (coldest month, .met)",
+    "Manager.CultivarName": "cultivar from the climate zone",
+}
+_DEFAULT_BY_FIELD = {v[2].split(".")[0] + "." + v[2].split(".")[1]: k for k, v in DEFAULTS.items()}
+
+
+def _short(v):
+    if isinstance(v, list):
+        vals = [round(x, 4) if isinstance(x, float) else x for x in v]
+        return ", ".join(map(str, vals))
+    return v
+
+
+def simulation_inputs(apsimx: Path, sim_name: str, s) -> list[dict]:
+    """Every input value of one Simulation of a generated .apsimx, grouped 'deduced' (from the data) or 'default'
+    (a default of the soil builder, editable, or a fixed value of the template)."""
+    doc = json.loads(Path(apsimx).read_text(encoding="utf-8-sig"))
+    sim = next((c for c in _sims(doc) if c["Name"] == sim_name), None)
+    if sim is None:
+        raise ValueError(f"simulation '{sim_name}' not in {Path(apsimx).name}")
+    mg_by_param = {v[1]: k for k, v in MGMT_DEFAULTS.items()}
+    rows = []
+
+    def node_kind(n):
+        t = n.get("$type", "").split(",")[0].split(".")[-1]
+        if t == "WaterBalance":
+            return "SoilWater"
+        return t
+
+    def walk(n, path):
+        kind = node_kind(n)
+        here = f"{path}/{n.get('Name')}" if path else n.get("Name")
+        if kind == "Manager":
+            for p in n.get("Parameters", []):
+                key = f"Manager.{p['Key']}"
+                if p["Key"] in mg_by_param:
+                    rows.append(dict(group="default", node=here, parameter=p["Key"], value=p["Value"],
+                                     unit=MGMT_DEFAULTS[mg_by_param[p["Key"]]][0], setting=mg_by_param[p["Key"]],
+                                     source=MGMT_DEFAULTS[mg_by_param[p["Key"]]][2]))
+                elif key in _DEDUCED and getattr(s, {"StartDate": "sow_start", "EndDate": "sow_end",
+                                                    "CultivarName": "cultivar"}[p["Key"]], "auto") == "auto":
+                    rows.append(dict(group="deduced", node=here, parameter=p["Key"], value=p["Value"], unit="",
+                                     source=_DEDUCED[key]))
+                else:
+                    rows.append(dict(group="default", node=here, parameter=p["Key"], value=p["Value"], unit="",
+                                     source="manager script of the template (or your setting)"))
+        elif kind not in ("Report", "Simulation", "Folder", "Summary", "DataStore", "Graph", "Series"):
+            for k, v in n.items():
+                if k in _SKIP or k.endswith("Metadata") or k.endswith("Units") or v is None or v == "NaN":
+                    continue
+                key0 = f"{kind}.{k}"
+                if isinstance(v, (dict, bool)) or (isinstance(v, str) and key0 not in _DEDUCED) or v == "" \
+                        or k in ("RecordNumber", "YearOfSampling", "ApsoilNumber"):
+                    continue                     # descriptive text: not a model input
+                key = f"{'Solute' if kind == 'Solute' and k == 'Thickness' else kind}.{k}"
+                dkey = DEFAULTS.get(n.get("Name")) and n.get("Name") if kind == "Solute" and k == "InitialValues" \
+                    else _DEFAULT_BY_FIELD.get(key)
+                if key in _DEDUCED and not (kind == "Solute" and k == "InitialValues"):
+                    rows.append(dict(group="deduced", node=here, parameter=k, value=_short(v), unit="",
+                                     source=_DEDUCED[key]))
+                elif dkey:
+                    rows.append(dict(group="default", node=here, parameter=k, value=_short(v),
+                                     unit=DEFAULTS[dkey][1], setting=f"apsim_defaults.{dkey}",
+                                     source=DEFAULTS[dkey][3]))
+                elif isinstance(v, (int, float, str, list)) and kind != "Simulation":
+                    rows.append(dict(group="default", node=here, parameter=k, value=_short(v), unit="",
+                                     source="fixed by the APSIM template"))
+        for c in n.get("Children", []):
+            walk(c, here)
+
+    for c in sim.get("Children", []):
+        walk(c, "")
+    return rows

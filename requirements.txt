@@ -12,3 +12,4 @@ uvicorn>=0.27
 python-multipart>=0.0.9   # file uploads in the web app
 rosetta-soil>=0.1    # Rosetta3 PTF (optional: skipped if missing)
 # optional: R + package euptf2 for euptfv2 (Europe 1st choice); pytest + httpx for the tests
+matplotlib

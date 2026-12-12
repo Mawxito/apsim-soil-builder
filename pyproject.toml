@@ -5,7 +5,7 @@ description = "SoilGrids -> regional PTF -> APSIM NG Soil nodes, anywhere in the
 requires-python = ">=3.10"
 license = { text = "MIT" }
 dependencies = ["numpy", "pandas", "rasterio", "geopandas", "pyogrio", "shapely", "pyproj", "requests",
-                "openpyxl", "fastapi", "uvicorn", "python-multipart", "rosetta-soil"]
+                "openpyxl", "fastapi", "uvicorn", "python-multipart", "rosetta-soil", "matplotlib"]
 
 [project.scripts]
 soilbuilder = "soilbuilder.cli:main"

@@ -234,3 +234,39 @@ def _fetch_rpg_apicarto(geom4326, codes, out_path, year="latest", prog=None, why
         return dict(source="IGN API Carto RPG v2", year=y, codes=codes, parcels=int(len(gdf)),
                     requests=len(jobs), path=str(out_path))
     raise RuntimeError(f"RPG unavailable (WFS: {why}; API Carto: {last_err})")
+
+
+# ------------------------------------------------------------------ administrative units, whole world
+GEOBOUNDARIES = "https://www.geoboundaries.org/api/current/gbOpen/{iso3}/ADM{level}/"
+ADMIN_LEVELS = {1: "Regions / states / provinces (ADM1)", 2: "Departments / counties / districts (ADM2)",
+                3: "Sub-districts (ADM3)"}
+CACHE = Path.home() / ".cache" / "soilbuilder" / "geoboundaries"
+
+
+def admin_units(country: str, level: int = 1):
+    """GeoDataFrame (name, geometry lon/lat) of a country's administrative units from geoBoundaries (open,
+    CC-BY 4.0, whole world; France ADM1 = régions, ADM2 = départements). Cached on disk after the first call."""
+    import geopandas as gpd
+    import requests
+    g = countries()
+    row = g[g.iso == country.upper()]
+    if row.empty:
+        raise ValueError(f"unknown country '{country}'")
+    iso3 = row.iso3.iloc[0]
+    f = CACHE / f"{iso3}_ADM{int(level)}.geojson"
+    if not f.exists():
+        meta = requests.get(GEOBOUNDARIES.format(iso3=iso3, level=int(level)), timeout=60)
+        if meta.status_code != 200:
+            raise ValueError(f"no ADM{level} boundaries for {row.NAME.iloc[0]} on geoBoundaries")
+        js = meta.json()
+        js = js[0] if isinstance(js, list) else js
+        url = js.get("simplifiedGeometryGeoJSON") or js["gjDownloadURL"]
+        r = requests.get(url, timeout=300)
+        r.raise_for_status()
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(r.content)
+    a = gpd.read_file(f).to_crs(4326)
+    name = next(c for c in ("shapeName", "name", "NAME") if c in a)
+    a = a.rename(columns={name: "name"})[["name", "geometry"]]
+    a["geometry"] = a.geometry.make_valid()
+    return a.dissolve("name", as_index=False).sort_values("name").reset_index(drop=True)

@@ -106,6 +106,7 @@ class Settings:
     dominant_only: bool = False             # one simulation per region (dominant soil) instead of one per soil
     apsim_version_note: str = "APSIM NG 2025.11.7927 (vercye_ops validated version)"
     soil_cn_ratio: float = 12.0
+    apsim_defaults: dict = field(default_factory=dict)   # overrides of apsim.DEFAULTS (tab "Defaults")
 
     def update(self, values: dict[str, Any]) -> "Settings":
         known = {f.name: f for f in fields(self)}

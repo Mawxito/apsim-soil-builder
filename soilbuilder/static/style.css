@@ -115,3 +115,15 @@ a.primary{display:block;margin-top:8px;height:36px;line-height:36px;text-align:c
 .laichart .obs{fill:#c8553d}
 .laichart .obsr{stroke:#c8553d;opacity:.45}
 #maskBtn,#clusterBtn{width:100%;margin:2px 0 8px}
+
+#maskFig,#clusterFig,#admUse{width:100%;margin:0 0 8px}
+#admBox select,#admBox input{width:100%;margin:2px 0 6px}
+.layctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line,#ddd)}
+.maskonly .leaflet-tile-pane{opacity:0}
+.grp{margin:14px 0 6px;display:flex;gap:8px;align-items:baseline}
+.grp .tag{font-size:11px}
+table.inputs td.v{font-family:ui-monospace,monospace;font-size:11.5px;max-width:420px;white-space:normal;word-break:break-word}
+table.defs input{width:100%;font-family:ui-monospace,monospace;font-size:12px}
+tr.changed td{background:color-mix(in srgb,var(--accent,#3f7d4e) 10%,transparent)}
+.laidl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 10px}
+table.defs td:nth-child(3){min-width:300px}

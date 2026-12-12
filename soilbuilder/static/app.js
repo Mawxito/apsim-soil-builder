@@ -42,7 +42,12 @@ sgCtl.onAdd = () => {
   d.innerHTML = `<label><input type="checkbox" id="sgOn"> SoilGrids</label>
     <select id="sgProp">${["clay", "sand", "silt", "soc", "bdod", "phh2o", "cec", "cfvo", "nitrogen"].map(p => `<option>${p}</option>`).join("")}</select>
     <select id="sgDepth">${["0-5cm", "5-15cm", "15-30cm", "30-60cm", "60-100cm", "100-200cm"].map(p => `<option>${p}</option>`).join("")}</select>
-    <label><input type="checkbox" id="sgGrid"> 250 m grid</label><span id="sgHint" class="hint"></span>`;
+    <label><input type="checkbox" id="sgGrid"> 250 m grid</label><span id="sgHint" class="hint"></span>
+    <div class="layctl"><label><input type="checkbox" id="lyMask" checked> Mask</label>
+    <label><input type="checkbox" id="lyClusters" checked> Clusters</label>
+    <label><input type="checkbox" id="lyRegions" checked> Regions</label>
+    <label><input type="checkbox" id="lySoils" checked> Soils</label>
+    <label title="hide the background map and every other layer"><input type="checkbox" id="lyOnly"> Mask only</label></div>`;
   L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d);
   return d;
 };
@@ -71,14 +76,28 @@ $("#mapKeyBtn").onclick = () => {
   const i = $("#mapKey"); i.hidden = !i.hidden; i.value = mapKey(); if (!i.hidden) i.focus();
 };
 $("#mapKey").onchange = e => { localStorage.setItem("mapKey", e.target.value.trim()); e.target.hidden = true; setBase(); };
-const SUBCOL = ["#c8553d", "#2f6690", "#e0a458", "#588157", "#8e5572", "#3a7ca5", "#bc6c25", "#6d597a", "#81b29a", "#d4a373"];
+const SUBCOL = ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#D55E00", "#56B4E9", "#F0E442", "#7F3C8D", "#11A579", "#3969AC", "#F2B701", "#E73F74"];
 const subColor = name => { const all = (S.study?.results?.subregions || []).map(x => x.region); return SUBCOL[Math.max(0, all.indexOf(name)) % SUBCOL.length] };
 const cropStyle = f => ({ color: "#3f7d4e", weight: 0, fillOpacity: Math.min(.85, .15 + .8 * f.properties.share) });
-const layers = { crop: L.geoJSON(null, { style: cropStyle,
+const cropOnlyStyle = f => ({ color: "#1b5e20", weight: 0, fillOpacity: Math.min(1, .35 + .65 * f.properties.share) });
+const layers = { crop: L.geoJSON(null, { style: f => cropStyle(f),
     onEachFeature: (f, l) => l.bindTooltip(`${fmt(f.properties.crop_ha, 1)} ha of crop · ${fmt(100 * f.properties.share, 0)} % of the 250 m cell`, { sticky: true }) }).addTo(map),
-  subs: L.geoJSON(null, { style: f => ({ color: subColor(f.properties.region), weight: 0, fillOpacity: .55 }),
+  subs: L.geoJSON(null, { style: f => ({ color: subColor(f.properties.region), weight: 0, fillOpacity: .85 }),
     onEachFeature: (f, l) => l.bindTooltip(`${esc(f.properties.region)} · ${fmt(f.properties.crop_ha, 0)} ha`, { sticky: true }) }).addTo(map),
   regions: L.geoJSON(null).addTo(map), pts: L.layerGroup().addTo(map), soils: L.layerGroup().addTo(map), draft: L.layerGroup().addTo(map) };
+function layerVis() {
+  const only = $("#lyOnly").checked;
+  const show = (l, on) => on ? (map.hasLayer(l) || l.addTo(map)) : map.removeLayer(l);
+  show(layers.crop, $("#lyMask").checked || only);
+  show(layers.subs, $("#lyClusters").checked && !only);
+  show(layers.regions, $("#lyRegions").checked && !only);
+  show(layers.soils, $("#lySoils").checked && !only);
+  show(layers.pts, !only);
+  map.getContainer().classList.toggle("maskonly", only);
+  if (SG.wms) SG.wms.setOpacity(only ? 0 : .65);
+  layers.crop.setStyle(only ? cropOnlyStyle : cropStyle);
+}
+["#lyMask", "#lyClusters", "#lyRegions", "#lySoils", "#lyOnly"].forEach(q => $(q).onchange = layerVis);
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 function setTheme(t) {
   document.documentElement.dataset.theme = t; localStorage.setItem("theme", t);
@@ -218,6 +237,35 @@ $$("[data-k]").forEach(el => el.onchange = async () => {
   try { await api(`/api/studies/${S.sid}/settings`, { method: "POST", body: { [el.dataset.k]: v } });
     if (["country", "crop_type", "continent"].includes(el.dataset.k)) { S.study.settings[el.dataset.k] = v; srcInfo() } } catch (e) { toast(e.message) } });
 
+/* administrative units (geoBoundaries) */
+$("#admLevel").onchange = async e => {
+  const lv = e.target.value, c = $("#country").value;
+  $("#admBox").classList.toggle("hidden", !lv);
+  if (!lv) return;
+  if (!c) { toast("Choose a country first."); e.target.value = ""; $("#admBox").classList.add("hidden"); return }
+  $("#admList").innerHTML = `<option disabled>loading…</option>`;
+  try { S.adm = await api(`/api/admin?country=${c}&level=${lv}`); admFill() }
+  catch (err) { $("#admList").innerHTML = ""; toast(err.message) } };
+function admFill() {
+  const f = $("#admFilter").value.trim().toLowerCase();
+  $("#admList").innerHTML = (S.adm || []).filter(a => !f || a.name.toLowerCase().includes(f))
+    .map(a => `<option value="${esc(a.name)}">${esc(a.name)}</option>`).join("");
+}
+$("#admFilter").oninput = admFill;
+$("#admList").onchange = () => { const a = (S.adm || []).filter(x => [...$("#admList").selectedOptions].some(o => o.value === x.name));
+  if (a.length) fitBox([Math.min(...a.map(x => x.bbox[0])), Math.min(...a.map(x => x.bbox[1])), Math.max(...a.map(x => x.bbox[2])), Math.max(...a.map(x => x.bbox[3]))]) };
+$("#admUse").onclick = async () => {
+  const names = [...$("#admList").selectedOptions].map(o => o.value);
+  if (!names.length) return toast("Select at least one unit.");
+  try { await api(`/api/studies/${S.sid}/regions/admin`, { method: "POST", body: { country: $("#country").value, level: +$("#admLevel").value, names } });
+    toast(`Area: ${names.join(", ")}`); setMode("file"); load(true) } catch (e) { toast(e.message) } };
+$("#country").addEventListener("change", () => { $("#admLevel").value = ""; $("#admBox").classList.add("hidden") });
+
+/* figures */
+const openFig = what => window.open(`/api/studies/${S.sid}/figure/${what}?t=${Date.now()}`, "_blank");
+$("#maskFig").onclick = () => S.study.results?.crop ? openFig("mask.png") : toast("Generate the crop mask first.");
+$("#clusterFig").onclick = () => S.study.results?.subregions ? openFig("clusters.png") : toast("Generate the clusters first.");
+
 /* place, crop, mask source */
 const fitBox = b => map.fitBounds([[b[1], b[0]], [b[3], b[2]]]);
 function placeOpts(cont) {
@@ -238,7 +286,7 @@ async function srcInfo() {
       ` · APSIM crop ${esc(r.crop.apsim)}` } catch (e) { $("#srcInfo").textContent = "" } }
 async function cropCells() {
   const gj = await api(`/api/studies/${S.sid}/cropcells`).catch(() => null);
-  layers.crop.clearLayers(); if (gj && gj.features.length) layers.crop.addData(gj);
+  layers.crop.clearLayers(); if (gj && gj.features.length) layers.crop.addData(gj); layerVis();
   if (S.fitCrop && gj && gj.features.length) { S.fitCrop = false; map.fitBounds(layers.crop.getBounds(), { padding: [20, 20] }) }
   const r = S.study.results?.crop;
   if (r) $("#maskInfo").innerHTML = r.map(c => `${esc(c.region)}: <b>${fmt(c.crop_ha_soilgrid ?? c.crop_ha, 0)}</b> ha` +
@@ -296,7 +344,9 @@ function render() {
   }
   const out = $("#out");
   if (S.tab === "ranking") return out.innerHTML = rankingHtml();
-  if (S.tab === "lai") return out.innerHTML = laiHtml();
+  if (S.tab === "lai") { out.innerHTML = laiHtml(); return laiBind() }
+  if (S.tab === "inputs") return inputsTab(out);
+  if (S.tab === "defaults") return defaultsTab(out);
   if (!r.soils) return out.innerHTML = `<p class="empty">No results yet. Choose an area, then <b>Build soils</b>.</p>`;
   out.innerHTML = { soils: soilsHtml, profile: profileHtml, ptf: ptfHtml, checks: checksHtml, files: filesHtml }[S.tab]();
   $$("tr[data-soil]", out).forEach(tr => tr.onclick = () => { S.soil = tr.dataset.soil; S.tab = "profile"; syncTabs(); render() });
@@ -327,12 +377,56 @@ function laiHtml() {
     Sentinel-2 scene of the simulation period over the crop pixels of each region (or cluster). Then run the .apsimx in APSIM and
     load its <b>.db</b> with <b>Compare with APSIM output</b>.</p>`;
   const regs = [...new Set(O.map(o => o.region))];
-  return `<p class="hint">Points: Sentinel-2 median LAI of the crop pixels (bar: p25–p75), SNAP / LEAF network as in vercye.
+  const d0 = O.map(o => o.date).sort()[0], d1 = O.map(o => o.date).sort().slice(-1)[0];
+  const bar = `<div class="laidl"><b>Download</b><select id="laiReg">${regs.map(r => `<option>${esc(r)}</option>`).join("")}</select>
+    <input id="laiFrom" type="date" value="${d0}"> → <input id="laiTo" type="date" value="${d1}">
+    <select id="laiMode"><option value="overlay">overlaid, one chart</option><option value="side">side by side</option><option value="zip">each chart apart (.zip)</option></select>
+    <button id="laiDl" class="ghost small">Download PNG</button></div>`;
+  return bar + `<p class="hint">Points: Sentinel-2 median LAI of the crop pixels (bar: p25–p75), SNAP / LEAF network as in vercye.
     Line: simulated LAI (APSIM, soils weighted).</p>` + regs.map(reg => {
     const o = O.filter(x => x.region === reg), s = Sm.filter(x => x.region === reg), m = M.find(x => x.region === reg);
     return `<h2 style="margin-top:14px">${esc(reg)}</h2>${m ? `<p class="hint">${m.n_dates} dates · RMSE ${fmt(m.rmse, 2)} · bias ${fmt(m.bias, 2)}${m.r != null ? " · r " + fmt(m.r, 2) : ""} · peak obs ${fmt(m.obs_peak, 1)} / sim ${fmt(m.sim_peak, 1)}</p>` : ""}${laiSvg(o, s)}`;
   }).join("");
 }
+function laiBind() {
+  const b = $("#laiDl"); if (!b) return;
+  b.onclick = () => { const m = $("#laiMode").value, q = `region=${encodeURIComponent($("#laiReg").value)}&start=${$("#laiFrom").value}&end=${$("#laiTo").value}`;
+    window.open(`/api/studies/${S.sid}/figure/${m === "zip" ? "lai.zip" : "lai.png"}?${q}&mode=${m === "zip" ? "overlay" : m}`, "_blank") };
+}
+
+/* APSIM inputs: deduced from the data vs defaults */
+async function inputsTab(out) {
+  out.innerHTML = `<p class="hint">Loading…</p>`;
+  let r; try { r = await api(`/api/studies/${S.sid}/inputs${S.inSim ? `?simulation=${encodeURIComponent(S.inSim)}` : ""}`) }
+  catch (e) { return out.innerHTML = `<p class="empty">${esc(e.message)}</p>` }
+  const tbl = (g, title, note) => { const rows = r.rows.filter(x => x.group === g);
+    return `<div class="grp"><h2>${title}</h2><span class="tag ${g === "deduced" ? "ok" : "warn"}">${rows.length}</span><span class="hint">${note}</span></div>
+    <table class="inputs"><thead><tr><th>Node</th><th>Parameter</th><th>Value</th><th>Unit</th><th>${g === "deduced" ? "Deduced / calculated from" : "Default"}</th></tr></thead><tbody>
+    ${rows.map(x => `<tr><td class="muted">${esc(x.node)}</td><td><b>${esc(x.parameter)}</b></td><td class="v">${esc(String(x.value))}</td><td>${esc(x.unit || "")}</td>
+      <td>${esc(x.source)}${x.setting ? ` <a href="#" data-def="${esc(x.setting.replace("apsim_defaults.", ""))}">edit</a>` : ""}</td></tr>`).join("")}</tbody></table>` };
+  out.innerHTML = `<p>Simulation <select id="inSim">${r.simulations.map(n => `<option ${n === r.simulation ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>
+    <span class="hint">every input value of the generated .apsimx</span></p>` +
+    tbl("deduced", "Deduced or calculated from the data", "SoilGrids, PTF, crop mask, weather, climate") +
+    tbl("default", "Defaults", "values not taken from the data: editable in the Defaults tab when marked “edit”, else fixed by the APSIM template");
+  $("#inSim").onchange = e => { S.inSim = e.target.value; inputsTab(out) };
+  $$("[data-def]", out).forEach(a => a.onclick = ev => { ev.preventDefault(); S.defFocus = a.dataset.def; S.tab = "defaults"; syncTabs(); render() });
+}
+async function defaultsTab(out) {
+  const d = await api(`/api/studies/${S.sid}/defaults`);
+  const val = v => Array.isArray(v) ? v.join(", ") : v;
+  const tbl = (kind, title) => `<h2 style="margin-top:14px">${title}</h2><table class="defs"><thead><tr><th>Parameter</th><th>APSIM</th><th style="width:34%">Value</th><th>Unit</th><th>Default</th><th>What it is</th></tr></thead><tbody>
+    ${d.filter(x => x.kind === kind).map(x => `<tr class="${x.changed ? "changed" : ""}"><td><b>${esc(x.key)}</b></td><td class="muted">${esc(x.field)}</td>
+      <td><input data-dk="${esc(x.key)}" value="${esc(String(val(x.value)))}"></td><td>${esc(x.unit)}</td><td class="muted">${esc(String(val(x.default)))}</td><td>${esc(x.help)}</td></tr>`).join("")}</tbody></table>`;
+  out.innerHTML = `<p class="hint">Values the soil builder does not take from the data. Change one and press Enter; then <b>Build soils</b> again to write them into the .apsimx.
+    Depth profiles: 7 values at 7.5, 22.5, 45, 75, 105, 135, 165 cm (interpolated on the APSIM layers).</p>
+    <p><button id="defReset" class="ghost small">Reset all to defaults</button></p>` + tbl("soil", "Soil") + tbl("management", "Management (sowing, fertiliser)");
+  $$("[data-dk]", out).forEach(i => i.onchange = async () => {
+    try { await api(`/api/studies/${S.sid}/defaults`, { method: "POST", body: { values: { [i.dataset.dk]: i.value } } }); toast(`${i.dataset.dk} saved: Build soils to apply.`); defaultsTab(out) }
+    catch (e) { toast(e.message) } });
+  $("#defReset").onclick = async () => { await api(`/api/studies/${S.sid}/defaults`, { method: "POST", body: { reset: true } }); toast("Defaults restored."); defaultsTab(out) };
+  if (S.defFocus) { const i = $(`[data-dk="${S.defFocus}"]`, out); if (i) { i.focus(); i.scrollIntoView({ block: "center" }) } S.defFocus = null }
+}
+
 function laiSvg(o, s) {
   const W = 760, H = 220, P = { l: 34, r: 8, t: 8, b: 22 };
   const t = d => new Date(d).getTime(), all = [...o.map(x => t(x.date)), ...s.map(x => t(x.date))];

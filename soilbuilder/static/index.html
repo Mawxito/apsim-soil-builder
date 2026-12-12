@@ -28,6 +28,13 @@
       <h2><span>1</span>Place &amp; crop</h2>
       <div class="row"><label>Continent</label><select id="continent" data-k="continent"></select></div>
       <div class="row"><label>Country</label><select id="country" data-k="country"></select></div>
+      <div class="row"><label>Admin units</label><select id="admLevel"><option value="">–</option><option value="1">regions / states (ADM1)</option><option value="2">departments / counties (ADM2)</option><option value="3">districts (ADM3)</option></select></div>
+      <div id="admBox" class="hidden">
+        <input id="admFilter" placeholder="filter, e.g. Alsace, Jura, Doubs">
+        <select id="admList" multiple size="6"></select>
+        <button id="admUse" class="ghost">Use the selected unit(s) as the area</button>
+        <p class="hint">Ctrl / ⌘ + click to select several. Boundaries: geoBoundaries (whole world).</p>
+      </div>
       <div class="row"><label>Crop</label><select id="cropType" data-k="crop_type"></select></div>
       <p id="srcInfo" class="hint"></p>
     </section>
@@ -59,6 +66,7 @@
     <section data-step="2">
       <h2><span>3</span>Crop mask</h2>
       <button id="maskBtn" class="ghost">Generate crop mask</button>
+      <button id="maskFig" class="ghost">Mask figure (PNG)</button>
       <div id="maskInfo" class="info"></div>
       <details class="small"><summary>Use my own mask instead</summary>
         <div class="row"><label>Path</label><input id="maskPath" placeholder="mask.tif or parcels .gpkg/.shp"></div>
@@ -70,6 +78,7 @@
       <h2><span>4</span>Soil clusters</h2>
       <div class="row"><label>Clusters (k)</label><input data-k="subregion_k" type="number" min="1" max="12"></div>
       <button id="clusterBtn" class="ghost">Generate clusters</button>
+      <button id="clusterFig" class="ghost">Clusters figure (PNG)</button>
       <div class="row"><label>Build with</label>
         <select data-k="subregions"><option value="none">my regions as they are</option><option value="clusters">the clusters</option></select></div>
       <div id="clusterInfo" class="info"></div>
@@ -105,6 +114,7 @@
         <button data-t="soils" class="on">Soils</button><button data-t="profile">Profile</button>
         <button data-t="ptf">PTF</button><button data-t="checks">Checks</button><button data-t="files">Files</button>
         <button data-t="lai">LAI</button><button data-t="ranking">Ranking</button>
+        <button data-t="inputs">APSIM inputs</button><button data-t="defaults">Defaults</button>
       </nav>
       <div id="out" class="out"><p class="empty">No results yet.</p></div>
     </div>
