@@ -454,6 +454,39 @@ function laiBind() {
     window.open(`/api/studies/${S.sid}/figure/${m === "zip" ? "lai.zip" : m === "csv" ? "lai.csv" : "lai.png"}?${q}&mode=${["zip", "csv"].includes(m) ? "overlay" : m}`, "_blank") });
 }
 
+/* APSIM inputs: deduced from the data vs defaults */
+async function inputsTab(out) {
+  out.innerHTML = `<p class="hint">Loading…</p>`;
+  let r; try { r = await api(`/api/studies/${S.sid}/inputs${S.inSim ? `?simulation=${encodeURIComponent(S.inSim)}` : ""}`) }
+  catch (e) { return out.innerHTML = `<p class="empty">${esc(e.message)}</p>` }
+  const tbl = (g, title, note) => { const rows = r.rows.filter(x => x.group === g);
+    return `<div class="grp"><h2>${title}</h2><span class="tag ${g === "deduced" ? "ok" : "warn"}">${rows.length}</span><span class="hint">${note}</span></div>
+    <table class="inputs"><thead><tr><th>Node</th><th>Parameter</th><th>Value</th><th>Unit</th><th>${g === "deduced" ? "Deduced / calculated from" : "Default"}</th></tr></thead><tbody>
+    ${rows.map(x => `<tr><td class="muted">${esc(x.node)}</td><td><b>${esc(x.parameter)}</b></td><td class="v">${esc(String(x.value))}</td><td>${esc(x.unit || "")}</td>
+      <td>${esc(x.source)}${x.setting ? ` <a href="#" data-def="${esc(x.setting.replace("apsim_defaults.", ""))}">edit</a>` : ""}</td></tr>`).join("")}</tbody></table>` };
+  out.innerHTML = `<p>Simulation <select id="inSim">${r.simulations.map(n => `<option ${n === r.simulation ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>
+    <span class="hint">every input value of the generated .apsimx</span></p>` +
+    tbl("deduced", "Deduced or calculated from the data", "SoilGrids, PTF, crop mask, weather, climate") +
+    tbl("default", "Defaults", "values not taken from the data: editable in the Defaults tab when marked “edit”, else fixed by the APSIM template");
+  $("#inSim").onchange = e => { S.inSim = e.target.value; inputsTab(out) };
+  $$("[data-def]", out).forEach(a => a.onclick = ev => { ev.preventDefault(); S.defFocus = a.dataset.def; S.tab = "defaults"; syncTabs(); render() });
+}
+async function defaultsTab(out) {
+  const d = await api(`/api/studies/${S.sid}/defaults`);
+  const val = v => Array.isArray(v) ? v.join(", ") : v;
+  const tbl = (kind, title) => `<h2 style="margin-top:14px">${title}</h2><table class="defs"><thead><tr><th>Parameter</th><th>APSIM</th><th style="width:34%">Value</th><th>Unit</th><th>Default</th><th>What it is</th></tr></thead><tbody>
+    ${d.filter(x => x.kind === kind).map(x => `<tr class="${x.changed ? "changed" : ""}"><td><b>${esc(x.key)}</b></td><td class="muted">${esc(x.field)}</td>
+      <td><input data-dk="${esc(x.key)}" value="${esc(String(val(x.value)))}"></td><td>${esc(x.unit)}</td><td class="muted">${esc(String(val(x.default)))}</td><td>${esc(x.help)}</td></tr>`).join("")}</tbody></table>`;
+  out.innerHTML = `<p class="hint">Values the soil builder does not take from the data. Change one and press Enter; then <b>Build soils</b> again to write them into the .apsimx.
+    Depth profiles: 7 values at 7.5, 22.5, 45, 75, 105, 135, 165 cm (interpolated on the APSIM layers).</p>
+    <p><button id="defReset" class="ghost small">Reset all to defaults</button></p>` + tbl("soil", "Soil") + tbl("management", "Management (sowing, fertiliser)");
+  $$("[data-dk]", out).forEach(i => i.onchange = async () => {
+    try { await api(`/api/studies/${S.sid}/defaults`, { method: "POST", body: { values: { [i.dataset.dk]: i.value } } }); toast(`${i.dataset.dk} saved: Build soils to apply.`); defaultsTab(out) }
+    catch (e) { toast(e.message) } });
+  $("#defReset").onclick = async () => { await api(`/api/studies/${S.sid}/defaults`, { method: "POST", body: { reset: true } }); toast("Defaults restored."); defaultsTab(out) };
+  if (S.defFocus) { const i = $(`[data-dk="${S.defFocus}"]`, out); if (i) { i.focus(); i.scrollIntoView({ block: "center" }) } S.defFocus = null }
+}
+
 function laiSvg(o, s) {
   const W = 760, H = 220, P = { l: 34, r: 8, t: 8, b: 22 };
   const t = d => new Date(d).getTime(), all = [...o.map(x => t(x.date)), ...s.map(x => t(x.date))];
