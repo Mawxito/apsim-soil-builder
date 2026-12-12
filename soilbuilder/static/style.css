@@ -129,3 +129,16 @@ tr.changed td{background:color-mix(in srgb,var(--accent,#3f7d4e) 10%,transparent
 table.defs td:nth-child(3){min-width:300px}
 
 .laidl select,.laidl input,.laidl button{width:auto!important;flex:0 0 auto}
+
+/* Scrollbars: thin, theme-coloured, accent on hover */
+:root{--sb-thumb:color-mix(in srgb,var(--muted) 30%,transparent);--sb-hover:color-mix(in srgb,var(--muted) 55%,transparent)}
+aside,.out{scrollbar-gutter:stable}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--sb-thumb);border-radius:10px;border:3px solid transparent;background-clip:padding-box;min-height:40px}
+::-webkit-scrollbar-thumb:hover{background-color:var(--sb-hover)}
+::-webkit-scrollbar-thumb:active{background-color:var(--accent)}
+aside::-webkit-scrollbar-thumb:hover{background-color:var(--accent)}
+@supports not selector(::-webkit-scrollbar){
+  *{scrollbar-width:thin;scrollbar-color:var(--sb-thumb) transparent}
+}
