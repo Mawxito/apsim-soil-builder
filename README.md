@@ -66,6 +66,29 @@ their own, and it stays in their browser. Never put a key or token in this repos
 `docker build -t soilbuilder .` then `docker run -p 7860:7860 -v "$PWD/studies:/data/studies" soilbuilder`, and open
 http://127.0.0.1:7860 (the `-v` keeps the studies in `./studies`).
 
+## What to expect
+
+Results of the Alsace example (`examples/alsace`, 4 small agricultural regions, soft wheat): one line per
+retained soil with its crop area, weight in the region, PTF and plant-available water (PAW), then the profile of
+each soil (LL15, DUL, SAT with the PTF ensemble range) and why each PTF was chosen. The basemap is switched off
+in these screenshots ("Disable map"); in normal use the regions sit on a CARTO or OpenStreetMap map.
+
+![Soils of the Alsace example](docs/screenshots/app_soils.png)
+
+![Soil profile, night mode](docs/screenshots/app_profile_dark.png)
+
+**Example result.** A build writes, per region, a ready-to-run `.apsimx` (with its NASA POWER `.met`), the
+templates for vercye_ops and one APSIM NG Soil node per soil. The Alsace outputs are in
+[`examples/alsace`](examples/alsace): `apsimx/*_template.apsimx`, `apsim/soils.json`, and
+`apsim/apsim_layers.csv`, which holds the layers of every soil:
+
+| soil_id | layer | top–bottom (mm) | BD | LL15 | DUL | SAT | KS (mm/d) | Carbon % | clay % | PAW (mm) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| R1S1 | 1 | 0–50 | 1.28 | 0.161 | 0.353 | 0.454 | 199 | 2.16 | 29.4 | 9.6 |
+| R1S1 | 2 | 50–150 | 1.34 | 0.162 | 0.345 | 0.441 | 143 | 2.16 | 30.1 | 18.3 |
+
+To open the example in the app: copy `examples/alsace` into `studies/` and start the app.
+
 ## 1. The 12 steps, and where each lives
 
 ```mermaid
