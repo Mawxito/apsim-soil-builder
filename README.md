@@ -87,7 +87,8 @@ templates for vercye_ops and one APSIM NG Soil node per soil. The Alsace outputs
 | R1S1 | 1 | 0–50 | 1.28 | 0.161 | 0.353 | 0.454 | 199 | 2.16 | 29.4 | 9.6 |
 | R1S1 | 2 | 50–150 | 1.34 | 0.162 | 0.345 | 0.441 | 143 | 2.16 | 30.1 | 18.3 |
 
-To open the example in the app: copy `examples/alsace` into `studies/` and start the app.
+To open the example in the app: copy the folder `examples/alsace` into `studies/`, start the app and pick
+"Alsace (example)" in the study list at the top.
 
 ## 1. The 12 steps, and where each lives
 
