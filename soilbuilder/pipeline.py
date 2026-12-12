@@ -168,8 +168,8 @@ class Study:
             parent_of, lost_sel = {}, lost
             if s.subregions == "clusters":
                 say(4, "sub-regions (clusters)", 0)
-                px, subt = profiles.subregions(px, s.subregion_k, s.subregion_vars, s.subregion_horizons,
-                                               s.subregion_min_share)
+                fn = profiles.subregions_zone if s.subregion_scope == "zone" else profiles.subregions
+                px, subt = fn(px, s.subregion_k, s.subregion_vars, s.subregion_horizons, s.subregion_min_share)
                 subt.to_csv(self.p("subregions.csv"), index=False)
                 self.p("subregions.geojson").write_text(json.dumps(profiles.subregion_geojson(px, grid)))
                 parent_of = dict(zip(subt.region, subt.parent_region))
@@ -202,6 +202,8 @@ class Study:
                 [f"{p}_{b}" for b in ("0-30", "30-100") for p in ("clay", "sand", "silt") if f"{p}_{b}" in px]
             if parent_of:
                 keep_cols.insert(1, "parent_region")
+            if "cluster_no" in px:
+                keep_cols.insert(2, "cluster_no")
             px[keep_cols].to_csv(self.p("pixels.csv.gz"), index=False)
             sel.to_csv(self.p("soils_by_region.csv"), index=False)
             prof.to_csv(self.p("soil_profiles.csv"), index=False)

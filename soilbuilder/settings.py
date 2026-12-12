@@ -60,7 +60,9 @@ class Settings:
     max_soils: int = 5
     min_share: float = 0.05
     subregions: str = "none"                # "none" or "clusters": split each region into k-means sub-regions
-    subregion_k: int = 4                    #   number of sub-regions per region (before merging small ones)
+    subregion_k: int = 4                    #   number of soil clusters
+    subregion_scope: str = "zone"           #   "zone": k clusters over the whole mask (k colours on the map);
+                                            #   "region": k clusters inside each region
     subregion_vars: str = "clay,sand"       #   soil % used for the clusters: clay, sand, silt, soc, bdod
     subregion_horizons: str = "0-30,30-100" #   over which depths
     subregion_min_share: float = 0.05       #   a cluster with less of the region's crop is merged

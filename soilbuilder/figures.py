@@ -252,6 +252,16 @@ def clusters_figure(st, zoom_km: float = 5.0) -> bytes:
     a, tr, crs = _crop_grid(st)
     px = pd.read_csv(st.p("pixels.csv.gz"))
     sub = pd.read_csv(st.p("subregions.csv"))
+    if "cluster" in sub and "cluster_no" in px:     # k clusters over the whole zone: one row and colour each
+        px["region"] = "C" + px.cluster_no.astype(int).astype(str)
+        tot = float(px.crop_ha.sum())
+        rows = []
+        for c, g in px.groupby(px.cluster_no.astype(int)):
+            dom = g.groupby(g["usda_0-30"] + " / " + g["usda_30-100"]).crop_ha.sum().idxmax()
+            nreg = sub[sub.cluster == c].parent_region.nunique()
+            rows.append(dict(region=f"C{c}", crop_ha=float(g.crop_ha.sum()), parent_share=float(g.crop_ha.sum()) / tot,
+                             dominant_texture=dom + (f" · in {nreg} regions" if nreg > 1 else "")))
+        sub = pd.DataFrame(rows)
     names = list(sub.region)
     col = {n: cluster_color(i) for i, n in enumerate(names)}
     idx = np.full(a.shape, -1, int)

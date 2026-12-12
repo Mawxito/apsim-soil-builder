@@ -87,13 +87,26 @@ function clusterColor(i) {
     return Math.round(v * 255).toString(16).padStart(2, "0") };
   return "#" + f(h + 1 / 3) + f(h) + f(h - 1 / 3);
 }
-const subColor = name => { const all = (S.study?.results?.subregions || []).map(x => x.region); return clusterColor(Math.max(0, all.indexOf(name))) };
+// a sub-region takes the colour of its soil cluster (k colours over the zone), else its rank
+const subColor = name => { const all = S.study?.results?.subregions || []; const x = all.find(r => r.region === name);
+  return clusterColor(x && x.cluster ? x.cluster - 1 : Math.max(0, all.findIndex(r => r.region === name))) };
+const subKey = x => x.cluster ? "C" + x.cluster : x.region;   // what one checkbox hides
+// the sidebar list: one line per cluster (zone-wide k) or per sub-region
+function clusterRows(R) {
+  if (!R.length || !R[0].cluster) return R.map(x => ({ key: x.region, label: x.region, color: subColor(x.region),
+    text: x.texture || x.dominant_texture || "", share: x.parent_share ?? x.share ?? 0 }));
+  const tot = R.reduce((a, x) => a + x.crop_ha, 0), by = {};
+  R.forEach(x => { const b = by[x.cluster] ||= { key: "C" + x.cluster, label: "C" + x.cluster, color: clusterColor(x.cluster - 1), ha: 0, regs: 0, top: x, text: "" };
+    b.ha += x.crop_ha; b.regs++; if (x.crop_ha > b.top.crop_ha) b.top = x });
+  return Object.values(by).sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true })).map(b =>
+    ({ ...b, text: b.top.dominant_texture + (b.regs > 1 ? ` · ${b.regs} regions` : ""), share: tot ? b.ha / tot : 0 }));
+}
 const cropStyle = f => ({ color: "#3f7d4e", weight: 0, fillOpacity: Math.min(.85, .15 + .8 * f.properties.share) });
 const cropOnlyStyle = f => ({ color: "#1b5e20", weight: 0, fillOpacity: Math.min(1, .35 + .65 * f.properties.share) });
 const layers = { crop: L.geoJSON(null, { style: f => cropStyle(f),
     onEachFeature: (f, l) => l.bindTooltip(`${fmt(f.properties.crop_ha, 1)} ha of crop · ${fmt(100 * f.properties.share, 0)} % of the 250 m cell`, { sticky: true }) }).addTo(map),
   subs: L.geoJSON(null, { style: f => ({ color: subColor(f.properties.region), weight: 0,
-      fillOpacity: HIDDEN_SUBS.has(f.properties.region) ? 0 : .85 }),
+      fillOpacity: HIDDEN_SUBS.has(subKey(f.properties)) ? 0 : .85 }),
     onEachFeature: (f, l) => l.bindTooltip(`${esc(f.properties.region)} · ${fmt(f.properties.crop_ha, 0)} ha`, { sticky: true }) }).addTo(map),
   regions: L.geoJSON(null).addTo(map), pts: L.layerGroup().addTo(map), soils: L.layerGroup().addTo(map), draft: L.layerGroup().addTo(map) };
 function layerVis() {
@@ -194,9 +207,9 @@ async function load(fit) {
   $('[data-step="2"]').classList.toggle("done", !!(st.results && st.results.crop));
   $('[data-step="3"]').classList.toggle("done", !!(st.results && st.results.subregions));
   $("#clusterInfo").innerHTML = st.results?.subregions ? `<div class="subrow subhead"><span>Show on map</span>
-    <span><a href="#" data-subs="all">all</a> · <a href="#" data-subs="none">none</a></span></div>` + st.results.subregions.map(x =>
-    `<label class="subrow"><input type="checkbox" data-sub="${esc(x.region)}" ${HIDDEN_SUBS.has(x.region) ? "" : "checked"}>
-    <span class="swatch" style="background:${subColor(x.region)}"></span><span>${esc(x.region)} · ${esc(x.texture || x.dominant_texture || "")} · ${fmt(100 * (x.parent_share ?? x.share ?? 0), 0)} %</span></label>`).join("") : "";
+    <span><a href="#" data-subs="all">all</a> · <a href="#" data-subs="none">none</a></span></div>` + clusterRows(st.results.subregions).map(x =>
+    `<label class="subrow"><input type="checkbox" data-sub="${esc(x.key)}" ${HIDDEN_SUBS.has(x.key) ? "" : "checked"}>
+    <span class="swatch" style="background:${x.color}"></span><span>${esc(x.label)} · ${esc(x.text)} · ${fmt(100 * x.share, 0)} %</span></label>`).join("") : "";
   $('[data-step="4"]').classList.toggle("done", !!st.template_file);
   const hasSims = !!(st.results && (st.results.simulations || []).length);
   $("#simZip").classList.toggle("hidden", !hasSims);

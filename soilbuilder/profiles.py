@@ -162,6 +162,62 @@ def subregions(px, k=4, variables="clay,sand", horizons="0-30,30-100", min_share
     return px, pd.DataFrame(rows)
 
 
+def subregions_zone(px, k=4, variables="clay,sand", horizons="0-30,30-100", min_share=0.05, seed=0):
+    """k soil clusters over the WHOLE crop mask (all regions pooled): the map shows exactly k colours.
+    Crop-weighted k-means on the soil % (clay, sand ... over 0-30 and/or 30-100 cm), clusters numbered 1..k by
+    increasing topsoil clay. Each region is then cut by these clusters into sub-regions '<region>_C<i>'
+    (one simulation each); a piece holding less than min_share of its region's crop joins the nearest
+    cluster present in that region. Returns (px with region = sub-region, parent_region and cluster,
+    table of the sub-regions with their cluster)."""
+    var = [v.strip() for v in str(variables).split(",") if v.strip()]
+    hor = [h.strip() for h in str(horizons).split(",") if h.strip()]
+    cols = [f"{v}_{h}" for h in hor for v in var if f"{v}_{h}" in px]
+    if not cols:
+        raise ValueError(f"no sub-region variable among {var} x {hor}")
+    px = px.copy()
+    px["parent_region"] = px.region
+    X = px[cols].to_numpy(float)
+    sd = X.std(0)
+    Xs = (X - X.mean(0)) / np.where(sd > 0, sd, 1)
+    w = px.crop_ha.to_numpy(float)
+    lab, cen = _kmeans(Xs, w, max(1, int(k)), seed)
+    clay = f"clay_{hor[0]}" if f"clay_{hor[0]}" in px else cols[0]
+    cv = px[clay].to_numpy(float)
+    used = [j for j in range(len(cen)) if (lab == j).any()]
+    order = sorted(used, key=lambda j: np.average(cv[lab == j], weights=w[lab == j]))
+    num = {j: i for i, j in enumerate(order, 1)}
+    clus = np.array([num[j] for j in lab])
+    cen_of = {num[j]: cen[j] for j in used}
+    for reg in px.region.unique():                      # tiny pieces of a region join a bigger cluster there
+        m = (px.region == reg).to_numpy()
+        while True:
+            share = pd.Series(w[m]).groupby(clus[m]).sum() / w[m].sum()
+            small = [c for c in share.index if share[c] < min_share]
+            if not small or len(share) == 1:
+                break
+            c = min(small, key=lambda i: share[i])
+            others = [i for i in share.index if i != c]
+            near = min(others, key=lambda i: ((cen_of[i] - cen_of[c]) ** 2).sum())
+            clus[m & (clus == c)] = near
+    px["cluster_no"] = clus
+    px["region"] = px.parent_region + "_C" + px.cluster_no.astype(str)
+    rows = []
+    tot = px.groupby("parent_region").crop_ha.sum()
+    for (reg, c), gj in px.groupby(["parent_region", "cluster_no"], sort=True):
+        dom = gj.groupby(gj["usda_0-30"] + " / " + gj["usda_30-100"]).crop_ha.sum().idxmax()
+        r = dict(parent_region=reg, region=f"{reg}_C{c}", cluster=int(c), n_pixels=len(gj),
+                 crop_ha=round(float(gj.crop_ha.sum()), 1), parent_share=round(float(gj.crop_ha.sum() / tot[reg]), 4),
+                 dominant_texture=dom)
+        for col in dict.fromkeys(cols + [f"{v}_{h}" for h in ("0-30", "30-100") for v in ("clay", "sand", "silt")]):
+            if col in gj:
+                r[f"{col}_pct"] = round(float(np.average(gj[col], weights=gj.crop_ha)), 1)
+        rows.append(r)
+    order_reg = list(dict.fromkeys(px.parent_region))
+    t = pd.DataFrame(rows)
+    t["_o"] = t.parent_region.map({r: i for i, r in enumerate(order_reg)})
+    return px, t.sort_values(["_o", "cluster"]).drop(columns="_o").reset_index(drop=True)
+
+
 def subregion_geojson(px, grid) -> dict:
     """One MultiPolygon (lon/lat) per sub-region: its 250 m soil cells, for the map."""
     from rasterio.warp import transform as wtransform
@@ -176,8 +232,10 @@ def subregion_geojson(px, grid) -> dict:
         n = len(g)
         lon, lat = np.reshape(lon, (4, n)), np.reshape(lat, (4, n))
         polys = [[[[round(lon[c, i], 6), round(lat[c, i], 6)] for c in (0, 1, 2, 3, 0)]] for i in range(n)]
-        feats.append(dict(type="Feature", properties=dict(region=reg, parent_region=g.parent_region.iloc[0],
-                                                          crop_ha=round(float(g.crop_ha.sum()), 1)),
+        props = dict(region=reg, parent_region=g.parent_region.iloc[0], crop_ha=round(float(g.crop_ha.sum()), 1))
+        if "cluster_no" in g:
+            props["cluster"] = int(g.cluster_no.iloc[0])
+        feats.append(dict(type="Feature", properties=props,
                           geometry=dict(type="MultiPolygon", coordinates=polys)))
     return dict(type="FeatureCollection", features=feats)
 
