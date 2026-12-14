@@ -230,7 +230,7 @@ python -m soilbuilder compare-lai studies/alsace --db Alsace.db
 
 ## Place, crop mask and clusters (sidebar steps 1, 3 and 4)
 
-1. **Place & crop**: pick a continent and a country (the map moves there; "auto" takes the country of the area) and the crop: soft wheat, durum wheat, all wheat, barley, maize, rapeseed, sunflower, soybean, potato, oats, or all crops. The line under it says which mask will be used.
+1. **Place & crop**: pick a continent and a country (the map moves there; "auto" takes the country of the area) and the crop: in France soft wheat, durum wheat, all wheat, barley, maize, rapeseed, sunflower, soybean, potato, oats, or all crops; elsewhere only the WorldCereal groups (winter cereals, spring cereals, maize, all crops). The line under it says which mask will be used. This step does not set the area.
 2. **Generate crop mask** fetches the mask for that place and crop and computes the crop hectares on each SoilGrids 250 m cell (steps 01–03), shown on the map:
    - France: the RPG fields of the crop (codes in `parcels.CROPS`, e.g. BTH/BTP for soft wheat) from the free IGN Géoplateforme WFS (`RPG.LATEST:parcelles_graphiques`, or `rpg_year` 2015–2024), with IGN API Carto as a second route. Saved as `inputs/rpg_<crop>.gpkg`.
    - Elsewhere: ESA WorldCereal 2021 at 10 m, read through Terrascope's public catalogue and tile service (no account). WorldCereal only isolates **winter cereals** (wheat, barley and rye together), **spring cereals** (21 of its 106 zones), **maize** (main season) and **all temporary crops**, so outside France the crop list only offers these four. Spring cereals are hidden where the area has none. With winter cereals above 35° latitude only winter-type cultivars are offered, and with spring cereals only spring types. Read the [WorldCereal annex](soilbuilder/data/worldcereal_annex.md) (also linked from the app, at `/annex/worldcereal`): no wheat-only layer, a single year (2021), cereal fields missed about 1 time in 4–5, weaker in Africa and on small fields.
@@ -242,7 +242,7 @@ Mask, clusters and soils share one grid, the native SoilGrids 250 m grid, so the
 
 ## Administrative units, figures, map layers, APSIM inputs and defaults
 
-- **Admin units** (step 1): after choosing a country, pick the level (regions/states ADM1, departments/counties ADM2, districts ADM3), filter by name and select one or several units (e.g. Jura and Doubs): they become the area. Boundaries come from geoBoundaries (open, CC-BY 4.0, every country), cached in `~/.cache/soilbuilder`. In France ADM1 are the 13 régions (Alsace is part of Grand Est; take Bas-Rhin + Haut-Rhin at ADM2 for Alsace).
+- **Admin units** (step 2, Area, mode "Admin"): with the country chosen in step 1, pick the level (regions/states ADM1, departments/counties ADM2, districts ADM3), filter by name and select one or several units (e.g. Jura and Doubs): they become the area. Boundaries come from geoBoundaries (open, CC-BY 4.0, every country), cached in `~/.cache/soilbuilder`. In France ADM1 are the 13 régions (Alsace is part of Grand Est; take Bas-Rhin + Haut-Rhin at ADM2 for Alsace).
 - **Mask figure (PNG)**: the crop share of every 250 m cell, a zoom on the real 10 m mask (RPG fields, raster or WorldCover) where the crop is densest, and the key figures (fields, declared area, area from the mask and on the grid, difference, crop share, cells).
 - **Clusters figure (PNG)**: the same two maps coloured by soil cluster (colour-blind friendly palette), and for each cluster its USDA texture, sand/silt/clay 0–30 and 30–100 cm with the clay p10–p90, crop ha and share. The clusters must hold at least 70 % of the crop mask (`MIN_PARTITION`): if small crop patches left out by `min_crop_ha` bring it below, they are taken back in; what remains outside is crop on SoilGrids no-data (towns, water), reported as a warning.
 - **Map layers** (panel on the left of the map): Mask, Clusters, Regions, Soils, and **Disable map** (hides the background map and keeps the layers).
@@ -252,7 +252,7 @@ Mask, clusters and soils share one grid, the native SoilGrids 250 m grid, so the
 
 ## The app's sidebar
 
-The sidebar keeps only what is needed to build APSIM files anywhere: 1 Place & crop, 2 Area (file, drawn box or points), 3 Crop mask (button), 4 Soil clusters (k and button), 5 Simulation (start/end, optional .apsimx template), then **Build soils**. Everything else (PTF choice, DUL, classes, APSIM layers, management, LAI options, per-region masks) is chosen automatically and can still be changed with `python -m soilbuilder run STUDY --set key=value` or the API.
+The sidebar keeps only what is needed to build APSIM files anywhere: 1 Place & crop, 2 Area (file, admin units, drawn box or points), 3 Crop mask (button), 4 Soil clusters (k and button), 5 Simulation (start/end, optional .apsimx template), then **Build soils**. Everything else (PTF choice, DUL, classes, APSIM layers, management, LAI options, per-region masks) is chosen automatically and can still be changed with `python -m soilbuilder run STUDY --set key=value` or the API.
 
 ## Background map
 

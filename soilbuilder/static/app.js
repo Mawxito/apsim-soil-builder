@@ -227,7 +227,7 @@ function setMode(m) {
   S.mode = m; S.corner = null; layers.draft.clearLayers();
   $$("#areaMode button").forEach(b => b.classList.toggle("on", b.dataset.m === m));
   $$("[data-p]").forEach(p => p.classList.toggle("hidden", p.dataset.p !== m));
-  map.getContainer().style.cursor = m === "file" ? "" : "crosshair";
+  map.getContainer().style.cursor = m === "file" || m === "admin" ? "" : "crosshair";
 }
 function drawPts() {
   layers.pts.clearLayers();
@@ -284,7 +284,7 @@ $("#admLevel").onchange = async e => {
   const lv = e.target.value, c = $("#country").value;
   $("#admBox").classList.toggle("hidden", !lv);
   if (!lv) return;
-  if (!c) { toast("Choose a country first."); e.target.value = ""; $("#admBox").classList.add("hidden"); return }
+  if (!c) { toast("Choose a country in step 1 first."); e.target.value = ""; $("#admBox").classList.add("hidden"); return }
   $("#admList").innerHTML = `<p class="hint admempty">Loading…</p>`; S.admSel = new Set(); admCount();
   try { S.adm = await api(`/api/admin?country=${c}&level=${lv}`); admFill() }
   catch (err) { $("#admList").innerHTML = ""; toast(err.message) } };
@@ -313,7 +313,7 @@ $("#admUse").onclick = async () => {
   const names = [...(S.admSel || [])];
   if (!names.length) return toast("Select at least one unit.");
   try { await api(`/api/studies/${S.sid}/regions/admin`, { method: "POST", body: { country: $("#country").value, level: +$("#admLevel").value, names } });
-    toast(`Area: ${names.join(", ")}`); setMode("file"); load(true) } catch (e) { toast(e.message) } };
+    toast(`Area: ${names.join(", ")}`); load(true) } catch (e) { toast(e.message) } };
 $("#country").addEventListener("change", () => { $("#admLevel").value = ""; $("#admBox").classList.add("hidden") });
 
 /* figures */
