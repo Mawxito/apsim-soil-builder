@@ -28,14 +28,6 @@
       <h2><span>1</span>Place &amp; crop</h2>
       <div class="row"><label>Continent</label><select id="continent" data-k="continent"></select></div>
       <div class="row"><label>Country</label><select id="country" data-k="country"></select></div>
-      <div class="row"><label>Admin units</label><select id="admLevel"><option value="">–</option><option value="1">regions / states (ADM1)</option><option value="2">departments / counties (ADM2)</option><option value="3">districts (ADM3)</option></select></div>
-      <div id="admBox" class="hidden">
-        <input id="admFilter" type="search" placeholder="Search, e.g. Alsace, Jura, Doubs">
-        <div class="admhead"><span id="admCount">0 selected</span><a href="#" id="admClear">clear</a></div>
-        <div id="admList" class="admlist" role="listbox" aria-multiselectable="true"></div>
-        <button id="admUse" class="ghost">Use the selected unit(s) as the area</button>
-        <p class="hint">Tick one or several units. Boundaries: geoBoundaries (whole world).</p>
-      </div>
       <div class="row"><label>Crop</label><select id="cropType" data-k="crop_type"></select></div>
       <p id="srcInfo" class="hint"></p>
     </section>
@@ -43,7 +35,7 @@
     <section data-step="1">
       <h2><span>2</span>Area</h2>
       <div class="seg" id="areaMode">
-        <button data-m="file" class="on">File</button><button data-m="draw">Draw</button><button data-m="points">Points</button>
+        <button data-m="file" class="on">File</button><button data-m="admin" title="Administrative units (regions, departments, districts)">Admin</button><button data-m="draw">Draw</button><button data-m="points">Points</button>
       </div>
       <div class="pane" data-p="file">
         <label class="drop" id="dropRegions">
@@ -51,6 +43,17 @@
           <span>Regions (.geojson, .gpkg, zipped .shp)</span>
         </label>
         <input id="regionColumn" placeholder="Name column (auto if empty)">
+      </div>
+      <div class="pane hidden" data-p="admin">
+        <p class="hint">Regions, departments or districts of the country chosen in step 1.</p>
+        <div class="row"><label>Level</label><select id="admLevel"><option value="">–</option><option value="1">regions / states (ADM1)</option><option value="2">departments / counties (ADM2)</option><option value="3">districts (ADM3)</option></select></div>
+        <div id="admBox" class="hidden">
+          <input id="admFilter" type="search" placeholder="Search, e.g. Alsace, Jura, Doubs">
+          <div class="admhead"><span id="admCount">0 selected</span><a href="#" id="admClear">clear</a></div>
+          <div id="admList" class="admlist" role="listbox" aria-multiselectable="true"></div>
+          <button id="admUse" class="ghost">Use the selected unit(s) as the area</button>
+          <p class="hint">Tick one or several units. Boundaries: geoBoundaries (whole world).</p>
+        </div>
       </div>
       <div class="pane hidden" data-p="draw">
         <p class="hint">Click two corners on the map.</p>
