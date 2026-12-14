@@ -27,6 +27,51 @@ from . import __version__, parcels, ptf_regions, ptfs, soilgrids
 from .pipeline import STEPS, Study
 
 STATIC = Path(__file__).resolve().parent / "static"
+DOCS = {"worldcereal": Path(__file__).resolve().parent / "data" / "worldcereal_annex.md"}
+
+
+def md_to_html(md: str) -> str:
+    """Tiny Markdown subset (headings, paragraphs, lists, pipe tables, **bold**, *italic*, `code`) for the annexes."""
+    import html as h
+
+    def inline(s):
+        s = h.escape(s)
+        s = re.sub(r"`([^`]+)`", r"<code>\1</code>", s)
+        s = re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", s)
+        return re.sub(r"\*([^*]+)\*", r"<i>\1</i>", s)
+    out, para, lst, tbl = [], [], [], []
+
+    def flush():
+        if para:
+            out.append(f"<p>{inline(' '.join(para))}</p>"); para.clear()
+        if lst:
+            out.append("<ul>" + "".join(f"<li>{inline(x)}</li>" for x in lst) + "</ul>"); lst.clear()
+        if tbl:
+            rows = [[c.strip() for c in r.strip().strip("|").split("|")] for r in tbl if not re.match(r"^\|[-| :]+\|$", r.strip())]
+            out.append("<table><thead><tr>" + "".join(f"<th>{inline(c)}</th>" for c in rows[0]) + "</tr></thead><tbody>" +
+                       "".join("<tr>" + "".join(f"<td>{inline(c)}</td>" for c in r) + "</tr>" for r in rows[1:]) + "</tbody></table>")
+            tbl.clear()
+    for line in md.splitlines():
+        if line.startswith("#"):
+            flush(); n = len(line) - len(line.lstrip("#")); out.append(f"<h{n}>{inline(line[n:].strip())}</h{n}>")
+        elif line.startswith("|"):
+            if para or lst:
+                flush()
+            tbl.append(line)
+        elif line.startswith("- "):
+            if para or tbl:
+                flush()
+            lst.append(line[2:])
+        elif line.startswith("  ") and lst:
+            lst[-1] += " " + line.strip()
+        elif not line.strip():
+            flush()
+        else:
+            if tbl:
+                flush()
+            para.append(line.strip())
+    flush()
+    return "\n".join(out)
 _jobs: dict[str, dict] = {}
 _lock = threading.Lock()
 
@@ -85,6 +130,19 @@ def create_app(studies_dir="studies"):
     @app.get("/", response_class=HTMLResponse)
     def index():
         return (STATIC / "index.html").read_text(encoding="utf-8").replace("{{VERSION}}", __version__)
+
+    @app.get("/annex/{name}", response_class=HTMLResponse)
+    def doc(name: str):
+        """Annexes shown from the app (e.g. /annex/worldcereal: what the WorldCereal crop masks can tell)."""
+        f = DOCS.get(name)
+        if not f:
+            raise HTTPException(404, "no such document")
+        body = md_to_html(f.read_text(encoding="utf-8"))
+        return ("<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' "
+                "content='width=device-width, initial-scale=1'><title>APSIM soil builder · annex</title>"
+                "<link rel='stylesheet' href='/static/style.css'><script>document.documentElement.dataset.theme="
+                "localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')"
+                "</script></head><body class='doc'><article>" + body + "</article></body></html>")
 
     @app.get("/api/meta")
     def meta():

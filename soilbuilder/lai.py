@@ -192,6 +192,9 @@ def region_mask(geom4326, grid, mask_spec, cells=None, soil_grid=None) -> np.nda
             np.zeros((h, w), bool)
     elif path:
         crop = _warp_read(path, grid) == int(value)
+    elif origin.startswith("worldcereal:"):
+        from . import worldcereal
+        crop = worldcereal.mask_on_grid(origin.split(":", 1)[1], geom4326.bounds, grid)
     elif origin == "worldcover":
         crop = np.zeros((h, w), bool)
         for u in cropmask._pc_items(geom4326.bounds):

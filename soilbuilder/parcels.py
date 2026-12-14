@@ -6,8 +6,11 @@ The user picks a country (or a continent) and a crop. The best open source for t
     :parcelles_graphiques, GeoJSON, no key, several codes per request, 5000 fields per page), with IGN API Carto
     (``apicarto.ign.fr/api/rpg/v2``, 2015-2024, one code per request, 1000 per page) as a second route. Fields of the chosen crop's codes are saved as a GeoPackage and used as
     a parcel mask (column code_cultu), exactly like a downloaded RPG file in the Alsace pipeline.
-  * Anywhere else (or if the API does not answer): ESA WorldCover 10 m cropland (class 40, all crops) from
-    Microsoft Planetary Computer, the default of step 03.
+  * Anywhere else: ESA WorldCereal 10 m 2021 (worldcereal.py), which isolates only four crop groups: winter
+    cereals (wheat + barley + rye together), spring cereals (some northern zones only), maize and all temporary
+    crops. Only those groups can be chosen there (see WORLDCEREAL_CROPS and the annex data/worldcereal_annex.md).
+  * If WorldCereal is unreachable: ESA WorldCover 10 m cropland (class 40, all crops) from Microsoft Planetary
+    Computer.
 Whatever the source, step 03 brings the mask onto the native SoilGrids 250 m grid (crop hectares per soil
 pixel), and the clusters of step 04 are made of those same 250 m pixels: one resolution for everything.
 """
@@ -41,7 +44,24 @@ CROPS = {
     "potato": ("Potato (pomme de terre)", "Potato", ["PTC", "PTF"]),
     "oats": ("Oats (avoine)", "Oats", ["AVH", "AVP"]),
     "cropland": ("All crops (cropland)", "Wheat", []),
+    # WorldCereal groups (outside France): the maps cannot tell wheat from barley or rye
+    "winter_cereals": ("Winter cereals (wheat, barley, rye)", "Wheat", []),
+    "spring_cereals": ("Spring cereals (wheat, barley, rye)", "Wheat", []),
 }
+
+# crop key -> WorldCereal 2021 product (season, product) that isolates it. Only these keys can be chosen where
+# the mask comes from WorldCereal; spring cereals only where the agro-ecological zone has that product.
+WORLDCEREAL_CROPS = {
+    "winter_cereals": ("tc-wintercereals", "wintercereals"),
+    "spring_cereals": ("tc-springcereals", "springcereals"),
+    "maize": ("tc-maize-main", "maize"),
+    "cropland": ("tc-annual", "temporarycrops"),
+}
+# a crop chosen elsewhere (France, or an older study) -> the WorldCereal group that holds it
+WORLDCEREAL_EQUIV = {"wheat": "winter_cereals", "durum": "winter_cereals", "wheat_all": "winter_cereals",
+                     "barley": "winter_cereals", "maize": "maize"}
+# growth habit the mask implies, used for the sowing window and the cultivars offered (weather.sowing)
+CROP_HABIT = {"winter_cereals": "winter", "spring_cereals": "spring"}
 
 # Natural Earth 1:50m admin-0 countries (public domain), simplified to ~1 km: name, continent, outline
 _COUNTRIES_FILE = Path(__file__).resolve().parent / "data" / "countries_50m.geojson.gz"
@@ -75,7 +95,7 @@ def country_table() -> dict:
     return _cache["t"]
 
 
-# countries with an open parcel API wired in (others: WorldCover)
+# countries with an open parcel API wired in (others: WorldCereal, then WorldCover)
 PARCEL_SOURCES = {"FR": "rpg"}
 
 
@@ -84,14 +104,31 @@ def crop_info(crop_key: str) -> dict:
     return dict(key=crop_key if crop_key in CROPS else "wheat", label=label, apsim=model, codes=codes)
 
 
-def source_for(country: str | None, crop_key: str) -> dict:
-    """Which mask source the app will use for this country and crop."""
+def source_for(country: str | None, crop_key: str, geom4326=None) -> dict:
+    """Which mask source the app will use for this country and crop, and which crops can be chosen there.
+    France: RPG parcels (every crop of CROPS). Elsewhere: WorldCereal (WORLDCEREAL_CROPS only; spring cereals
+    only if the area's agro-ecological zone has them), WorldCover if the crop has no WorldCereal layer."""
     c = crop_info(crop_key)
-    if PARCEL_SOURCES.get((country or "").upper()) == "rpg" and c["codes"]:
-        return dict(kind="rpg", label=f"RPG parcels (IGN Géoplateforme), codes {', '.join(c['codes'])}",
-                    crop_specific=True)
-    why = "all crops" if not c["codes"] else "no open parcel API for this country: all crops, not only " + c["label"]
-    return dict(kind="worldcover", label=f"ESA WorldCover 10 m cropland ({why})", crop_specific=False)
+    if PARCEL_SOURCES.get((country or "").upper()) == "rpg":
+        allowed = [k for k in CROPS if k not in ("winter_cereals", "spring_cereals")]
+        if c["codes"]:
+            return dict(kind="rpg", label=f"RPG parcels (IGN Géoplateforme), codes {', '.join(c['codes'])}",
+                        crop_specific=True, allowed=allowed)
+        return dict(kind="worldcover", label="ESA WorldCover 10 m cropland (all crops)", crop_specific=False,
+                    allowed=allowed)
+    from . import worldcereal
+    allowed = list(WORLDCEREAL_CROPS)
+    zones = worldcereal.zones(geom4326) if geom4326 is not None else None
+    if zones is not None and not any(z["springcereals"] for z in zones):
+        allowed.remove("spring_cereals")
+    key = c["key"] if c["key"] in allowed else WORLDCEREAL_EQUIV.get(c["key"], "cropland")
+    if key not in allowed:
+        key = "cropland"
+    season, product = WORLDCEREAL_CROPS[key]
+    return dict(kind="worldcereal", label=f"ESA WorldCereal 2021 10 m, {product} ({season})",
+                crop_specific=key != "cropland", allowed=allowed, crop_key=key, season=season, product=product,
+                zones=[z["aez_id"] for z in zones] if zones is not None else None,
+                replaced=c["key"] if key != c["key"] else None, annex="/annex/worldcereal")
 
 
 def country_of(lon: float, lat: float) -> str | None:

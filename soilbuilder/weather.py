@@ -65,12 +65,22 @@ def climate(d: pd.DataFrame | None, lat: float | None) -> dict:
                 rain_year=round(float(r.sum())), season_rain=round(float(r.reindex(season).fillna(0).sum())))
 
 
-def sowing(clim: dict) -> dict:
-    """Window and cultivar of the climate's zone, plus warnings (hot or dry growing season)."""
+def sowing(clim: dict, habit: str | None = None) -> dict:
+    """Window and cultivar of the climate's zone, plus warnings (hot or dry growing season).
+    habit: "winter" or "spring" when the crop mask already says it (WorldCereal winter / spring cereals).
+    Winter cereals in a temperate or cold climate: autumn sowing + Winter Quick (also where the coldest month
+    alone would say spring wheat). In a subtropical or tropical climate WorldCereal's "winter cereals" are the
+    cool-season cereals (e.g. rabi wheat), spring types: the climate's window and cultivar are kept.
+    Spring cereals: spring sowing + Hartog."""
     wn, ws, cv = CALENDAR[clim["zone"]]
-    (a, b) = wn if clim["north"] else ws
     warn = []
-    if clim["zone"] == "tropical":
+    if habit == "winter" and clim["zone"] in ("temperate", "cold"):
+        wn, ws, cv = CALENDAR["temperate"]
+    elif habit == "spring":
+        wn, ws, _ = CALENDAR["cold"]
+        cv = "Hartog"
+    (a, b) = wn if clim["north"] else ws
+    if clim["zone"] == "tropical" and habit is None:
         warn.append("tropical climate: wheat only fits the coolest months and is usually irrigated or grown in "
                     "highlands; check the window, the cultivar and add irrigation to the template if needed")
     if clim.get("season_rain") is not None and clim["season_rain"] < 150:

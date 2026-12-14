@@ -24,6 +24,7 @@ import numpy as np
 import pandas as pd
 
 from . import __version__, apsim, checks, weather, cropmask, hydraulics, layers, profiles, ptf_regions, soilgrids, lai, parcels
+from . import worldcereal
 from .settings import Settings
 
 Progress = Callable[[str, float], None]
@@ -139,6 +140,7 @@ class Study:
                 return self._finish(log)
             # 03 crop mask
             say(3, "crop area per soil pixel", 0)
+            self._sync_fallback(log)
             land = np.isfinite(stack["clay_0-5cm"]).astype("float32")
             sig = self._crop_signature(reg, grid)
             sig_p = self.p("crop_signature.json")
@@ -320,7 +322,7 @@ class Study:
             clim = weather.climate(d, lat)
             info["climate"] = clim
             if s.management != "template" and (s.management == "builtin" or not self._template()):
-                warn.extend(f"{region}: {x}" for x in weather.sowing(clim)["warnings"])
+                warn.extend(f"{region}: {x}" for x in weather.sowing(clim, parcels.CROP_HABIT.get(s.crop_type))["warnings"])
             regions[region] = info
             pts.append(dict(region=region, lat=lat, lon=lon, weather=info["met"] or "template",
                             start=info["start"], end=info["end"], climate=clim["zone"], climate_from=clim["source"],
@@ -345,6 +347,26 @@ class Study:
                     tuple(self.settings.mask_codes or ()), "study mask")
         return None, self.settings.crop_mask_value, None, (), self.settings.mask_fallback
 
+    def _sync_fallback(self, log=None):
+        """No mask file: the fallback follows the place and crop (WorldCereal layer outside France), so a build
+        started without pressing "Generate crop mask" uses the same source as the button."""
+        s = self.settings
+        if self.mask_file or s.mask_fallback == "none":
+            return
+        try:
+            src = self.mask_source()
+        except Exception:  # noqa: BLE001
+            return
+        if src["kind"] == "worldcereal":
+            if src.get("replaced") and log is not None:
+                log.setdefault("warnings", []).append(
+                    f"'{parcels.crop_info(src['replaced'])['label']}' cannot be isolated by WorldCereal: "
+                    f"'{src['crop']['label']}' used")
+            s.crop_type, s.mask_fallback = src["crop_key"], f"worldcereal:{src['product']}"
+        elif not s.mask_fallback.startswith("worldcover"):
+            s.mask_fallback = "worldcover"
+        self.save()
+
     def _crop(self, reg, grid, land, log, prog):
         """Step 03 per region: own mask > study mask > fallback (WorldCover or whole region)."""
         n, (_, _, w, h) = len(reg), grid
@@ -358,6 +380,17 @@ class Study:
                 a, c = cropmask.crop_from_vector(path, sub, grid, column, list(codes), progress=prog)
             elif path:
                 a, c = cropmask.crop_from_mask(path, sub, grid, value, prog)
+            elif origin.startswith("worldcereal:"):
+                try:
+                    a, c = worldcereal.crop_from_worldcereal(sub, grid, origin.split(":", 1)[1], prog)
+                except Exception as e:  # noqa: BLE001  catalogue or tiler down: WorldCover so the user is never stuck
+                    log.setdefault("warnings", []).append(f"WorldCereal unavailable ({e}); ESA WorldCover cropland "
+                                                          "(all crops) used instead")
+                    try:
+                        a, c = cropmask.crop_from_worldcover(sub, grid, prog)
+                    except Exception as e2:  # noqa: BLE001
+                        log["warnings"].append(f"WorldCover unavailable ({e2}); whole region area used")
+                        a, c = cropmask.crop_everywhere(sub, grid, land)
             elif origin == "worldcover":
                 try:
                     a, c = cropmask.crop_from_worldcover(sub, grid, prog)
@@ -386,18 +419,24 @@ class Study:
 
     # ---------------------------------------------------------- mask and clusters buttons
     def mask_source(self) -> dict:
-        """Country (chosen, or from the area's location) and the mask source for the chosen crop."""
+        """Country (chosen, or from the area's location), the mask source for the chosen crop, and the crops
+        that can be chosen there (outside France: only what WorldCereal isolates)."""
         s = self.settings
         country = (s.country or "").upper()
+        reg = self.regions()
+        geom = reg.to_crs(4326).geometry.union_all() if reg is not None and len(reg) else None
         if not country:
-            reg = self.regions()
-            if reg is not None and len(reg):
-                c = reg.to_crs(4326).geometry.union_all().representative_point()
+            if geom is not None:
+                c = geom.representative_point()
                 country = parcels.country_of(c.x, c.y) or ""
             elif self.points:
                 country = parcels.country_of(self.points[0]["lon"], self.points[0]["lat"]) or ""
-        src = parcels.source_for(country, s.crop_type)
-        return dict(country=country, crop=parcels.crop_info(s.crop_type), **src)
+        src = parcels.source_for(country, s.crop_type, geom)
+        crop = parcels.crop_info(src.get("crop_key") or s.crop_type)
+        lat = geom.representative_point().y if geom is not None else (self.points[0]["lat"] if self.points else None)
+        cv = apsim.cultivars_for(crop["key"], lat)
+        return dict(country=country, crop=crop, habit=next(iter(cv)) if len(cv) == 1 else None, cultivars=cv,
+                    **src)
 
     def generate_mask(self, progress: Progress | None = None) -> dict:
         """Button "Generate crop mask": fetch the parcels of the chosen crop (France: RPG) or fall back on
@@ -427,10 +466,17 @@ class Study:
                 info["warning"] = f"RPG unavailable ({e}); ESA WorldCover cropland used instead"
                 self.mask_file, s.mask_column, s.mask_codes = None, None, []
                 s.mask_fallback = "worldcover"
-        elif src["kind"] == "worldcover":
+        elif src["kind"] in ("worldcover", "worldcereal"):
             if not (self.mask_file and Path(self.mask_file).is_absolute()):   # keep a mask the user gave
                 self.mask_file, s.mask_column, s.mask_codes = None, None, []
-            s.mask_fallback = "worldcover"
+            if src["kind"] == "worldcereal":
+                if src.get("replaced"):
+                    info["warning"] = (f"'{parcels.crop_info(src['replaced'])['label']}' cannot be isolated by "
+                                       f"WorldCereal here: '{src['crop']['label']}' used (see the WorldCereal annex)")
+                    s.crop_type = src["crop_key"]
+                s.mask_fallback = f"worldcereal:{src['product']}"
+            else:
+                s.mask_fallback = "worldcover"
         self.save()
         log = self.run(3, lambda m, f: prog(m, 0.6 + 0.4 * f) if src["kind"] == "rpg" else prog(m, f))
         chk = pd.read_csv(self.p("crop_check.csv"))

@@ -50,7 +50,8 @@ class Settings:
     crop_mask_value: int = 1                # value meaning "crop" in a raster mask
     mask_column: str | None = None          # parcel mask (e.g. RPG): column holding the crop code ...
     mask_codes: list[str] = field(default_factory=list)   # ... and the codes to keep (RPG soft wheat: BTH, BTP)
-    mask_fallback: str = "worldcover"       # if no mask given: "worldcover" (ESA, cropland=40) or "none"
+    mask_fallback: str = "worldcover"       # if no mask given: "worldcereal:<product>" (outside France, set from
+                                            # the crop), "worldcover" (ESA, cropland=40) or "none"
     min_crop_ha: float = 0.5                # ignore soil pixels with less crop than this (edge noise)
     area_tolerance: float = 0.02            # crop area 10 m vs soil grid must match within 2 %
     # ----------------------------------------------------------------- 04 main soils

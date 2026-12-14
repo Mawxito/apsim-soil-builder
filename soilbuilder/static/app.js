@@ -332,13 +332,35 @@ function placeOpts(cont) {
   $("#country").innerHTML = `<option value="">auto (from the area)</option>` + list.map(([k, c]) =>
     `<option value="${k}">${esc(c.name)}${c.parcels ? " · parcels" : ""}</option>`).join("");
   $("#country").value = list.some(([k]) => k === s.country) ? s.country : "";
-  $("#cropType").innerHTML = Object.entries(M.crops).map(([k, c]) => `<option value="${k}">${esc(c.label)}</option>`).join("");
-  $("#cropType").value = s.crop_type || "wheat";
+  if (!$("#cropType").options.length) {     // filled by srcInfo with the crops the mask source can isolate
+    $("#cropType").innerHTML = Object.entries(M.crops).map(([k, c]) => `<option value="${k}">${esc(c.label)}</option>`).join("");
+    $("#cropType").value = s.crop_type || "wheat" }
 }
 async function srcInfo() {
-  try { const r = await api(`/api/studies/${S.sid}/masksource`);
+  try { const r = await api(`/api/studies/${S.sid}/masksource`), s = S.study.settings;
+    // crops: only those the mask source can isolate (outside France: the WorldCereal groups)
+    const allowed = r.allowed || Object.keys(S.meta.crops);
+    $("#cropType").innerHTML = allowed.map(k => `<option value="${k}">${esc(S.meta.crops[k].label)}</option>`).join("");
+    $("#cropType").value = r.crop.key;
+    if (s.crop_type !== r.crop.key) { s.crop_type = r.crop.key;
+      await api(`/api/studies/${S.sid}/settings`, { method: "POST", body: { crop_type: r.crop.key } }) }
     $("#srcInfo").innerHTML = `Mask: <b>${esc(r.label)}</b>` + (r.country ? ` · ${esc(S.meta.countries[r.country]?.name || r.country)}` : "") +
-      ` · APSIM crop ${esc(r.crop.apsim)}` } catch (e) { $("#srcInfo").textContent = "" } }
+      ` · APSIM crop ${esc(r.crop.apsim)}` +
+      (r.replaced ? `<br>${esc(S.meta.crops[r.replaced]?.label || r.replaced)} cannot be isolated here: ${esc(r.crop.label)} is used.` : "") +
+      (r.kind === "worldcereal" ? `<br>Only the crops WorldCereal can isolate are listed. <a href="${r.annex}" target="_blank">What to know about WorldCereal</a>` : "");
+    cultivarOpts(r) } catch (e) { $("#srcInfo").textContent = "" } }
+// cultivars: those of the crop's growth habit when the mask fixes it (WorldCereal winter / spring cereals)
+async function cultivarOpts(r) {
+  const cv = r.cultivars || {}, groups = Object.entries(cv), s = S.study.settings, el = $("#cultivar");
+  $("#cultivarRow").classList.toggle("hidden", !groups.length);
+  $("#cultivarHint").textContent = !groups.length ? "" : groups.length === 1 ?
+    `Only ${groups[0][0]} cultivars: the mask is ${groups[0][0]} cereals.` : "";
+  el.innerHTML = `<option value="auto">auto (from the climate)</option>` + groups.map(([h, l]) =>
+    `<optgroup label="${h[0].toUpperCase() + h.slice(1)} types">${l.map(c => `<option>${esc(c)}</option>`).join("")}</optgroup>`).join("");
+  const ok = s.cultivar === "auto" || groups.some(([, l]) => l.includes(s.cultivar));
+  el.value = ok ? s.cultivar : "auto";
+  if (!ok && groups.length) { s.cultivar = "auto";
+    await api(`/api/studies/${S.sid}/settings`, { method: "POST", body: { cultivar: "auto" } }) } }
 async function cropCells() {
   const gj = await api(`/api/studies/${S.sid}/cropcells`).catch(() => null);
   layers.crop.clearLayers(); if (gj && gj.features.length) layers.crop.addData(gj); layerVis();
