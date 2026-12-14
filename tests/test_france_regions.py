@@ -11,7 +11,8 @@ Regions:
   * Alsace again with the RPG soft-wheat fields from the API instead of the mask;
   * Beauce (Chartres), Picardie (Santerre), Lorraine (Lunéville), Lauragais (durum wheat): RPG mask from
     the API, 250 m clusters, APSIM files, the expected soils of each region;
-  * Baden (Germany, across the Rhine): no parcel API there, so the WorldCover default is used.
+  * Baden (Germany, across the Rhine): no parcel API there, so WorldCereal winter cereals are used (and only
+    the WorldCereal groups can be chosen); Kansas for maize and the winter-cultivar restriction.
 """
 from __future__ import annotations
 
@@ -215,16 +216,46 @@ def test_jura_department_as_area(ign):
     assert info["source"]["kind"] == "rpg" and info["crop_ha"] > 1000      # Jura: wheat in the Bresse/plain
 
 
-# ------------------------------------------------------------------ outside France: WorldCover default
-def test_baden_uses_worldcover(online):
+# ------------------------------------------------------------------ outside France: WorldCereal
+@pytest.fixture(scope="session")
+def terrascope(online):
+    if not _reachable("https://stac.terrascope.be/collections"):
+        pytest.skip("Terrascope (WorldCereal) unreachable")
+    return True
+
+
+def test_baden_uses_worldcereal(terrascope):
     box = (7.70, 48.00, 7.85, 48.10)                                     # Germany, east of the Rhine
     st = study("baden", box, crop_type="wheat")
     src = st.mask_source()
-    assert src["country"] == "DE" and src["kind"] == "worldcover" and not src["crop_specific"]
+    assert src["country"] == "DE" and src["kind"] == "worldcereal" and src["product"] == "wintercereals"
+    assert src["replaced"] == "wheat" and set(src["allowed"]) <= set(parcels.WORLDCEREAL_CROPS)
+    assert list(src["cultivars"]) == ["winter"]                         # winter cereals at 48 N: winter types only
     info = st.generate_mask()
+    assert st.settings.crop_type == "winter_cereals"
     assert info["crop_ha"] > 100
-    assert not [w for w in info["warnings"] if "WorldCover unavailable" in w], info["warnings"]
-    assert pd.read_csv(st.p("crop_check.csv")).mask_origin.iloc[0] == "worldcover"
+    assert not [w for w in info["warnings"] if "WorldCereal unavailable" in w], info["warnings"]
+    chk = pd.read_csv(st.p("crop_check.csv"))
+    assert chk.mask_origin.iloc[0] == "worldcereal:wintercereals"
+    assert abs(chk.rel_error_pct.iloc[0]) < 1
+
+
+def test_rhine_border_two_zones(terrascope):
+    """A box across the Rhine touches two WorldCereal zones (46172 Alsace, 22190 Baden): both are read."""
+    from shapely.geometry import box
+    from soilbuilder import worldcereal
+    z = worldcereal.zones(box(7.5, 48.2, 7.9, 48.5))
+    assert z and len(z) >= 2 and all(x["wintercereals"] and x["maize"] for x in z)
+
+
+def test_kansas_maize_worldcereal(terrascope):
+    box = (-97.60, 38.00, -97.50, 38.08)                                 # Kansas: maize and winter wheat
+    st = study("kansas_maize", box, crop_type="maize")
+    src = st.mask_source()
+    assert src["kind"] == "worldcereal" and src["product"] == "maize" and not src["cultivars"]
+    assert "spring_cereals" in src["allowed"]                            # zone 46173 has spring cereals
+    info = st.generate_mask()
+    assert info["crop_ha"] > 10, info
 
 
 def test_country_detection():
@@ -232,4 +263,5 @@ def test_country_detection():
     assert parcels.country_of(7.36, 48.08) == "FR" and parcels.country_of(7.85, 48.0) == "DE"
     assert parcels.source_for("FR", "wheat")["kind"] == "rpg"
     assert parcels.source_for("FR", "cropland")["kind"] == "worldcover"
-    assert parcels.source_for("US", "wheat")["kind"] == "worldcover"
+    assert parcels.source_for("US", "wheat")["kind"] == "worldcereal"
+    assert parcels.source_for("US", "rapeseed")["crop_key"] == "cropland"     # no WorldCereal rapeseed layer

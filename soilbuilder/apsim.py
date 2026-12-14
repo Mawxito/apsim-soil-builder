@@ -280,16 +280,57 @@ def _desc(node, prefix):
     return out
 
 
+# APSIM NG Wheat cultivars (Models/Resources/Wheat.json) by growth habit, from their vernalisation need
+# ([Phenology].CAMP.FLNparams.VrnLN: >= 5 winter type, <= 3 spring type). Offered in the "Cultivar" list; when
+# the crop mask fixes the habit (WorldCereal winter / spring cereals) only that habit can be chosen.
+WHEAT_CULTIVARS = {
+    "winter": ["Winter Very-Quick", "Winter Quick", "Winter Mid", "Winter Very Slow", "Anapurna", "Accroc",
+               "Cesario", "Calibro", "Dekan", "Rosario", "Ararat", "Robigus", "Rex", "Stephens", "Keyu13",
+               "Rosella", "Revenue", "Manning"],
+    "spring": ["Spring Very Quick-Quick", "Spring Quick", "Spring Quick-Mid", "Spring Mid", "Spring Mid-Slow",
+               "Spring Slow", "Hartog", "Janz", "Yitpi", "Mace", "Scepter", "Tybalt", "Yecora", "Konya", "HAR1685",
+               "Gorgan", "AGP_FAST"],
+}
+
+
+WARM_LAT = 35.0     # below this latitude WorldCereal "winter cereals" are mostly cool-season spring types
+
+
+def cultivars_for(crop_key: str, lat: float | None = None) -> dict:
+    """Cultivars that can be chosen for a crop of parcels.CROPS: {"winter": [...], "spring": [...]}. One habit
+    only for WorldCereal spring cereals, and for winter cereals outside the warm latitudes (|lat| < 35, where
+    the "winter" cereal season is the cool season of spring wheats); none for maize (built-in management is
+    wheat's: use a maize .apsimx template)."""
+    from .parcels import CROP_HABIT, crop_info
+    if crop_info(crop_key)["apsim"] != "Wheat":
+        return {}
+    habit = CROP_HABIT.get(crop_key)
+    if habit == "winter" and lat is not None and abs(lat) < WARM_LAT:
+        habit = None
+    return {h: v for h, v in WHEAT_CULTIVARS.items() if habit in (None, h)}
+
+
 def management(lat: float, s, clim: dict | None = None) -> dict:
     """Sowing / N settings for a region. 'auto' window and cultivar follow the climate (weather.climate/sowing):
     winter wheat sown 10-oct..15-nov with Winter Quick in temperate climates (the Alsace set), spring wheat after
-    the thaw in cold ones, cool-season Hartog in subtropical and tropical ones. 250 pl/m2, 150 mm rows, 160 kg
-    N at sowing. Without weather the zone comes from the latitude."""
+    the thaw in cold ones, cool-season Hartog in subtropical and tropical ones. With a WorldCereal winter / spring
+    cereals mask the habit of the mask wins, and a chosen cultivar of the other habit is replaced. 250 pl/m2,
+    150 mm rows, 160 kg N at sowing. Without weather the zone comes from the latitude."""
     from . import weather
-    so = weather.sowing(clim or weather.climate(None, lat))
+    from .parcels import CROP_HABIT
+    habit = CROP_HABIT.get(getattr(s, "crop_type", ""))
+    clim = clim or weather.climate(None, lat)
+    so = weather.sowing(clim, habit)
     a = lambda v, k: so[k] if v == "auto" else v
+    cv = a(s.cultivar, "CultivarName")
+    if habit == "winter" and clim["zone"] not in ("temperate", "cold"):
+        habit = None                       # cool-season cereals of warm climates: any habit
+    if habit and s.cultivar != "auto" and s.cultivar not in WHEAT_CULTIVARS[habit]:
+        so["warnings"].append(f"cultivar '{s.cultivar}' is not a {habit} type but the mask is {habit} cereals: "
+                              f"'{so['CultivarName']}' used")
+        cv = so["CultivarName"]
     return dict(StartDate=a(s.sow_start, "StartDate"), EndDate=a(s.sow_end, "EndDate"),
-                MinESW=s.sow_min_esw, MinRain=s.sow_min_rain, CultivarName=a(s.cultivar, "CultivarName"),
+                MinESW=s.sow_min_esw, MinRain=s.sow_min_rain, CultivarName=cv,
                 Population=s.population, RowSpacing=s.row_spacing, SowingDepth=s.sowing_depth,
                 Amount=s.n_at_sowing, warnings=so["warnings"])
 

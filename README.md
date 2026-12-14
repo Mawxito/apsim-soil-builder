@@ -48,7 +48,7 @@ The app in night mode: the clusters on the map and the observed Sentinel-2 LAI o
 
 > [!IMPORTANT]
 > **Before you start**
-> - **No account and no API key needed.** SoilGrids (ISRIC), ESA WorldCover, Sentinel-2 (Microsoft Planetary Computer), IGN RPG parcels, geoBoundaries and NASA POWER are public and used without a key.
+> - **No account and no API key needed.** SoilGrids (ISRIC), ESA WorldCereal (Terrascope), ESA WorldCover, Sentinel-2 (Microsoft Planetary Computer), IGN RPG parcels, geoBoundaries and NASA POWER are public and used without a key.
 > - **Internet connection required**: the data are downloaded while the app runs.
 > - **Map key optional**: the CARTO basemap needs a free key of your own ("Map key" button, kept in your browser); without it the map uses OpenStreetMap.
 > - **R optional**: R + euptf2 gives euptfv2, the first-choice PTF in Europe; without R the app uses Rosetta3.
@@ -125,7 +125,7 @@ flowchart LR
     subgraph P["01–04 · Prepare the data"]
         direction TB
         S1["01 Define the request<br/><i>regions · drawn area · points</i>"] --> S2["02 Retrieve soil data<br/><i>SoilGrids 2.0, 250 m</i>"]
-        S2 --> S3["03 Overlay crop mask<br/><i>RPG · own mask · WorldCover (Planetary Computer)</i>"]
+        S2 --> S3["03 Overlay crop mask<br/><i>RPG · own mask · WorldCereal · WorldCover</i>"]
         S3 --> S4["04 Profiles and areas<br/><i>USDA classes or clusters, 80 % cover</i>"]
     end
     subgraph E["05–08 · Estimate and check"]
@@ -151,7 +151,7 @@ Solid boxes are done by **Build soils** in one click. Dashed boxes are partly co
 |---|---|---|
 | 01 Define the request | `pipeline.Study`, `settings.py` | Defines the area as a regions file, an area drawn on the map, or points. Also sets the crop, the selection (classes covering X %, top N, all) and every threshold. |
 | 02 Retrieve soil data | `soilgrids.py` | Downloads SoilGrids 2.0 (clay, sand, silt, SOC, BD, coarse fragments, pH, CEC, plus wv0010/0033/1500) on the native 250 m Homolosine grid. Reads cloud-optimised files (only the window is transferred) with parallel downloads and a cache. WCS (the Alsace method) is still available. 500 m and 1 km options cover very large areas. |
-| 03 Overlay crop mask | `cropmask.py` | Brings the crop mask (any CRS or resolution, read block by block) onto the soil grid region by region, conserving the area exactly and checking it. Without a mask it uses ESA WorldCover cropland (Planetary Computer) or the whole region. |
+| 03 Overlay crop mask | `cropmask.py` | Brings the crop mask (any CRS or resolution, read block by block) onto the soil grid region by region, conserving the area exactly and checking it. Without a mask it uses ESA WorldCereal 2021 (outside France, `worldcereal.py`), then ESA WorldCover cropland (Planetary Computer), or the whole region. |
 | 03b Mask per region | `Study.region_masks`, `cropmask.crop_from_vector` | Each region can have its own mask, raster or parcels. For parcels such as the French RPG, you give a column and the crop codes (e.g. `CODE_CULTU` ∈ {BTH, BTP} for soft wheat). Parcels are rasterised at 10 m and counted onto the soil grid, and the area is checked against the exact parcel area. The order is the region's own mask, then the study mask, then the fallback. |
 | 04 Profiles and areas | `profiles.py` | Classes are USDA texture 0–30 × 30–100 cm, or k-means. It keeps the classes covering 80 % of the crop (max 5, each ≥ 5 %) with renormalised weights. Each profile is the crop-weighted median, with p10 and p90. The crop area falling on SoilGrids no-data is reported. |
 | 05 Choose the PTF | `ptf_regions.py` | Finds the PTF region from the location (country, plus a latitude or country list). Reads the ranking from the workbook. Detects difficult soils (organic, vertic, ferralitic) and avoids the PTFs the workbook marks "à éviter". The ensemble always has at least 3 members. |
@@ -210,7 +210,9 @@ With R and euptf2 installed, the Alsace primary is euptfv2: PAW 175–262 mm per
 | `santerre_wheat_and_maize` | Picardie (Santerre) | far more wheat than maize, maize mapped to APSIM Maize |
 | `luneville_full_build` | Lorraine (Lunéville) | every step to the ready-to-run .apsimx, .met and DailyLAI report, winter wheat |
 | `lauragais_durum_on_clay` | Lauragais (Castelnaudary) | durum wheat fields (BDH/BDP), clay topsoils |
-| `baden_uses_worldcover` | Baden (Germany) | no parcel API there: WorldCover default |
+| `baden_uses_worldcereal` | Baden (Germany) | no parcel API there: WorldCereal winter cereals, crop list limited to the WorldCereal groups, winter cultivars only |
+| `rhine_border_two_zones` | box across the Rhine | two WorldCereal zones (Alsace 46172, Baden 22190) are both read |
+| `kansas_maize_worldcereal` | Kansas (USA) | WorldCereal maize layer, spring cereals offered there |
 | `country_detection` | – | country from the location (Natural Earth borders) and mask source |
 
 ## 5. Command line
@@ -231,7 +233,8 @@ python -m soilbuilder compare-lai studies/alsace --db Alsace.db
 1. **Place & crop**: pick a continent and a country (the map moves there; "auto" takes the country of the area) and the crop: soft wheat, durum wheat, all wheat, barley, maize, rapeseed, sunflower, soybean, potato, oats, or all crops. The line under it says which mask will be used.
 2. **Generate crop mask** fetches the mask for that place and crop and computes the crop hectares on each SoilGrids 250 m cell (steps 01–03), shown on the map:
    - France: the RPG fields of the crop (codes in `parcels.CROPS`, e.g. BTH/BTP for soft wheat) from the free IGN Géoplateforme WFS (`RPG.LATEST:parcelles_graphiques`, or `rpg_year` 2015–2024), with IGN API Carto as a second route. Saved as `inputs/rpg_<crop>.gpkg`.
-   - Elsewhere, or if the API does not answer: ESA WorldCover 10 m cropland (all crops, not only the chosen one; the app says so).
+   - Elsewhere: ESA WorldCereal 2021 at 10 m, read through Terrascope's public catalogue and tile service (no account). WorldCereal only isolates **winter cereals** (wheat, barley and rye together), **spring cereals** (21 of its 106 zones), **maize** (main season) and **all temporary crops**, so outside France the crop list only offers these four. Spring cereals are hidden where the area has none. With winter cereals above 35° latitude only winter-type cultivars are offered, and with spring cereals only spring types. Read the [WorldCereal annex](soilbuilder/data/worldcereal_annex.md) (also linked from the app, at `/annex/worldcereal`): no wheat-only layer, a single year (2021), cereal fields missed about 1 time in 4–5, weaker in Africa and on small fields.
+   - If WorldCereal or the RPG API does not answer: ESA WorldCover 10 m cropland (all crops, not only the chosen one; the app says so).
    - Your own raster or parcel file can still be given under "Use my own mask instead".
 3. **Generate clusters** partitions the whole crop mask into k soil clusters (k-means on clay and sand %, 0–30 and 30–100 cm) made of the same 250 m cells: the map shows exactly k colours, and each cluster can be hidden. Each region is then cut by these clusters into sub-regions `<region>_C<i>`, one simulation each. "Build with: the clusters" makes Build soils use them.
 
@@ -300,6 +303,7 @@ The code is released under the [MIT licence](LICENSE): anyone may use, copy, mod
 | SoilGrids 2.0 (250 m soil properties) | ISRIC – World Soil Information | CC-BY 4.0: cite Poggio et al. (2021), *SOIL* 7, 217–240 |
 | Natural Earth 1:50m countries (country detection) | Natural Earth | public domain |
 | RPG (Registre Parcellaire Graphique), IGN Géoplateforme / API Carto | IGN, ASP | Licence Ouverte Etalab 2.0: cite "IGN – RPG" |
+| ESA WorldCereal 10 m 2021 v100 (crop mask outside France), read through Terrascope (STAC + TiTiler) | ESA WorldCereal consortium | CC-BY 4.0: cite Van Tricht et al. (2023), ESSD 15, 5491–5515, doi:10.5194/essd-15-5491-2023 |
 | ESA WorldCover 10 m (crop mask fallback), read through Microsoft Planetary Computer | ESA | CC-BY 4.0: cite "© ESA WorldCover project / contains modified Copernicus Sentinel data" |
 | NASA POWER daily weather | NASA Langley Research Center | Free use; acknowledge the NASA POWER project |
 | euptf2 R package (euptfv2 PTFs) | Szabó et al. (2021), *Geosci. Model Dev.* 14, 151–175 | See the package's own licence |

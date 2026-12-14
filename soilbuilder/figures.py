@@ -123,6 +123,13 @@ def _fine_mask(st, region_geom_crs, crs, centre, size_m, res=10.0):
         from .lai import _warp_read
         m = _warp_read(path, grid) == int(value)
         src = "raster"
+    elif origin.startswith("worldcereal:"):
+        from shapely.geometry import box
+        from . import worldcereal
+        win4326 = gpd.GeoSeries([box(cx - size_m / 2, cy - size_m / 2, cx + size_m / 2, cy + size_m / 2)],
+                                crs=crs).to_crs(4326).iloc[0]
+        m = worldcereal.mask_on_grid(origin.split(":", 1)[1], win4326.bounds, grid)
+        src = "WorldCereal 2021"
     elif origin == "worldcover":
         from .lai import _warp_read
         from shapely.geometry import box

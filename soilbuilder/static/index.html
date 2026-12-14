@@ -93,7 +93,9 @@
         <input type="file" id="tplFile" accept=".apsimx" hidden>
         <span id="tplName">Optional .apsimx template (default: ApsimX Wheat)</span>
       </label>
-      <p class="hint">Weather (NASA POWER), sowing window and cultivar are set by the climate of each place.</p>
+      <div class="row" id="cultivarRow"><label>Cultivar</label><select id="cultivar" data-k="cultivar"></select></div>
+      <p id="cultivarHint" class="hint"></p>
+      <p class="hint">Weather (NASA POWER), sowing window and, on auto, cultivar are set by the climate of each place.</p>
     </section>
 
     <section class="run">
