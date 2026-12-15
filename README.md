@@ -8,8 +8,8 @@ APSIM Soil Builder is part 1 ("soils") of the VeRCYe automation framework. It wa
 
 Results of the Alsace example (`examples/alsace`, 4 small agricultural regions, soft wheat): one line per
 retained soil with its crop area, weight in the region, PTF and plant-available water (PAW), then the profile of
-each soil (LL15, DUL, SAT with the PTF ensemble range) and why each PTF was chosen. The basemap is switched off
-in these screenshots ("Disable map"); in normal use the regions sit on a CARTO or OpenStreetMap map.
+each soil (LL15, DUL, SAT with the PTF ensemble range) and why each PTF was chosen. The regions and soils sit on
+the background map (OpenStreetMap here, CARTO with a map key).
 
 ![Soils of the Alsace example](docs/screenshots/app_soils.png)
 
@@ -41,10 +41,18 @@ Soil clusters: k-means on clay and sand (0–30 and 30–100 cm); the 4 clusters
 
 ![Soil clusters, Bourgogne-Franche-Comté](docs/screenshots/bfc_soil_clusters.png)
 
-The app in night mode: the clusters on the map and the observed Sentinel-2 LAI of cluster C1 over four seasons
-(upload the APSIM `.db` to add the simulated curve).
+The app in night mode: the clusters on the map (zoomed in around Dijon, where the 250 m cells are visible; Mask
+layer off) and the observed Sentinel-2 LAI of cluster C1 over four seasons (upload the APSIM `.db` to add the
+simulated curve).
 
 ![Clusters and Sentinel-2 LAI in the app](docs/screenshots/bfc_app_clusters_lai_dark.png)
+
+### Choosing the area from administrative units
+
+Step 2 (Area) in "Admin" mode: with France chosen in step 1, the departments level and four departments ticked
+(Doubs, Jura, Haute-Saône, Territoire de Belfort), which become the area drawn on the map.
+
+![Area from administrative units](docs/screenshots/app_area_admin.png)
 
 > [!IMPORTANT]
 > **Before you start**
