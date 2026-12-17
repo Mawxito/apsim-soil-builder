@@ -13,9 +13,12 @@ study/
 """
 from __future__ import annotations
 
+import gzip
 import json
 import platform
+import threading
 import time
+from collections import OrderedDict
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
@@ -29,6 +32,62 @@ from .settings import Settings
 
 Progress = Callable[[str, float], None]
 MIN_PARTITION = 0.70      # the soil clusters must hold at least this share of the crop mask
+
+# Parsed result files, keyed on (path, mtime, size): the app reloads a study after every click, and most of its
+# files have not changed since the last load. Small LRU, so memory stays bounded whatever the number of studies.
+_MEMO: OrderedDict = OrderedDict()
+_MEMO_MAX = 64
+_memo_lock = threading.Lock()
+
+
+def file_key(path) -> tuple | None:
+    """(mtime_ns, size) of a file, None if it does not exist: changes whenever the file is rewritten."""
+    try:
+        st = Path(path).stat()
+    except OSError:
+        return None
+    return st.st_mtime_ns, st.st_size
+
+
+def memo_read(path, kind: str, reader):
+    """reader(path), cached until the file changes. Returns None if the file does not exist. Callers must not
+    mutate the result (it is shared)."""
+    k = file_key(path)
+    if k is None:
+        return None
+    key = (str(path), kind)
+    with _memo_lock:
+        hit = _MEMO.get(key)
+        if hit and hit[0] == k:
+            _MEMO.move_to_end(key)
+            return hit[1]
+    val = reader(path)
+    with _memo_lock:
+        _MEMO[key] = (k, val)
+        _MEMO.move_to_end(key)
+        while len(_MEMO) > _MEMO_MAX:
+            _MEMO.popitem(last=False)
+    return val
+
+
+def finite(o):
+    """NaN/inf -> None, recursively (JSON has no NaN)."""
+    if isinstance(o, float):
+        return o if np.isfinite(o) else None
+    if isinstance(o, dict):
+        return {k: finite(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [finite(v) for v in o]
+    return o
+
+
+def _csv_records(path):
+    return finite(json.loads(pd.read_csv(path).to_json(orient="records")))
+
+
+def _json_file(path):
+    return finite(json.loads(Path(path).read_text()))
+
 
 STEPS = ["01 request", "02 SoilGrids", "03 crop mask", "04 main soils", "05 PTF choice", "06 hydraulics",
          "07 checks", "08 APSIM layers", "09 APSIM files", "10 weather + simulations"]
@@ -173,7 +232,7 @@ class Study:
                 fn = profiles.subregions_zone if s.subregion_scope == "zone" else profiles.subregions
                 px, subt = fn(px, s.subregion_k, s.subregion_vars, s.subregion_horizons, s.subregion_min_share)
                 subt.to_csv(self.p("subregions.csv"), index=False)
-                self.p("subregions.geojson").write_text(json.dumps(profiles.subregion_geojson(px, grid)))
+                self.p("subregions.geojson").write_text(json.dumps(profiles.subregion_geojson(px, grid), separators=(",", ":")))
                 parent_of = dict(zip(subt.region, subt.parent_region))
                 share_of = dict(zip(subt.region, subt.parent_share))
                 lost_sel = pd.Series({r: 0.0 for r in parent_of}, dtype=float)  # nodata loss stays on the parent
@@ -521,24 +580,50 @@ class Study:
 
     def crop_cells(self) -> dict:
         """The crop mask on the SoilGrids grid as GeoJSON 250 m cells (crop ha, share of the cell)."""
+        return json.loads(gzip.decompress(self.crop_cells_gz()))
+
+    def crop_key(self) -> str | None:
+        """Changes whenever the crop mask raster is rewritten (the app refetches the cells only then)."""
+        k = file_key(self.p("crop_by_region.tif"))
+        return f"{k[0]}-{k[1]}" if k else None
+
+    def crop_cells_gz(self) -> bytes:
+        """crop_cells() as gzipped JSON bytes, cached in crop_cells.json.gz next to the raster (rebuilt when the
+        raster changes; .gz files are left out of the study zip)."""
+        key = self.crop_key()
+        cache = self.p("crop_cells.json.gz")
+        if key is None:
+            return gzip.compress(b'{"type": "FeatureCollection", "features": []}')
+        tag = key.encode() + b"\n"
+        if cache.exists():
+            data = cache.read_bytes()
+            if data.startswith(tag):
+                return data[len(tag):]
+        body = gzip.compress(json.dumps(self._crop_cells_dict(), separators=(",", ":")).encode(), compresslevel=5)
+        tmp = cache.with_suffix(f".{threading.get_ident()}.tmp")
+        tmp.write_bytes(tag + body)
+        tmp.replace(cache)
+        return body
+
+    def _crop_cells_dict(self) -> dict:
         import rasterio
         from pyproj import Transformer
-        p = self.p("crop_by_region.tif")
-        if not p.exists():
-            return dict(type="FeatureCollection", features=[])
-        with rasterio.open(p) as src:
+        with rasterio.open(self.p("crop_by_region.tif")) as src:
             a, tr, crs = src.read().sum(axis=0), src.transform, src.crs
         t = Transformer.from_crs(crs, "EPSG:4326", always_xy=True)
         cell_ha = abs(tr.a * tr.e) / 1e4
-        feats = []
-        for r, c in zip(*np.nonzero(a > 0)):
-            xs = [tr.c + c * tr.a, tr.c + (c + 1) * tr.a]
-            ys = [tr.f + r * tr.e, tr.f + (r + 1) * tr.e]
-            X, Y = t.transform([xs[0], xs[1], xs[1], xs[0], xs[0]], [ys[0], ys[0], ys[1], ys[1], ys[0]])
-            feats.append(dict(type="Feature", properties=dict(crop_ha=round(float(a[r, c]), 2),
-                                                              share=round(float(a[r, c]) / cell_ha, 3)),
-                              geometry=dict(type="Polygon", coordinates=[[[round(x, 6), round(y, 6)]
-                                                                          for x, y in zip(X, Y)]])))
+        r, c = np.nonzero(a > 0)
+        if not len(r):
+            return dict(type="FeatureCollection", features=[], cell_ha=round(cell_ha, 2))
+        # the 5 corners of every cell (same order as before: x0y0, x1y0, x1y1, x0y1, x0y0), one transform call
+        x0, x1 = tr.c + c * tr.a, tr.c + (c + 1) * tr.a
+        y0, y1 = tr.f + r * tr.e, tr.f + (r + 1) * tr.e
+        X, Y = t.transform(np.stack([x0, x1, x1, x0, x0], 1).ravel(), np.stack([y0, y0, y1, y1, y0], 1).ravel())
+        X, Y = [round(v, 6) for v in X.tolist()], [round(v, 6) for v in Y.tolist()]
+        ha = a[r, c].astype(float)
+        feats = [dict(type="Feature", properties=dict(crop_ha=round(h, 2), share=round(h / cell_ha, 3)),
+                      geometry=dict(type="Polygon", coordinates=[[[X[j], Y[j]] for j in range(5 * i, 5 * i + 5)]]))
+                 for i, h in enumerate(ha.tolist())]
         return dict(type="FeatureCollection", features=feats, cell_ha=round(cell_ha, 2))
 
     # ---------------------------------------------------------- APSIM inputs and defaults (tabs)
@@ -809,21 +894,23 @@ class Study:
 
     # ---------------------------------------------------------- results for the UI
     def results(self) -> dict:
+        """Every result file the app shows, parsed once and reused until the file changes (memo_read). Values
+        are JSON-safe already (NaN -> None)."""
         r = {}
-        rd = lambda f: pd.read_csv(self.p(f)) if self.p(f).exists() else None
-        sel = rd("soils_by_region.csv")
+        sel = memo_read(self.p("soils_by_region.csv"), "records", _csv_records)
         if sel is not None:
-            r["soils"] = json.loads(sel.to_json(orient="records"))
+            r["soils"] = sel
         for key, f in (("plans", "ptf_plans.json"), ("checks", "apsim/checks.json"), ("log", "run_log.json"),
                        ("trace", "apsim/traceability.json")):
-            if self.p(f).exists():
-                r[key] = json.loads(self.p(f).read_text())
+            d = memo_read(self.p(f), "json", _json_file)
+            if d is not None:
+                r[key] = d
         for key, f in (("layers", "apsim/apsim_layers.csv"), ("ptf", "ptf_layers.csv"), ("crop", "crop_check.csv"),
                        ("simulations", "apsimx/simulations/legend.csv"),
                        ("weather_points", "apsimx/simulations/weather_points.csv"),
                        ("subregions", "subregions.csv"), ("lai_obs", "lai/lai_obs.csv"),
                        ("lai_sim", "lai/lai_sim.csv"), ("lai_metrics", "lai/lai_metrics.csv")):
-            d = rd(f)
+            d = memo_read(self.p(f), "records", _csv_records)
             if d is not None:
-                r[key] = json.loads(d.to_json(orient="records"))
+                r[key] = d
         return r

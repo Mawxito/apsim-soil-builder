@@ -19,12 +19,12 @@ from pathlib import Path
 import numpy as np
 
 try:  # module level: with "from __future__ import annotations" FastAPI resolves UploadFile in the module globals
-    from fastapi import File, UploadFile
+    from fastapi import File, Request, UploadFile
 except ImportError:  # pragma: no cover  (CLI without the web extras)
-    File = UploadFile = None
+    File = Request = UploadFile = None
 
 from . import __version__, parcels, presets, ptf_regions, ptfs, soilgrids
-from .pipeline import STEPS, Study
+from .pipeline import STEPS, Study, finite, memo_read
 
 STATIC = Path(__file__).resolve().parent / "static"
 DOCS = {"worldcereal": Path(__file__).resolve().parent / "data" / "worldcereal_annex.md"}
@@ -76,16 +76,36 @@ _jobs: dict[str, dict] = {}
 _lock = threading.Lock()
 
 
-def _clean(o):
-    """NaN/inf -> None, recursively (JSON has no NaN)."""
-    import math
-    if isinstance(o, float):
-        return o if math.isfinite(o) else None
-    if isinstance(o, dict):
-        return {k: _clean(v) for k, v in o.items()}
-    if isinstance(o, (list, tuple)):
-        return [_clean(v) for v in o]
-    return o
+_clean = finite      # NaN/inf -> None, recursively (JSON has no NaN)
+
+
+def _regions_geojson(path):
+    import geopandas as gpd
+    return json.loads(gpd.read_file(path, layer="regions").to_json())
+
+
+def _fast_json(obj, status_code=200):
+    """JSON response serialised in one json.dumps call (FastAPI's jsonable_encoder walks every value in Python
+    first, slow on the large study payloads). Same output as FastAPI's JSONResponse."""
+    from fastapi.encoders import jsonable_encoder
+    from fastapi.responses import Response
+    body = json.dumps(obj, ensure_ascii=False, allow_nan=False, separators=(",", ":"), default=jsonable_encoder)
+    return Response(body.encode("utf-8"), status_code=status_code, media_type="application/json")
+
+
+class _Compress:
+    """gzip for the page, the JSON API and the text files. Large JSON (study, cluster cells, tables) shrinks 5-8
+    times. Left out: the crop cells (stored already compressed), zips and PNG figures (compressed already)."""
+
+    def __init__(self, app):
+        from starlette.middleware.gzip import GZipMiddleware
+        self.app, self.gz = app, GZipMiddleware(app, minimum_size=1024, compresslevel=5)
+
+    async def __call__(self, scope, receive, send):
+        path = scope.get("path", "") if scope["type"] == "http" else ""
+        if path.endswith(("/cropcells", "/zip")) or "/figure/" in path:
+            return await self.app(scope, receive, send)
+        return await self.gz(scope, receive, send)
 
 
 def _mask_info(path, column=None):
@@ -112,7 +132,7 @@ def _slug(s: str) -> str:
 
 
 def create_app(studies_dir="studies"):
-    from fastapi import Body, FastAPI, File, HTTPException, UploadFile
+    from fastapi import Body, FastAPI, File, HTTPException, Request, UploadFile
     from fastapi.responses import FileResponse, HTMLResponse, Response
     from fastapi.staticfiles import StaticFiles
 
@@ -120,6 +140,7 @@ def create_app(studies_dir="studies"):
     root.mkdir(parents=True, exist_ok=True)
     presets.USER_PATH = root / "presets.json"      # user presets, shared by the studies of this folder
     app = FastAPI(title="APSIM soil builder", version=__version__)
+    app.add_middleware(_Compress)
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
     def study(sid) -> Study:
@@ -216,11 +237,12 @@ def create_app(studies_dir="studies"):
     @app.get("/api/studies/{sid}")
     def get_study(sid: str):
         st = study(sid)
-        regions = None
-        if st.regions_file:
-            regions = json.loads(st.regions().to_json())
-        return _clean(dict(id=sid, settings=st.settings.to_dict(), mask_file=st.mask_file, template_file=st.template_file,
-                           points=st.points, region_masks=st.region_masks, regions=regions, results=st.results(), job=_jobs.get(sid)))
+        regions = memo_read(st.p(st.regions_file), "geojson", _regions_geojson) if st.regions_file else None
+        out = _clean(dict(id=sid, settings=st.settings.to_dict(), mask_file=st.mask_file,
+                          template_file=st.template_file, points=st.points, region_masks=st.region_masks,
+                          job=_jobs.get(sid), crop_key=st.crop_key()))
+        out.update(regions=_clean(regions), results=st.results())     # results: cleaned once, when read
+        return _fast_json(out)
 
     @app.post("/api/studies/{sid}/settings")
     def set_settings(sid: str, body: dict = Body(...)):
@@ -464,8 +486,19 @@ def create_app(studies_dir="studies"):
                     "Clusters ready")
 
     @app.get("/api/studies/{sid}/cropcells")
-    def crop_cells(sid: str):
-        return study(sid).crop_cells()
+    def crop_cells(sid: str, request: Request):
+        """Crop mask cells (GeoJSON), served from a gzipped cache; ETag = the mask raster's date and size."""
+        import gzip
+        st = study(sid)
+        etag = f'"{st.crop_key() or "none"}"'
+        hdr = {"ETag": etag, "Cache-Control": "no-cache"}
+        if request.headers.get("if-none-match") == etag:
+            return Response(status_code=304, headers=hdr)
+        body = st.crop_cells_gz()
+        if "gzip" in request.headers.get("accept-encoding", ""):
+            return Response(body, media_type="application/json", headers={**hdr, "Content-Encoding": "gzip",
+                                                                            "Vary": "Accept-Encoding"})
+        return Response(gzip.decompress(body), media_type="application/json", headers=hdr)
 
     @app.post("/api/studies/{sid}/lai")
     def run_lai(sid: str):
