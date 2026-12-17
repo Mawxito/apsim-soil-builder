@@ -50,9 +50,8 @@ header select{width:220px}
 .drop{display:block;border:1px dashed var(--line);border-radius:6px;padding:14px 12px;text-align:center;color:var(--muted);cursor:pointer;margin-bottom:6px}
 .drop:hover,.drop.over{border-color:var(--accent);color:var(--text)}
 .hint{color:var(--muted);margin:6px 0;font-size:12px;line-height:1.5}
-.callout{margin:8px 0;padding:8px 10px;font-size:12px;line-height:1.5;border-left:3px solid var(--warn);
-  background:color-mix(in srgb,var(--warn) 10%,transparent);border-radius:4px}
-.callout a{color:inherit;font-weight:600}
+.callout{margin:6px 0 10px;font-size:11px;font-style:italic;line-height:1.45;color:var(--muted)}
+.callout a{color:var(--accent)}
 .info{color:var(--muted);font-size:12px;margin-top:10px;white-space:pre-line;line-height:1.55}
 .info:empty{display:none}
 .info b{color:var(--text);font-weight:600}
