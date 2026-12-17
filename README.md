@@ -2,6 +2,8 @@
 
 APSIM Soil Builder is part 1 ("soils") of the VeRCYe automation framework. It was developed by student team 15 of the engineering school Télécom Physique Strasbourg: Maximilian AIDJA, Zinédi UDDIN, Abderrahim RHAZOUANI KHALIFA, Mathias ZOCCOLAN and Noam SALHI.
 
+Supervisors (NASA Harvest): **Rohan Sawahn** (GeoAI, pipeline engineering and operations), **Yuval Sadeh** (crop modelling and remote sensing; VeRCYe method, Sadeh et al. 2024) and **Josef Wagner** (remote sensing and machine learning).
+
 ## What to expect
 
 ### First example: Alsace
@@ -283,14 +285,14 @@ Tropical points and growing seasons with less than 150 mm of rain get a warning 
 
 A preset fills several settings in one click; every value stays visible and editable afterwards (sidebar, Defaults tab, `study.json`). "None" puts them back to the defaults. Command line: `run STUDY --set preset=france_wheat_yuval`.
 
-**France wheat (Yuval, NASA Harvest)** takes what improves on the defaults in the France winter-wheat APSIM file made by Yuval (NASA Harvest):
+**France wheat (Yuval Sadeh, NASA Harvest)** takes what improves on the defaults in the France winter-wheat APSIM file made by Yuval Sadeh (NASA Harvest):
 
 | Setting | Value | Default without preset |
 |---|---|---|
 | `cultivar` | Dekan (Accroc is the alternative; Cesario has the same APSIM parameters as Accroc) | from the climate (Winter Quick) |
 | `n_at_sowing`, `n_z31`, `n_z40` | 50 kg N/ha at sowing, 100 at Zadok 31, 50 at Zadok 40 (managers `FertiliseZadokStage31/40`) | 160 at sowing |
 | `sowing_dates` | SowingDate factor: Early 1-oct, Mid 20-oct, Late 10-nov (window start, fixed date): each soil becomes an APSIM Experiment, runs named `<Region>__<soil>SowingDate<level>`, sowing manager renamed `SowingRule` (the vercye structure) | one window |
-| `crop_ll` | `depth`: crop LL = LL15 down to 40 cm, then LL15 + (mid-depth − 40) / 150 × (DUL − LL15), the rule of all Yuval's soils | `ll15` |
+| `crop_ll` | `depth`: crop LL = LL15 down to 40 cm, then LL15 + (mid-depth − 40) / 150 × (DUL − LL15), the rule of all Yuval Sadeh's soils | `ll15` |
 | `apsim_defaults.KL`, `layers_mm` | his KL (0.06 down to 0.012 at 165 cm) and his 10 layers (4 × 150, 4 × 200, 2 × 300 mm) | APSIM Wheat example KL, 6 SoilGrids layers |
 | `indicators_report` | daily `Indicators` report: fAPAR, NDVI proxy, transpiration, soil evaporation, potential ET, PAW, root-zone FASW, degree-days | off |
 

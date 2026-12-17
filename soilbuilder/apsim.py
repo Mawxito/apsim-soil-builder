@@ -110,7 +110,7 @@ def _interp(x, xp, fp, log=False):
 def crop_lower_limit(mid_cm, ll15, dul, rule="ll15"):
     """Crop lower limit by layer. "ll15": = LL15. "depth": LL15 in the top 40 cm, then rising towards DUL with
     depth, LL = LL15 + min(0.97, (mid - 40) / 150) x (DUL - LL15): roots extract less of the deep water (the
-    rule of Yuval's France wheat soils, NASA Harvest; same shape as APSoil crop LLs)."""
+    rule of Yuval Sadeh's France wheat soils, NASA Harvest; same shape as APSoil crop LLs)."""
     if rule == "ll15":
         return list(ll15)
     if rule != "depth":
@@ -394,7 +394,7 @@ def _zone_of(sim, pred):
 
 
 def add_zadok_n(sim: dict, stages: dict, crop: str = "Wheat") -> None:
-    """One manager per Zadok stage {31: kg N/ha, ...}: NO3N applied once the crop reaches that stage (Yuval's
+    """One manager per Zadok stage {31: kg N/ha, ...}: NO3N applied once the crop reaches that stage (Yuval Sadeh's
     France wheat managers). Written in the style of the template's 'Fertilise at sowing' manager (same file
     version), next to it."""
     fert = next((m for m in _desc(sim, "Models.Manager")
@@ -431,7 +431,7 @@ def add_zadok_n(sim: dict, stages: dict, crop: str = "Wheat") -> None:
 
 
 def add_indicators(sim: dict, crop: str = "Wheat") -> None:
-    """Daily report 'Indicators' and its functions, from Yuval's France wheat file: fAPAR (k of the cultivar),
+    """Daily report 'Indicators' and its functions, from Yuval Sadeh's France wheat file: fAPAR (k of the cultivar),
     NDVI proxy (soil NDVI from the top layer's wetness, 0.05 dry / 0.20 wet, green crop 0.85, k 0.45), ET terms,
     PAW, root-zone FASW, degree-days (base 0 C). Constants replace his Spectral model (newer APSIM only)."""
     zone = _zone_of(sim, lambda c: c.get("$type", "").startswith("Models.Report"))
@@ -467,7 +467,7 @@ def add_indicators(sim: dict, crop: str = "Wheat") -> None:
 
 def sowing_experiment(sim: dict, dates: dict) -> dict:
     """Wrap one Simulation in an APSIM Experiment with a SowingDate factor (one level per window) on the sowing
-    manager, renamed SowingRule (the vercye structure, as in Yuval's file). APSIM names the runs
+    manager, renamed SowingRule (the vercye structure, as in Yuval Sadeh's file). APSIM names the runs
     <experiment>SowingDate<level>. The experiment takes the simulation's name."""
     rule = next((m for m in _desc(sim, "Models.Manager")
                  if {"StartDate", "EndDate", "CultivarName"} <= {p["Key"] for p in m.get("Parameters", [])}), None)
