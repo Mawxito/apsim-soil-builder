@@ -2,6 +2,8 @@
 
 APSIM Soil Builder is part 1 ("soils") of the VeRCYe automation framework. It was developed by student team 15 of the engineering school Télécom Physique Strasbourg: Maximilian AIDJA, Zinédi UDDIN, Abderrahim RHAZOUANI KHALIFA, Mathias ZOCCOLAN and Noam SALHI.
 
+Supervisors (NASA Harvest): **Rohan Sawahn** (GeoAI, pipeline engineering and operations), **Yuval Sadeh** (crop modelling and remote sensing; VeRCYe method, Sadeh et al. 2024) and **Josef Wagner** (remote sensing and machine learning).
+
 ## What to expect
 
 ### First example: Alsace
@@ -278,6 +280,23 @@ Build soils also writes `apsimx/simulations/`, as steps 08–09 of the Alsace pi
 | tropical | ≥ 15 °C | 1-nov..15-dec (coolest months) | 1-may..30-jun | Hartog |
 
 Tropical points and growing seasons with less than 150 mm of rain get a warning (wheat there is usually irrigated: add irrigation to the template). Without weather the zone comes from the latitude. `weather_points.csv` gives each region's zone, Tcold, Twarm and rain. All of it is automatic; the app shows only the start and end dates (step 4), other values can be set with `run --set` (e.g. `sow_start`, `cultivar`, `n_at_sowing`). `legend.csv` says which simulation is which soil and its weight; `apsim.weighted_yield` gives the region's yield after the run. Download the folder with "Download APSIM simulations (.zip)", unzip, open a `.apsimx` in APSIM and press Run.
+
+### Presets (step 5, "Preset")
+
+A preset fills several settings in one click; every value stays visible and editable afterwards (sidebar, Defaults tab, `study.json`). "None" puts them back to the defaults. Command line: `run STUDY --set preset=france_wheat_yuval`.
+
+**France wheat (Yuval Sadeh, NASA Harvest)** takes what improves on the defaults in the France winter-wheat APSIM file made by Yuval Sadeh (NASA Harvest):
+
+| Setting | Value | Default without preset |
+|---|---|---|
+| `cultivar` | Dekan (Accroc is the alternative; Cesario has the same APSIM parameters as Accroc) | from the climate (Winter Quick) |
+| `n_at_sowing`, `n_z31`, `n_z40` | 50 kg N/ha at sowing, 100 at Zadok 31, 50 at Zadok 40 (managers `FertiliseZadokStage31/40`) | 160 at sowing |
+| `sowing_dates` | SowingDate factor: Early 1-oct, Mid 20-oct, Late 10-nov (window start, fixed date): each soil becomes an APSIM Experiment, runs named `<Region>__<soil>SowingDate<level>`, sowing manager renamed `SowingRule` (the vercye structure) | one window |
+| `crop_ll` | `depth`: crop LL = LL15 down to 40 cm, then LL15 + (mid-depth − 40) / 150 × (DUL − LL15), the rule of all Yuval Sadeh's soils | `ll15` |
+| `apsim_defaults.KL`, `layers_mm` | his KL (0.06 down to 0.012 at 165 cm) and his 10 layers (4 × 150, 4 × 200, 2 × 300 mm) | APSIM Wheat example KL, 6 SoilGrids layers |
+| `indicators_report` | daily `Indicators` report: fAPAR, NDVI proxy, transpiration, soil evaporation, potential ET, PAW, root-zone FASW, degree-days | off |
+
+Not taken from his file: one weather file for every region, 120 plants/m², soils starting at LL15 with no mineral N, the run ending on 30 July. `legend.csv` gets a `sowing_level` column and `apsim.weighted_yield` gives one yield per region, year and sowing level. Tested in APSIM 2025.11.7927 (the vercye version): the three sowing dates, the Zadok N applications and the Indicators report run.
 
 ## SoilGrids on the map
 

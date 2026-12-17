@@ -106,6 +106,13 @@ class Settings:
     row_spacing: float = 150.0              # mm
     sowing_depth: float = 30.0              # mm
     n_at_sowing: float = 160.0              # kg N/ha as NO3N at sowing
+    n_z31: float = 0.0                      # kg N/ha as NO3N at Zadok 31 (first node); 0 = no application
+    n_z40: float = 0.0                      # kg N/ha as NO3N at Zadok 40 (booting); 0 = no application
+    sowing_dates: dict = field(default_factory=dict)   # {"Early": ["1-oct", "25-oct"], ...}: SowingDate factor
+                                            # (one APSIM Experiment per soil, manager SowingRule); {} = one window
+    crop_ll: str = "ll15"                   # crop lower limit: "ll15" (= LL15) or "depth" (rises with depth)
+    indicators_report: bool = False         # daily 'Indicators' report (fAPAR, NDVI proxy, ET, PAW, GDD)
+    preset: str = "none"                    # presets.PRESETS: a named set of the settings above (see presets.py)
     dominant_only: bool = False             # one simulation per region (dominant soil) instead of one per soil
     apsim_version_note: str = "APSIM NG 2025.11.7927 (vercye_ops validated version)"
     soil_cn_ratio: float = 12.0
@@ -113,6 +120,10 @@ class Settings:
 
     def update(self, values: dict[str, Any]) -> "Settings":
         known = {f.name: f for f in fields(self)}
+        values = dict(values)
+        if "preset" in values:                 # a preset first, so values sent with it win
+            from . import presets
+            presets.apply(self, values.pop("preset"))
         for k, v in values.items():
             if k not in known:
                 raise KeyError(f"unknown setting '{k}'")
