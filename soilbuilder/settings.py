@@ -6,6 +6,7 @@ Defaults come from the Alsace prototype (pipeline-alsace-2/config.py) unless sta
 from __future__ import annotations
 
 import json
+from datetime import date
 from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 from typing import Any
@@ -130,6 +131,17 @@ class Settings:
             cur = getattr(self, k)
             if isinstance(v, str) and not isinstance(cur, str) and cur is not None:
                 v = json.loads(v) if not isinstance(cur, bool) else v.lower() in ("1", "true", "yes")
+            if k in ("sim_start", "sim_end"):             # "auto" or a date (YYYY-MM-DD)
+                v = (v or "auto").strip()
+                if v != "auto":
+                    try:
+                        v = date.fromisoformat(v).isoformat()
+                    except ValueError:
+                        raise ValueError(f"{k}: a date YYYY-MM-DD or 'auto', not '{v}'") from None
+                a = v if k == "sim_start" else str(values.get("sim_start") or self.sim_start)
+                b = v if k == "sim_end" else str(values.get("sim_end") or self.sim_end)
+                if "auto" not in (a, b) and a >= b:
+                    raise ValueError(f"simulation start {a} must be before its end {b}")
             setattr(self, k, v)
         return self
 

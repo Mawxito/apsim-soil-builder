@@ -692,7 +692,7 @@ class Study:
                 if k == "sowing_dates" and v and not (isinstance(v, dict) and all(
                         isinstance(w, list) and len(w) == 2 for w in v.values())):
                     raise ValueError('sowing_dates: {"Early": ["1-oct", "25-oct"], ...} or {}')
-                setattr(s, k, v)
+                s.update({k: v})
             else:
                 raise KeyError(f"unknown setting '{k}'")
         self.save()
