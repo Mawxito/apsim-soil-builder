@@ -510,13 +510,15 @@ async function inputsTab(out) {
 }
 async function defaultsTab(out) {
   const d = await api(`/api/studies/${S.sid}/defaults`);
-  const val = v => Array.isArray(v) ? v.join(", ") : v;
+  const val = v => v !== null && typeof v === "object" && (!Array.isArray(v) || v.some(x => typeof x === "object")) ? JSON.stringify(v)
+    : Array.isArray(v) ? v.join(", ") : v;
   const tbl = (kind, title) => `<h2 style="margin-top:14px">${title}</h2><table class="defs"><thead><tr><th>Parameter</th><th>APSIM</th><th style="width:34%">Value</th><th>Unit</th><th>Default</th><th>What it is</th></tr></thead><tbody>
     ${d.filter(x => x.kind === kind).map(x => `<tr class="${x.changed ? "changed" : ""}"><td><b>${esc(x.key)}</b></td><td class="muted">${esc(x.field)}</td>
       <td><input data-dk="${esc(x.key)}" value="${esc(String(val(x.value)))}"></td><td>${esc(x.unit)}</td><td class="muted">${esc(String(val(x.default)))}</td><td>${esc(x.help)}</td></tr>`).join("")}</tbody></table>`;
   out.innerHTML = `<p class="hint">Values the soil builder does not take from the data. Change one and press Enter; then <b>Build soils</b> again to write them into the .apsimx.
     Depth profiles: 7 values at 7.5, 22.5, 45, 75, 105, 135, 165 cm (interpolated on the APSIM layers).</p>
-    <p><button id="defReset" class="ghost small">Reset all to defaults</button></p>` + tbl("soil", "Soil") + tbl("management", "Management (sowing, fertiliser)");
+    <p><button id="defReset" class="ghost small">Reset all to defaults</button></p>` + tbl("soil", "Soil") + tbl("management", "Management (sowing, fertiliser)") +
+    tbl("preset", `Preset settings (preset: ${esc((S.meta.presets || []).find(p => p.id === S.study.settings.preset)?.label || "none")})`);
   $$("[data-dk]", out).forEach(i => i.onchange = async () => {
     try { await api(`/api/studies/${S.sid}/defaults`, { method: "POST", body: { values: { [i.dataset.dk]: i.value } } }); toast(`${i.dataset.dk} saved: Build soils to apply.`); defaultsTab(out) }
     catch (e) { toast(e.message) } });

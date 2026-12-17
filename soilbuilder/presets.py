@@ -42,6 +42,17 @@ PRESETS = {
 }
 
 
+# settings a preset sets that are not in apsim.DEFAULTS / MGMT_DEFAULTS: shown in the Defaults tab, section "Preset"
+FIELDS = {   # setting -> (unit, APSIM node.field, what it is)
+    "cultivar": ("", "SowingRule.CultivarName", "cultivar ('auto' = from the climate zone)"),
+    "sowing_dates": ("{level: [start, end]}", "Factor SowingDate", "SowingDate factor levels, sown on the start "
+                     "date ({} = one window, no experiment)"),
+    "crop_ll": ("ll15 | depth", "SoilCrop.LL", "crop lower limit: = LL15, or rising towards DUL below 40 cm"),
+    "layers_mm": ("[[top, bottom], ...] mm", "Physical.Thickness", "APSIM layers (null = the 6 SoilGrids layers)"),
+    "indicators_report": ("true | false", "Report Indicators", "daily fAPAR, NDVI proxy, ET, PAW, degree-days"),
+}
+
+
 def fields_touched() -> set[str]:
     return {k for p in PRESETS.values() for k in p["values"]}
 

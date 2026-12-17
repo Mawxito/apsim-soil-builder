@@ -24,7 +24,7 @@ import numpy as np
 import pandas as pd
 
 from . import __version__, apsim, checks, weather, cropmask, hydraulics, layers, profiles, ptf_regions, soilgrids, lai, parcels
-from . import worldcereal
+from . import presets, worldcereal
 from .settings import Settings
 
 Progress = Callable[[str, float], None]
@@ -561,6 +561,10 @@ class Study:
         out += [dict(key=k, value=getattr(s, k), default=getattr(base, k), unit=v[0], field=f"Manager.{v[1]}",
                      help=v[2], changed=getattr(s, k) != getattr(base, k), kind="management")
                 for k, v in apsim.MGMT_DEFAULTS.items()]
+        # the other settings a preset sets (its Zadok N and KL are in the tables above)
+        out += [dict(key=k, value=getattr(s, k), default=getattr(base, k), unit=v[0], field=v[1], help=v[2],
+                     changed=getattr(s, k) != getattr(base, k), kind="preset")
+                for k, v in presets.FIELDS.items()]
         return out
 
     def set_defaults(self, values: dict | None = None, reset: bool = False) -> list[dict]:
@@ -571,9 +575,16 @@ class Study:
             s.soil_cn_ratio = base.soil_cn_ratio
             for k in apsim.MGMT_DEFAULTS:
                 setattr(s, k, getattr(base, k))
+            presets.apply(s, "none")
         for k, v in (values or {}).items():
             if k in apsim.MGMT_DEFAULTS:
                 setattr(s, k, float(v))
+            elif k in presets.FIELDS:
+                if isinstance(v, str) and k not in ("cultivar", "crop_ll"):
+                    v = json.loads(v) if k != "indicators_report" else v.strip().lower() in ("1", "true", "yes")
+                if k == "layers_mm" and v and layers.validate(v):
+                    raise ValueError("layers_mm: " + "; ".join(layers.validate(v)))
+                s.update({k: v})
             elif k in apsim.DEFAULTS:
                 d = apsim.DEFAULTS[k][0]
                 if isinstance(d, list):
