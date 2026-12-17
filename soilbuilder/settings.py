@@ -112,7 +112,7 @@ class Settings:
                                             # (one APSIM Experiment per soil, manager SowingRule); {} = one window
     crop_ll: str = "ll15"                   # crop lower limit: "ll15" (= LL15) or "depth" (rises with depth)
     indicators_report: bool = False         # daily 'Indicators' report (fAPAR, NDVI proxy, ET, PAW, GDD)
-    preset: str = "none"                    # presets.PRESETS: a named set of the settings above (see presets.py)
+    preset: str = "none"                    # id of the preset last applied or saved (see presets.py)
     dominant_only: bool = False             # one simulation per region (dominant soil) instead of one per soil
     apsim_version_note: str = "APSIM NG 2025.11.7927 (vercye_ops validated version)"
     soil_cn_ratio: float = 12.0
@@ -138,7 +138,11 @@ class Settings:
 
     @classmethod
     def load(cls, path: str | Path) -> "Settings":
-        return cls().update(json.loads(Path(path).read_text(encoding="utf-8")))
+        d = json.loads(Path(path).read_text(encoding="utf-8"))
+        pid = d.pop("preset", "none")           # saved values as they are: the preset is not applied again
+        s = cls().update(d)
+        s.preset = pid
+        return s
 
     def save(self, path: str | Path) -> None:
         Path(path).write_text(json.dumps(self.to_dict(), indent=2), encoding="utf-8")

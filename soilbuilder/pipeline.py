@@ -552,39 +552,39 @@ class Study:
         return dict(simulation=row.simulation, simulations=list(leg.simulation), rows=rows,
                     counts={g: sum(r["group"] == g for r in rows) for g in ("deduced", "default")})
 
-    def defaults(self) -> list[dict]:
+    def defaults(self) -> dict:
+        """Defaults tab: every value the soil builder does not take from the data (soil defaults, management,
+        all other settings by step), each editable, and the presets (current one, modified or not, list)."""
         s, ov = self.settings, self.settings.apsim_defaults or {}
-        out = [dict(key=k, value=apsim.dflt(s, k), default=v[0], unit=v[1], field=v[2], help=v[3],
-                    changed=k in ov or (k == "SoilCNRatio" and s.soil_cn_ratio != 12.0), kind="soil")
-               for k, v in apsim.DEFAULTS.items()]
+        rows = [dict(key=k, value=apsim.dflt(s, k), default=v[0], unit=v[1], field=v[2], help=v[3],
+                     changed=k in ov or (k == "SoilCNRatio" and s.soil_cn_ratio != 12.0), kind="soil",
+                     section="Soil (APSIM soil node)", in_preset=True)
+                for k, v in apsim.DEFAULTS.items()]
         base = Settings()
-        out += [dict(key=k, value=getattr(s, k), default=getattr(base, k), unit=v[0], field=f"Manager.{v[1]}",
-                     help=v[2], changed=getattr(s, k) != getattr(base, k), kind="management")
-                for k, v in apsim.MGMT_DEFAULTS.items()]
-        # the other settings a preset sets (its Zadok N and KL are in the tables above)
-        out += [dict(key=k, value=getattr(s, k), default=getattr(base, k), unit=v[0], field=v[1], help=v[2],
-                     changed=getattr(s, k) != getattr(base, k), kind="preset")
-                for k, v in presets.FIELDS.items()]
-        return out
+        rows += [dict(key=k, value=getattr(s, k), default=getattr(base, k), unit=v[0], field=f"Manager.{v[1]}",
+                      help=v[2], changed=getattr(s, k) != getattr(base, k), kind="management",
+                      section="Management (sowing, fertiliser)", in_preset=True)
+                 for k, v in apsim.MGMT_DEFAULTS.items()]
+        shown = set(apsim.MGMT_DEFAULTS) | {"soil_cn_ratio"}
+        rows += [dict(key=c["key"], value=getattr(s, c["key"]), default=c["default"], unit="", field="",
+                      help=c["help"] or presets.HELP.get(c["key"], ""), changed=getattr(s, c["key"]) != c["default"],
+                      kind="setting", section=c["section"], in_preset=c["in_preset"])
+                 for c in presets.catalogue() if c["key"] not in shown]
+        cur = presets.all_presets().get(s.preset)
+        return dict(rows=rows, preset=dict(id=s.preset, label=cur["label"] if cur else s.preset,
+                                           user=bool(cur and cur.get("user")), exists=cur is not None,
+                                           modified=presets.modified(s)),
+                    presets=presets.table())
 
-    def set_defaults(self, values: dict | None = None, reset: bool = False) -> list[dict]:
+    def set_defaults(self, values: dict | None = None, reset: bool = False) -> dict:
         s = self.settings
         if reset:
-            s.apsim_defaults = {}
-            base = Settings()
-            s.soil_cn_ratio = base.soil_cn_ratio
-            for k in apsim.MGMT_DEFAULTS:
-                setattr(s, k, getattr(base, k))
             presets.apply(s, "none")
+            s.soil_cn_ratio = Settings().soil_cn_ratio
+        keys = {c["key"] for c in presets.catalogue()}
         for k, v in (values or {}).items():
             if k in apsim.MGMT_DEFAULTS:
                 setattr(s, k, float(v))
-            elif k in presets.FIELDS:
-                if isinstance(v, str) and k not in ("cultivar", "crop_ll"):
-                    v = json.loads(v) if k != "indicators_report" else v.strip().lower() in ("1", "true", "yes")
-                if k == "layers_mm" and v and layers.validate(v):
-                    raise ValueError("layers_mm: " + "; ".join(layers.validate(v)))
-                s.update({k: v})
             elif k in apsim.DEFAULTS:
                 d = apsim.DEFAULTS[k][0]
                 if isinstance(d, list):
@@ -600,8 +600,34 @@ class Study:
                 else:
                     ov[k] = v
                 s.apsim_defaults = ov
+            elif k in keys:
+                v = presets.parse_value(k, v)
+                if k == "layers_mm" and v and layers.validate(v):
+                    raise ValueError("layers_mm: " + "; ".join(layers.validate(v)))
+                if k == "sowing_dates" and v and not (isinstance(v, dict) and all(
+                        isinstance(w, list) and len(w) == 2 for w in v.values())):
+                    raise ValueError('sowing_dates: {"Early": ["1-oct", "25-oct"], ...} or {}')
+                setattr(s, k, v)
             else:
-                raise KeyError(f"unknown default '{k}'")
+                raise KeyError(f"unknown setting '{k}'")
+        self.save()
+        return self.defaults()
+
+    def preset_action(self, action: str, name: str | None = None, pid: str | None = None) -> dict:
+        """Defaults tab buttons: apply / save_new / save / delete a preset."""
+        s = self.settings
+        if action == "apply":
+            presets.apply(s, pid)
+        elif action == "save_new":
+            presets.save(s, name=name)
+        elif action == "save":
+            presets.save(s, pid=pid or s.preset)
+        elif action == "delete":
+            presets.delete(pid or s.preset)
+            if s.preset == (pid or s.preset):
+                s.preset = "none"
+        else:
+            raise ValueError(f"unknown preset action '{action}'")
         self.save()
         return self.defaults()
 

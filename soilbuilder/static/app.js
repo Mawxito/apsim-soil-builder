@@ -189,6 +189,7 @@ async function load(fit) {
   localStorage.setItem("study", S.sid);
   S.study = await api(`/api/studies/${S.sid}`);
   const st = S.study, s = st.settings;
+  presetList(await api("/api/presets").catch(() => S.meta.presets || []));
   $$("[data-k]").forEach(el => { const v = s[el.dataset.k]; if (el.type === "checkbox") el.checked = !!v; else el.value = v ?? "" });
   presetHint(s);
   subOpt(); placeOpts(); srcInfo(); cropCells();
@@ -510,19 +511,38 @@ async function inputsTab(out) {
 }
 async function defaultsTab(out) {
   const d = await api(`/api/studies/${S.sid}/defaults`);
+  presetList(d.presets, d.preset.id);
   const val = v => v !== null && typeof v === "object" && (!Array.isArray(v) || v.some(x => typeof x === "object")) ? JSON.stringify(v)
-    : Array.isArray(v) ? v.join(", ") : v;
-  const tbl = (kind, title) => `<h2 style="margin-top:14px">${title}</h2><table class="defs"><thead><tr><th>Parameter</th><th>APSIM</th><th style="width:34%">Value</th><th>Unit</th><th>Default</th><th>What it is</th></tr></thead><tbody>
-    ${d.filter(x => x.kind === kind).map(x => `<tr class="${x.changed ? "changed" : ""}"><td><b>${esc(x.key)}</b></td><td class="muted">${esc(x.field)}</td>
-      <td><input data-dk="${esc(x.key)}" value="${esc(String(val(x.value)))}"></td><td>${esc(x.unit)}</td><td class="muted">${esc(String(val(x.default)))}</td><td>${esc(x.help)}</td></tr>`).join("")}</tbody></table>`;
-  out.innerHTML = `<p class="hint">Values the soil builder does not take from the data. Change one and press Enter; then <b>Build soils</b> again to write them into the .apsimx.
-    Depth profiles: 7 values at 7.5, 22.5, 45, 75, 105, 135, 165 cm (interpolated on the APSIM layers).</p>
-    <p><button id="defReset" class="ghost small">Reset all to defaults</button></p>` + tbl("soil", "Soil") + tbl("management", "Management (sowing, fertiliser)") +
-    tbl("preset", `Preset settings (preset: ${esc((S.meta.presets || []).find(p => p.id === S.study.settings.preset)?.label || "none")})`);
+    : Array.isArray(v) ? v.join(", ") : v === null || v === undefined ? "null" : v;
+  const sections = [...new Set(d.rows.map(x => x.section))];
+  const tbl = sec => { const rows = d.rows.filter(x => x.section === sec), inP = rows.every(x => x.in_preset);
+    return `<h2 style="margin-top:14px">${esc(sec)}${inP ? "" : '<small class="nopreset">not saved in presets</small>'}</h2>
+    <table class="defs"><thead><tr><th>Parameter</th><th>APSIM</th><th style="width:34%">Value</th><th>Unit</th><th>Default</th><th>What it is</th></tr></thead><tbody>
+    ${rows.map(x => `<tr class="${x.changed ? "changed" : ""}"><td><b>${esc(x.key)}</b></td><td class="muted">${esc(x.field)}</td>
+      <td><input data-dk="${esc(x.key)}" value="${esc(String(val(x.value)))}"></td><td>${esc(x.unit)}</td><td class="muted">${esc(String(val(x.default)))}</td><td>${esc(x.help)}</td></tr>`).join("")}</tbody></table>` };
+  const P = d.preset;
+  out.innerHTML = `<div class="presetbar">
+      <label>Preset</label><select id="defPreset">${d.presets.map(p => `<option value="${esc(p.id)}" ${p.id === P.id ? "selected" : ""}>${esc(p.label)}${p.user ? "" : " (built-in)"}</option>`).join("")}</select>
+      <button id="pApply" class="ghost small">Apply</button>
+      ${P.modified && P.id !== "none" ? '<span class="tag">modified</span>' : ""}
+      <button id="pSave" class="ghost small" ${P.user ? "" : "disabled title=\"built-in presets are read-only: save as new\""}>Save</button>
+      <button id="pDel" class="ghost small" ${P.user ? "" : "disabled"}>Delete</button>
+      <span class="sep"></span>
+      <input id="pName" placeholder="New preset name"><button id="pNew" class="ghost small">Save as new preset</button>
+    </div>
+    <p class="hint">Every value the soil builder does not take from the data. Change one and press Enter; then <b>Build soils</b> again to write them into the .apsimx.
+    A preset keeps the soil, management, PTF, layer and simulation settings (not the area, mask, clusters or Sentinel-2 options); your presets are shared by all the studies of this folder.
+    Lists and dates: JSON, e.g. <code>{"Early": ["1-oct", "25-oct"]}</code>. Depth profiles: 7 values at 7.5, 22.5, 45, 75, 105, 135, 165 cm.</p>
+    <p><button id="defReset" class="ghost small">Reset all to defaults</button></p>` + sections.map(tbl).join("");
+  const act = async (body, msg) => { try { await api(`/api/studies/${S.sid}/preset`, { method: "POST", body }); toast(msg); await load() } catch (e) { toast(e.message) } };
+  $("#pApply").onclick = () => act({ action: "apply", id: $("#defPreset").value }, "Preset applied: Build soils to write it into the .apsimx.");
+  $("#pSave").onclick = () => act({ action: "save", id: P.id }, `Preset “${P.label}” saved.`);
+  $("#pDel").onclick = () => { if (confirm(`Delete the preset “${P.label}”? The study keeps its values.`)) act({ action: "delete", id: P.id }, "Preset deleted.") };
+  $("#pNew").onclick = () => act({ action: "save_new", name: $("#pName").value }, `Preset “${$("#pName").value}” saved.`);
   $$("[data-dk]", out).forEach(i => i.onchange = async () => {
-    try { await api(`/api/studies/${S.sid}/defaults`, { method: "POST", body: { values: { [i.dataset.dk]: i.value } } }); toast(`${i.dataset.dk} saved: Build soils to apply.`); defaultsTab(out) }
+    try { await api(`/api/studies/${S.sid}/defaults`, { method: "POST", body: { values: { [i.dataset.dk]: i.value } } }); toast(`${i.dataset.dk} saved: Build soils to apply.`); await load() }
     catch (e) { toast(e.message) } });
-  $("#defReset").onclick = async () => { await api(`/api/studies/${S.sid}/defaults`, { method: "POST", body: { reset: true } }); toast("Defaults restored."); defaultsTab(out) };
+  $("#defReset").onclick = async () => { await api(`/api/studies/${S.sid}/defaults`, { method: "POST", body: { reset: true } }); toast("Defaults restored."); await load() };
   if (S.defFocus) { const i = $(`[data-dk="${S.defFocus}"]`, out); if (i) { i.focus(); i.scrollIntoView({ block: "center" }) } S.defFocus = null }
 }
 
@@ -642,6 +662,12 @@ function rankingHtml() {
   <td>${r.executable ? '<span class="tag ok">yes</span>' : '<span class="tag">no</span>'}</td><td style="white-space:normal">${esc(r.remark)}</td></tr>`).join("")}</tbody></table>`;
 }
 
+/* preset list of the sidebar (built-in + the user's presets) */
+function presetList(list, cur) {
+  S.meta.presets = list;
+  $("#preset").innerHTML = list.map(p => `<option value="${esc(p.id)}">${esc(p.label)}</option>`).join("");
+  if (cur !== undefined) $("#preset").value = cur;
+}
 /* preset: what it sets, in one line under the list */
 function presetHint(s) {
   const p = (S.meta.presets || []).find(x => x.id === s.preset);
@@ -655,6 +681,6 @@ function presetHint(s) {
 /* ---------------------------------------------------------------- start */
 (async () => {
   S.meta = await api("/api/meta");
-  $("#preset").innerHTML = (S.meta.presets || []).map(p => `<option value="${esc(p.id)}">${esc(p.label)}</option>`).join("");
+  presetList(S.meta.presets || []);
   studies();
 })();

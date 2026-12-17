@@ -281,9 +281,11 @@ Build soils also writes `apsimx/simulations/`, as steps 08–09 of the Alsace pi
 
 Tropical points and growing seasons with less than 150 mm of rain get a warning (wheat there is usually irrigated: add irrigation to the template). Without weather the zone comes from the latitude. `weather_points.csv` gives each region's zone, Tcold, Twarm and rain. All of it is automatic; the app shows only the start and end dates (step 4), other values can be set with `run --set` (e.g. `sow_start`, `cultivar`, `n_at_sowing`). `legend.csv` says which simulation is which soil and its weight; `apsim.weighted_yield` gives the region's yield after the run. Download the folder with "Download APSIM simulations (.zip)", unzip, open a `.apsimx` in APSIM and press Run.
 
-### Presets (step 5, "Preset")
+### Defaults tab and presets
 
-A preset fills several settings in one click; every value stays visible and editable afterwards (sidebar, Defaults tab, `study.json`). "None" puts them back to the defaults. Command line: `run STUDY --set preset=france_wheat_yuval`.
+The **Defaults** tab lists every value the soil builder does not take from the data, each editable: the soil defaults (KL, SWCON, initial water...), the management (density, N at sowing and at Zadok 31/40, sowing rule) and all the other settings, step by step (selection of the main soils, PTF, APSIM layers, simulations, Sentinel-2...). Changed values are highlighted; Build soils writes them into the files.
+
+A **preset** is a named set of the model settings: soil defaults, management, PTF, layers and simulations (not the area, the crop mask, the clusters or the Sentinel-2 options). At the top of the Defaults tab: choose a preset and **Apply** (the model settings go back to the defaults, then take the preset's values), **Save as new preset** (the current settings under a new name), **Save** (over the selected preset, when it is yours) and **Delete**. The tab says when the settings no longer match their preset. Built-in presets are read-only; your presets are kept in `presets.json` in the studies folder, so every study there can use them. A preset can also be chosen in step 5 of the sidebar, or with `run STUDY --set preset=<id>`.
 
 **France wheat (Yuval Sadeh, NASA Harvest)** takes what improves on the defaults in the France winter-wheat APSIM file made by Yuval Sadeh (NASA Harvest):
 
