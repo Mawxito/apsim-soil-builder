@@ -67,6 +67,8 @@ MGMT_DEFAULTS = {   # settings field -> (unit, Manager parameter, what it is)
     "row_spacing": ("mm", "RowSpacing", "row spacing"),
     "sowing_depth": ("mm", "SowingDepth", "sowing depth"),
     "n_at_sowing": ("kg N/ha", "Amount", "N fertiliser at sowing (NO3N)"),
+    "n_z31": ("kg N/ha", "FertiliseZadokStage31.Amount", "N fertiliser at Zadok 31, first node (0 = none)"),
+    "n_z40": ("kg N/ha", "FertiliseZadokStage40.Amount", "N fertiliser at Zadok 40, booting (0 = none)"),
     "sow_min_esw": ("mm", "MinESW", "minimum extractable soil water to sow (-1 = fixed date)"),
     "sow_min_rain": ("mm", "MinRain", "minimum rain to sow (-1 = fixed date)"),
 }
@@ -84,7 +86,7 @@ TRACE = {   # parameter -> (source, value rule)   shown in the UI and written ne
     "BD": ("input_data", "SoilGrids bdod, crop-weighted median"),
     "LL15, DUL, SAT, KS": ("computed_by_PTF", "primary PTF of the soil's plan (see ptf_plan)"),
     "AirDry": ("default_agronomic_assumption", "0.5 x LL15 above 15 cm, 0.8 x LL15 for 15-30 cm, LL15 below (APSoil)"),
-    "Crop LL": ("default_agronomic_assumption", "= LL15"),
+    "Crop LL": ("default_agronomic_assumption", "= LL15, or rising with depth below 40 cm (crop_ll = depth)"),
     "KL": ("default_agronomic_assumption", "APSIM Wheat example, interpolated by depth (to calibrate)"),
     "XF": ("default_agronomic_assumption", "1.0 in every layer (no root restriction)"),
     "Carbon": ("input_data", "SoilGrids soc / 10 (%), 0-30 cm mixed if plough_mix_soc"),
@@ -103,6 +105,17 @@ def _interp(x, xp, fp, log=False):
     if log:
         return [float(math.exp(v)) for v in np.interp(x, xp, np.log(fp))]
     return [float(v) for v in np.interp(x, xp, fp)]
+
+
+def crop_lower_limit(mid_cm, ll15, dul, rule="ll15"):
+    """Crop lower limit by layer. "ll15": = LL15. "depth": LL15 in the top 40 cm, then rising towards DUL with
+    depth, LL = LL15 + min(0.97, (mid - 40) / 150) x (DUL - LL15): roots extract less of the deep water (the
+    rule of Yuval's France wheat soils, NASA Harvest; same shape as APSoil crop LLs)."""
+    if rule == "ll15":
+        return list(ll15)
+    if rule != "depth":
+        raise ValueError(f"crop_ll must be 'll15' or 'depth', not '{rule}'")
+    return [round(l + min(0.97, max(0.0, (m - 40) / 150)) * (d - l), 3) for m, l, d in zip(mid_cm, ll15, dul)]
 
 
 def airdry_factor(mid_cm, top=0.5, mid=0.8):
@@ -127,6 +140,7 @@ def build_soil(prim: pd.DataFrame, plan: dict, meta: dict, s, template=None):
     p["Thickness"] = thick
     kl = [round(x, 3) for x in _interp(mid, EX_MID, dflt(s, "KL"))]
     xf = [dflt(s, "XF")] * len(mid)
+    crop_ll = crop_lower_limit(mid, p["LL15"], p["DUL"], getattr(s, "crop_ll", "ll15"))
     n = len(mid)
     col = lambda k, nd, f=1.0, default=None: [round(float(v) * f, nd) if np.isfinite(v) else default
                                               for v in prim[k]] if k in prim else [default] * n
@@ -157,7 +171,7 @@ def build_soil(prim: pd.DataFrame, plan: dict, meta: dict, s, template=None):
             ch["Children"] = [c for c in ch["Children"] if not c["$type"].startswith("Models.Soils.SoilCrop")]
             for crop in crops:
                 sc = copy.deepcopy(base)
-                sc.update(Name=f"{crop}Soil", LL=p["LL15"], KL=kl, XF=xf)
+                sc.update(Name=f"{crop}Soil", LL=crop_ll, KL=kl, XF=xf)
                 ch["Children"].append(sc)
         elif t == "Models.WaterModel.WaterBalance":
             ch.update(SummerDate="1-Nov" if south else "1-May", WinterDate="1-Apr" if south else "1-Oct",
@@ -182,14 +196,14 @@ def build_soil(prim: pd.DataFrame, plan: dict, meta: dict, s, template=None):
         elif t == "Models.Soils.Solute":
             v = dflt(s, ch["Name"]) if ch.get("Name") in ("NO3", "NH4") else ch["InitialValues"][0]
             ch["InitialValues"] = [v] * n
-    checks.apsim_check(p, p["LL15"], kl, xf, rep)
+    checks.apsim_check(p, crop_ll, kl, xf, rep)
     rows = []
     for i in range(n):
         rows.append(dict(soil_id=meta["soil_id"], region=meta.get("region"), soil_class=meta.get("soil_class"),
                          weight=meta.get("weight", 1.0), layer=i + 1, top_mm=prim.top_cm[i] * 10,
                          bottom_mm=prim.bottom_cm[i] * 10, thickness_mm=thick[i],
                          **{k: p[k][i] for k in ("BD", "AirDry", "LL15", "DUL", "SAT", "KS")},
-                         crop_LL=p["LL15"][i], KL=kl[i], XF=xf[i], Carbon_pct=col("oc_pct", 3)[i], pH=col("ph", 2)[i],
+                         crop_LL=crop_ll[i], KL=kl[i], XF=xf[i], Carbon_pct=col("oc_pct", 3)[i], pH=col("ph", 2)[i],
                          clay=col("clay", 1)[i], sand=col("sand", 1)[i], silt=col("silt", 1)[i],
                          PAW_mm=round((p["DUL"][i] - p["LL15"][i]) * thick[i], 1)))
     return tpl, rep, rows
@@ -363,6 +377,116 @@ def add_daily_lai(sim: dict, crop: str = "Wheat") -> None:
         "ReadOnly": False})
 
 
+def _node(t, name, children=(), **kw):
+    return {"$type": f"{t}, Models", **kw, "Name": name, "ResourceName": None, "Children": list(children),
+            "Enabled": True, "ReadOnly": False}
+
+
+def _zone_of(sim, pred):
+    """The node (Zone) holding the first child for which pred(child) is true."""
+    for c in sim.get("Children", []):
+        if pred(c):
+            return sim
+        z = _zone_of(c, pred)
+        if z is not None:
+            return z
+    return None
+
+
+def add_zadok_n(sim: dict, stages: dict, crop: str = "Wheat") -> None:
+    """One manager per Zadok stage {31: kg N/ha, ...}: NO3N applied once the crop reaches that stage (Yuval's
+    France wheat managers). Written in the style of the template's 'Fertilise at sowing' manager (same file
+    version), next to it."""
+    fert = next((m for m in _desc(sim, "Models.Manager")
+                 if {"FertiliserType", "Amount"} <= {p["Key"] for p in m.get("Parameters", [])}), None)
+    zone = _zone_of(sim, lambda c: c is fert) if fert else _zone_of(sim, lambda c: c.get("$type", "").startswith("Models.Manager"))
+    if zone is None:
+        return
+    code = ["using Models.Soils;", "using System;", "using System.Linq;", "using Models.Core;", "using Models.PMF;",
+            "namespace Models", "{", "    [Serializable]", "    public class Script : Model", "    {",
+            "        [Link] Fertiliser Fertiliser;", "        private bool fertilised = false;", "",
+            '        [Description("Crop to be fertilised")]', "        public IPlant Crop { get; set; }", "",
+            '        [Description("Zadok growth stage that triggers fertiliser application")]',
+            "        public double ZadokStage { get; set; }", "",
+            '        [Description("Type of fertiliser to apply? ")] ',
+            "        public Fertiliser.Types FertiliserType { get; set; }", "",
+            '        [Description("Amount of fertiliser to be applied (kg/ha)")]',
+            "        public double Amount { get; set; }", "",
+            '        [EventSubscribe("Sowing")]', "        private void OnSowing(object sender, EventArgs e)",
+            "        {", "            fertilised = false;", "        }", "",
+            '        [EventSubscribe("DoManagement")]', "        private void OnDoManagement(object sender, EventArgs e)",
+            "        {", "            Plant plant = Crop as Plant;",
+            "            if (plant != null && plant.IsAlive && !fertilised && Amount > 0 && plant.Phenology.Zadok >= ZadokStage)",
+            "            {", "                Fertiliser.Apply(Amount: Amount, Type: FertiliserType);",
+            "                fertilised = true;", "            }", "        }", "    }", "}"]
+    pos = zone["Children"].index(fert) + 1 if fert else len(zone["Children"])
+    for k, (stage, amount) in enumerate(sorted(stages.items())):
+        if not amount:
+            continue
+        zone["Children"].insert(pos + k, _node("Models.Manager", f"FertiliseZadokStage{stage:g}", CodeArray=code,
+                                               Parameters=[dict(Key="Crop", Value=crop),
+                                                           dict(Key="ZadokStage", Value=f"{stage:g}"),
+                                                           dict(Key="FertiliserType", Value="NO3N"),
+                                                           dict(Key="Amount", Value=f"{float(amount):g}")]))
+
+
+def add_indicators(sim: dict, crop: str = "Wheat") -> None:
+    """Daily report 'Indicators' and its functions, from Yuval's France wheat file: fAPAR (k of the cultivar),
+    NDVI proxy (soil NDVI from the top layer's wetness, 0.05 dry / 0.20 wet, green crop 0.85, k 0.45), ET terms,
+    PAW, root-zone FASW, degree-days (base 0 C). Constants replace his Spectral model (newer APSIM only)."""
+    zone = _zone_of(sim, lambda c: c.get("$type", "").startswith("Models.Report"))
+    if zone is None or any(c.get("Name") == "Indicators" for c in zone["Children"]):
+        return
+    ref = lambda n, v: _node("Models.Functions.VariableReference", n, VariableName=v)
+    const = lambda n, v: _node("Models.Functions.Constant", n, FixedValue=v, Units=None)
+    expr = lambda n, e, ch: _node("Models.Functions.ExpressionFunction", n, ch, Expression=e, Units=None)
+    zone["Children"] += [
+        expr("DailyGDD", "max(0, ((Tmax + Tmin)/2) - Tbase)",
+             [ref("Tmax", "[Weather].MaxT"), ref("Tmin", "[Weather].MinT"), const("Tbase", 0.0)]),
+        expr("FAPAR", "1 - exp(-k * LAI)",
+             [ref("LAI", f"[{crop}].Leaf.LAI"), ref("k", f"[{crop}].Leaf.ExtinctionCoeff.VegetativePhase.FixedValue")]),
+        expr("SurfaceRWC_proxy", "(SW - AirDry) / (DUL - AirDry)",
+             [ref("SW", "[Soil].SoilWater.SW[1]"), ref("AirDry", "[Soil].Physical.AirDry[1]"),
+              ref("DUL", "[Soil].Physical.DUL[1]")]),
+        expr("SoilNDVI_proxy", "DrySoilNDVI + (WetSoilNDVI - DrySoilNDVI) * RWC",
+             [const("DrySoilNDVI", 0.05), const("WetSoilNDVI", 0.2), ref("RWC", "[SurfaceRWC_proxy].Value()")]),
+        expr("NDVI_proxy", "SoilNDVI + (GreenCropNDVI - SoilNDVI) * (1 - exp(-K * LAI)) ^ (1 - SoilNDVI)",
+             [ref("SoilNDVI", "[SoilNDVI_proxy].Value()"), const("GreenCropNDVI", 0.85),
+              ref("LAI", f"[{crop}].Leaf.LAI"), const("K", 0.45)]),
+        _node("Models.Report", "Indicators", VariableNames=[
+            "[Clock].Today", "[Clock].Today.DayOfYear", f"[{crop}].Phenology.CurrentStageName",
+            f"[{crop}].Phenology.Zadok.Stage as Zadok", f"[{crop}].Leaf.LAI as LAI", f"[{crop}].AboveGround.Wt as Biomass",
+            f"[{crop}].Grain.Total.Wt*10 as Yield", "[DailyGDD].Value() as GDD_daily",
+            "sum of [DailyGDD].Value() from [Clock].StartOfSimulation to [Clock].Today as CumulativeGDD",
+            "[FAPAR].Value() as fAPAR", "[NDVI_proxy].Value() as NDVI_proxy",
+            f"[{crop}].Leaf.Transpiration as Transpiration", "[Soil].SoilWater.Es as SoilEvaporation",
+            "[Soil].SoilWater.Eo as PotentialET", "sum([Soil].SoilWater.PAWmm) as PAWmm",
+            f"[{crop}].Root.FASW as RootZoneFASW"],
+            EventNames=["[Clock].DoReport"], GroupByVariableName=None)]
+
+
+def sowing_experiment(sim: dict, dates: dict) -> dict:
+    """Wrap one Simulation in an APSIM Experiment with a SowingDate factor (one level per window) on the sowing
+    manager, renamed SowingRule (the vercye structure, as in Yuval's file). APSIM names the runs
+    <experiment>SowingDate<level>. The experiment takes the simulation's name."""
+    rule = next((m for m in _desc(sim, "Models.Manager")
+                 if {"StartDate", "EndDate", "CultivarName"} <= {p["Key"] for p in m.get("Parameters", [])}), None)
+    if rule is None:
+        raise ValueError("no sowing manager (StartDate, EndDate, CultivarName) in the template: no SowingDate factor")
+    rule["Name"] = "SowingRule"
+    levels = [_node("Models.Factorial.CompositeFactor", lvl, Specifications=[
+        f"[SowingRule].Script.StartDate = {a}", f"[SowingRule].Script.EndDate = {b}"], Paths=None, Values=None)
+        for lvl, (a, b) in dates.items()]
+    factors = _node("Models.Factorial.Factors", "Factors",
+                    [_node("Models.Factorial.Factor", "SowingDate", levels, Specification=None)])
+    return _node("Models.Factorial.Experiment", sim["Name"], [factors, sim], DisabledSimNames=None)
+
+
+def run_names(name: str, dates: dict | None) -> list[tuple[str, str]]:
+    """(APSIM simulation name, sowing level) of one simulation or experiment."""
+    return [(f"{name}SowingDate{lvl}", lvl) for lvl in dates] if dates else [(name, "")]
+
+
 def configure_sim(sim: dict, met_name: str | None, start: str, end: str, mgmt: dict | None) -> dict:
     """Clock, weather file (relative to the .apsimx) and management of one Simulation node (in place)."""
     for c in _desc(sim, "Models.Clock"):
@@ -411,17 +535,26 @@ def build_simulations(out: Path, nodes: dict, weights: pd.DataFrame, template_pa
             configure_sim(sim, info.get("met"), info["start"], info["end"], mg)
             if getattr(s, "lai_daily_report", True):
                 add_daily_lai(sim, s.crop)
-            rest.insert(pos + k, sim)
-            legend.append(dict(file=f"{rs}.apsimx", simulation=sim["Name"], region=region, soil_id=r.soil_id,
-                               soil_class=r.soil_class, weight=round(float(r.weight), 4),
-                               weight_used=round(float(r.weight / g.weight.sum()), 4),
-                               PAW_mm=round(float(r.PAW_mm_profile), 1), weather=info.get("met") or "template",
-                               start=info["start"], end=info["end"],
-                               sowing=f"{mg['StartDate']}..{mg['EndDate']}" if mg else "template",
-                               cultivar=mg["CultivarName"] if mg else "template",
-                               climate=(info.get("climate") or {}).get("zone", ""),
-                               **({"parent_region": r.parent_region, "parent_share": float(r.parent_share)}
-                                  if "parent_region" in g else {})))
+            if mg and (getattr(s, "n_z31", 0) or getattr(s, "n_z40", 0)):
+                add_zadok_n(sim, {31: s.n_z31, 40: s.n_z40}, s.crop)
+            if getattr(s, "indicators_report", False):
+                add_indicators(sim, s.crop)
+            dates = getattr(s, "sowing_dates", None) if mg else None
+            node = sowing_experiment(sim, dates) if dates else sim
+            rest.insert(pos + k, node)
+            for run, lvl in run_names(sim["Name"], dates):
+                legend.append(dict(file=f"{rs}.apsimx", simulation=run, region=region, soil_id=r.soil_id,
+                                   soil_class=r.soil_class, weight=round(float(r.weight), 4),
+                                   weight_used=round(float(r.weight / g.weight.sum()), 4),
+                                   PAW_mm=round(float(r.PAW_mm_profile), 1), weather=info.get("met") or "template",
+                                   start=info["start"], end=info["end"],
+                                   sowing=(f"{dates[lvl][0]}..{dates[lvl][1]}" if lvl else
+                                           f"{mg['StartDate']}..{mg['EndDate']}" if mg else "template"),
+                                   sowing_level=lvl,
+                                   cultivar=mg["CultivarName"] if mg else "template",
+                                   climate=(info.get("climate") or {}).get("zone", ""),
+                                   **({"parent_region": r.parent_region, "parent_share": float(r.parent_share)}
+                                      if "parent_region" in g else {})))
         doc["Children"] = rest
         (out / f"{rs}.apsimx").write_text(json.dumps(doc, indent=1))
     pd.DataFrame(legend).to_csv(out / "legend.csv", index=False)
@@ -444,14 +577,16 @@ def weighted_yield(db_paths, weights: pd.DataFrame, yield_col="Yield") -> pd.Dat
         rep["date"] = pd.to_datetime(rep[dc])
         res.append(rep[["Name", "date", yield_col]])
     r = pd.concat(res, ignore_index=True)
-    r["soil_id"] = r.Name.str.split("__").str[-1]
+    tail = r.Name.str.split("__").str[-1].str.extract(r"^(.*?)(?:SowingDate(.+))?$")
+    r["soil_id"], r["sowing_level"] = tail[0], tail[1].fillna("")    # experiments: <soil>SowingDate<level>
     r = r.merge(weights[["region", "soil_id", "weight"]], on="soil_id")
     r["year"] = r.date.dt.year
     r["t_ha"] = r[yield_col] / 1000
     out = []
-    for (reg, y), g in r.groupby(["region", "year"]):
+    for (reg, y, lvl), g in r.groupby(["region", "year", "sowing_level"]):
         w = g.weight / g.weight.sum()
-        out.append(dict(region=reg, harvest_year=y, yield_t_ha=round(float((g.t_ha * w).sum()), 2), n_soils=len(g)))
+        out.append(dict(region=reg, harvest_year=y, yield_t_ha=round(float((g.t_ha * w).sum()), 2), n_soils=len(g),
+                        **({"sowing_level": lvl} if lvl else {})))
     out = pd.DataFrame(out)
     if "parent_region" in weights and weights.parent_region.notna().any():   # sub-regions -> parent region
         sh = weights.drop_duplicates("region").set_index("region")[["parent_region", "parent_share"]]
@@ -482,7 +617,7 @@ _DEDUCED = {   # node.field -> how it is obtained from the data
     "Physical.AirDry": "calculated: LL15 x AirDry factor (default)",
     "Physical.ParticleSizeClay": "SoilGrids clay", "Physical.ParticleSizeSand": "SoilGrids sand",
     "Physical.ParticleSizeSilt": "SoilGrids silt", "Physical.Rocks": "SoilGrids cfvo / 100",
-    "SoilCrop.LL": "= LL15 of the PTF",
+    "SoilCrop.LL": "= LL15 of the PTF (crop_ll = ll15) or LL15 rising towards DUL below 40 cm (crop_ll = depth)",
     "SoilWater.SummerDate": "hemisphere of the soil", "SoilWater.WinterDate": "hemisphere of the soil",
     "SoilWater.Thickness": "APSIM layers", "Organic.Thickness": "APSIM layers", "Chemical.Thickness": "APSIM layers",
     "Water.Thickness": "APSIM layers", "Solute.Thickness": "APSIM layers",
@@ -510,7 +645,20 @@ def simulation_inputs(apsimx: Path, sim_name: str, s) -> list[dict]:
     """Every input value of one Simulation of a generated .apsimx, grouped 'deduced' (from the data) or 'default'
     (a default of the soil builder, editable, or a fixed value of the template)."""
     doc = json.loads(Path(apsimx).read_text(encoding="utf-8-sig"))
-    sim = next((c for c in _sims(doc) if c["Name"] == sim_name), None)
+    every = [c for c in _desc(doc, "Models.Core.Simulation")]          # also the base simulation of an experiment
+    sim = next((c for c in every if c["Name"] == sim_name), None)
+    if sim is None:                                  # a run of a SowingDate experiment: its level's window
+        sim = next((c for c in every if sim_name.startswith(c["Name"] + "SowingDate")), None)
+        if sim is not None:
+            lvl = sim_name[len(sim["Name"] + "SowingDate"):]
+            cf = next((c for c in _desc(doc, "Models.Factorial.CompositeFactor") if c["Name"] == lvl), None)
+            spec = dict(x.split("=", 1) for x in (cf or {}).get("Specifications") or [] if "=" in x)
+            sim = copy.deepcopy(sim)
+            for m in _desc(sim, "Models.Manager"):
+                for p in m.get("Parameters", []):
+                    v = spec.get(f"[{m['Name']}].Script.{p['Key']} ")
+                    if v is not None:
+                        p["Value"] = v.strip()
     if sim is None:
         raise ValueError(f"simulation '{sim_name}' not in {Path(apsimx).name}")
     mg_by_param = {v[1]: k for k, v in MGMT_DEFAULTS.items()}
@@ -528,7 +676,12 @@ def simulation_inputs(apsimx: Path, sim_name: str, s) -> list[dict]:
         if kind == "Manager":
             for p in n.get("Parameters", []):
                 key = f"Manager.{p['Key']}"
-                if p["Key"] in mg_by_param:
+                zk = f"{n.get('Name')}.{p['Key']}"
+                if zk in mg_by_param:                                    # Zadok-stage N managers
+                    st = mg_by_param[zk]
+                    rows.append(dict(group="default", node=here, parameter=p["Key"], value=p["Value"],
+                                     unit=MGMT_DEFAULTS[st][0], setting=st, source=MGMT_DEFAULTS[st][2]))
+                elif p["Key"] in mg_by_param:
                     rows.append(dict(group="default", node=here, parameter=p["Key"], value=p["Value"],
                                      unit=MGMT_DEFAULTS[mg_by_param[p["Key"]]][0], setting=mg_by_param[p["Key"]],
                                      source=MGMT_DEFAULTS[mg_by_param[p["Key"]]][2]))

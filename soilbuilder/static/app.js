@@ -190,6 +190,7 @@ async function load(fit) {
   S.study = await api(`/api/studies/${S.sid}`);
   const st = S.study, s = st.settings;
   $$("[data-k]").forEach(el => { const v = s[el.dataset.k]; if (el.type === "checkbox") el.checked = !!v; else el.value = v ?? "" });
+  presetHint(s);
   subOpt(); placeOpts(); srcInfo(); cropCells();
   $("#maskPath").value = st.mask_file || "";
   $("#maskCodes").value = (s.mask_codes || []).join(", ");
@@ -277,7 +278,8 @@ $$("[data-k]").forEach(el => el.onchange = async () => {
   let v = el.type === "checkbox" ? el.checked : el.type === "number" ? +el.value : el.value;
   if (el.dataset.k === "resolution_m") v = +v;
   try { await api(`/api/studies/${S.sid}/settings`, { method: "POST", body: { [el.dataset.k]: v } });
-    if (["country", "crop_type", "continent"].includes(el.dataset.k)) { S.study.settings[el.dataset.k] = v; srcInfo() } } catch (e) { toast(e.message) } });
+    if (["country", "crop_type", "continent"].includes(el.dataset.k)) { S.study.settings[el.dataset.k] = v; srcInfo() }
+    if (el.dataset.k === "preset") { toast("Preset applied: Build soils to write it into the .apsimx."); load() } } catch (e) { toast(e.message) } });
 
 /* administrative units (geoBoundaries) */
 $("#admLevel").onchange = async e => {
@@ -638,8 +640,19 @@ function rankingHtml() {
   <td>${r.executable ? '<span class="tag ok">yes</span>' : '<span class="tag">no</span>'}</td><td style="white-space:normal">${esc(r.remark)}</td></tr>`).join("")}</tbody></table>`;
 }
 
+/* preset: what it sets, in one line under the list */
+function presetHint(s) {
+  const p = (S.meta.presets || []).find(x => x.id === s.preset);
+  const sd = Object.entries(s.sowing_dates || {}).map(([k, [a]]) => `${k} ${a}`).join(", ");
+  $("#presetHint").textContent = !p || p.id === "none" ? "" :
+    `Cultivar ${s.cultivar}; N ${s.n_at_sowing} at sowing, ${s.n_z31} at Z31, ${s.n_z40} at Z40 kg/ha` +
+    (sd ? `; sowing dates ${sd}` : "") + `; crop LL ${s.crop_ll === "depth" ? "rising with depth" : "= LL15"}` +
+    (s.indicators_report ? "; Indicators report (fAPAR, NDVI, ET, PAW, GDD)" : "") + ".";
+}
+
 /* ---------------------------------------------------------------- start */
 (async () => {
   S.meta = await api("/api/meta");
+  $("#preset").innerHTML = (S.meta.presets || []).map(p => `<option value="${esc(p.id)}">${esc(p.label)}</option>`).join("");
   studies();
 })();

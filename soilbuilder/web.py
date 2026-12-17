@@ -23,7 +23,7 @@ try:  # module level: with "from __future__ import annotations" FastAPI resolves
 except ImportError:  # pragma: no cover  (CLI without the web extras)
     File = UploadFile = None
 
-from . import __version__, parcels, ptf_regions, ptfs, soilgrids
+from . import __version__, parcels, presets, ptf_regions, ptfs, soilgrids
 from .pipeline import STEPS, Study
 
 STATIC = Path(__file__).resolve().parent / "static"
@@ -151,7 +151,8 @@ def create_app(studies_dir="studies"):
                           for k, p in ptfs.CATALOGUE.items()],
                     ranking=ptf_regions.ranking_table(), euptf=ptfs.euptf_status(),
                     crops={k: dict(label=v[0], apsim=v[1], codes=v[2]) for k, v in parcels.CROPS.items()},
-                    countries=parcels.country_table()[0], continents=parcels.country_table()[1])
+                    countries=parcels.country_table()[0], continents=parcels.country_table()[1],
+                    presets=presets.table())
 
     @app.get("/api/sggrid")
     def sg_grid(w: float, s: float, e: float, n: float, max_cells: int = 40000):
