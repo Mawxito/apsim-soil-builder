@@ -662,6 +662,7 @@ function rankingHtml() {
   <td>${r.executable ? '<span class="tag ok">yes</span>' : '<span class="tag">no</span>'}</td><td style="white-space:normal">${esc(r.remark)}</td></tr>`).join("")}</tbody></table>`;
 }
 
+$("#toDefaults").onclick = ev => { ev.preventDefault(); S.tab = "defaults"; syncTabs(); render() };
 /* preset list of the sidebar (built-in + the user's presets) */
 function presetList(list, cur) {
   S.meta.presets = list;
