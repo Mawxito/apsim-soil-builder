@@ -106,11 +106,143 @@ function clusterRows(R) {
 }
 const cropStyle = f => ({ color: "#3f7d4e", weight: 0, fillOpacity: Math.min(.85, .15 + .8 * f.properties.share) });
 const cropOnlyStyle = f => ({ color: "#1b5e20", weight: 0, fillOpacity: Math.min(1, .35 + .65 * f.properties.share) });
-const layers = { crop: L.geoJSON(null, { style: f => cropStyle(f),
-    onEachFeature: (f, l) => l.bindTooltip(`${fmt(f.properties.crop_ha, 1)} ha of crop · ${fmt(100 * f.properties.share, 0)} % of the 250 m cell`, { sticky: true }) }).addTo(map),
-  subs: L.geoJSON(null, { style: f => ({ color: subColor(f.properties.region), weight: 0,
+/* The crop mask and the clusters hold up to 100 000+ cells of 250 m. One Leaflet polygon per cell (as SVG or
+   canvas paths) costs seconds per zoom and hundreds of MB, so a CellLayer keeps the cells in typed arrays and
+   draws them on one canvas, one fill per colour/opacity, at whole-pixel positions like Leaflet's own paths.
+   Same look, same sticky tooltips; it offers the GeoJSON layer methods the app uses (addData, clearLayers,
+   setStyle, getBounds). */
+const CELL_LAYERS = [];   // in drawing order: the topmost layer under the mouse gives the tooltip
+const CELL_BATCH = 16;     // cells per fill: short paths fill fastest in the browser
+const CellLayer = L.Layer.extend({
+  initialize(opts) { L.setOptions(this, opts); this._cReset(); CELL_LAYERS.push(this) },
+  _cReset() { this._cN = 0; this._cProps = []; this._cBuckets = []; this._cFeat = null; this._cXY = null; this._cOff = null; this._cBox = null },
+  clearLayers() { this._cReset(); this._cDraw(); return this },
+  addData(gj) {   // GeoJSON FeatureCollection of Polygon / MultiPolygon cells; replaces what was there
+    const feats = gj.features || [], props = [], rings = [];
+    let pts = 0;
+    feats.forEach((f, i) => { props.push(f.properties || {});
+      const g = f.geometry; if (!g) return;
+      const polys = g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : [];
+      for (const pl of polys) if (pl[0]) { rings.push(i, pl[0]); pts += pl[0].length } });
+    const n = rings.length / 2, xy = new Float64Array(2 * pts), off = new Int32Array(n + 1), feat = new Int32Array(n),
+      box = new Float64Array(4 * n), D = Math.PI / 180, MAXLAT = 85.0511287798;
+    let k = 0;
+    for (let c = 0; c < n; c++) {
+      feat[c] = rings[2 * c]; off[c] = k / 2;
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const [lon, lat] of rings[2 * c + 1]) {   // Web Mercator in world units of 1 (EPSG:3857 as Leaflet)
+        const la = Math.max(-MAXLAT, Math.min(MAXLAT, lat)) * D;
+        const x = lon / 360 + .5, y = .5 - Math.log(Math.tan(Math.PI / 4 + la / 2)) / (2 * Math.PI);
+        xy[k++] = x; xy[k++] = y;
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y }
+      box.set([x0, y0, x1, y1], 4 * c);
+    }
+    off[n] = k / 2;
+    Object.assign(this, { _cN: n, _cProps: props, _cXY: xy, _cOff: off, _cFeat: feat, _cBox: box });
+    this.setStyle(this.options.style);
+    return this;
+  },
+  setStyle(style) {   // style(feature) -> {color, fillColor, fillOpacity, fill}, as for L.geoJSON
+    this.options.style = style;
+    const st = this._cProps.map(p => { const o = { color: "#3388ff", fillOpacity: .2, ...(style ? style({ properties: p }) : {}) };
+      return o.fill === false || !(o.fillOpacity > 0) ? null : `${o.fillColor || o.color}|${o.fillOpacity}` });
+    const by = new Map();
+    for (let c = 0; c < this._cN; c++) { const key = st[this._cFeat[c]]; if (key) (by.get(key) || by.set(key, []).get(key)).push(c) }
+    this._cShown = st;
+    this._cBuckets = [...by].map(([key, ids]) => { const i = key.lastIndexOf("|");
+      return { color: key.slice(0, i), alpha: +key.slice(i + 1), ids: Int32Array.from(ids) } });
+    this._cDraw();
+    return this;
+  },
+  getBounds() {
+    const b = this._cBox; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (let c = 0; c < this._cN; c++) { x0 = Math.min(x0, b[4 * c]); y0 = Math.min(y0, b[4 * c + 1]); x1 = Math.max(x1, b[4 * c + 2]); y1 = Math.max(y1, b[4 * c + 3]) }
+    const ll = (x, y) => L.latLng(Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) * 180 / Math.PI, (x - .5) * 360);
+    return L.latLngBounds(ll(x0, y1), ll(x1, y0));
+  },
+  onAdd(map) {
+    const c = this._cCanvas = L.DomUtil.create("canvas", "leaflet-zoom-animated");
+    c.style.pointerEvents = "none";
+    map.getPane("overlayPane").appendChild(c);
+    map.on("moveend zoomend viewreset resize", this._cDraw, this).on("zoomanim", this._cAnim, this);
+    this._cDraw();
+  },
+  onRemove(map) {
+    L.DomUtil.remove(this._cCanvas); this._cCanvas = null;
+    map.off("moveend zoomend viewreset resize", this._cDraw, this).off("zoomanim", this._cAnim, this);
+    cellTip.hide(this);
+  },
+  _cAnim(e) {   // CSS-scale the last drawing during the zoom animation, as Leaflet does for its renderers
+    const m = this._map, sc = m.getZoomScale(e.zoom), off = m._latLngBoundsToNewLayerBounds(m.getBounds(), e.zoom, e.center).min;
+    L.DomUtil.setTransform(this._cCanvas, off, sc);
+  },
+  _cDraw() {
+    const m = this._map, cv = this._cCanvas; if (!m || !cv) return;
+    const size = m.getSize(), tl = m.containerPointToLayerPoint([0, 0]), r = window.devicePixelRatio || 1;
+    L.DomUtil.setPosition(cv, tl);
+    cv.width = Math.round(size.x * r); cv.height = Math.round(size.y * r);
+    cv.style.width = size.x + "px"; cv.style.height = size.y + "px";
+    const ctx = cv.getContext("2d"); ctx.setTransform(r, 0, 0, r, 0, 0);
+    if (!this._cN) return;
+    // layer pixel = round(world * 256 * 2^zoom) - pixel origin, as map.latLngToLayerPoint; canvas origin = tl
+    const W = 256 * Math.pow(2, m.getZoom()), o = m.getPixelOrigin(), dx = -o.x - tl.x, dy = -o.y - tl.y;
+    const xy = this._cXY, off = this._cOff, b = this._cBox, wx0 = (tl.x + o.x - 2) / W, wy0 = (tl.y + o.y - 2) / W,
+      wx1 = (tl.x + o.x + size.x + 2) / W, wy1 = (tl.y + o.y + size.y + 2) / W;
+    for (const bk of this._cBuckets) {
+      ctx.fillStyle = bk.color; ctx.globalAlpha = bk.alpha; ctx.beginPath();
+      let k = 0;
+      for (const c of bk.ids) {
+        if (b[4 * c + 2] < wx0 || b[4 * c] > wx1 || b[4 * c + 3] < wy0 || b[4 * c + 1] > wy1) continue;   // off screen
+        const a = off[c], z = off[c + 1];
+        ctx.moveTo(Math.round(xy[2 * a] * W) + dx, Math.round(xy[2 * a + 1] * W) + dy);
+        for (let j = a + 1; j < z; j++) ctx.lineTo(Math.round(xy[2 * j] * W) + dx, Math.round(xy[2 * j + 1] * W) + dy);
+        ctx.closePath();
+        if (++k === CELL_BATCH) { ctx.fill(); ctx.beginPath(); k = 0 }   // short paths: a fill grows faster than its size
+      }
+      if (k) ctx.fill();
+    }
+  },
+  _cHit(ll) {   // index of the shown cell under a lon/lat, or -1
+    if (!this._cN) return -1;
+    const la = Math.max(-85.0511287798, Math.min(85.0511287798, ll.lat)) * Math.PI / 180;
+    const x = ll.lng / 360 + .5, y = .5 - Math.log(Math.tan(Math.PI / 4 + la / 2)) / (2 * Math.PI), b = this._cBox, xy = this._cXY;
+    for (let c = this._cN - 1; c >= 0; c--) {
+      if (x < b[4 * c] || x > b[4 * c + 2] || y < b[4 * c + 1] || y > b[4 * c + 3] || !this._cShown[this._cFeat[c]]) continue;
+      let inside = false;
+      for (let i = this._cOff[c], j = this._cOff[c + 1] - 1; i < this._cOff[c + 1]; j = i++) {
+        const xi = xy[2 * i], yi = xy[2 * i + 1], xj = xy[2 * j], yj = xy[2 * j + 1];
+        if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+      }
+      if (inside) return c;
+    }
+    return -1;
+  },
+});
+// one sticky tooltip for every cell layer: the topmost shown layer with a cell under the mouse
+const cellTip = { tip: L.tooltip({ sticky: true }), owner: null, raf: 0,
+  hide(layer) { if (!layer || this.owner === layer) { this.tip.remove(); this.owner = null; map.getContainer().style.cursor = "" } },
+  move(e) {
+    if (map.dragging.moving() || map._animatingZoom) return;
+    // the cells lie over the region outlines: over a cell, the cell's tooltip replaces the region's
+    const reg = e.originalEvent && layers.regions.getLayers().find(l => l._path && l._path === e.originalEvent.target);
+    for (let i = CELL_LAYERS.length - 1; i >= 0; i--) {
+      const l = CELL_LAYERS[i]; if (!map.hasLayer(l)) continue;
+      const c = l._cHit(e.latlng); if (c < 0) continue;
+      this.tip.setContent(l.options.tooltip(l._cProps[l._cFeat[c]])).setLatLng(e.latlng);
+      if (!map.hasLayer(this.tip)) this.tip.addTo(map);
+      if (reg) reg.closeTooltip();
+      this.owner = l; map.getContainer().style.cursor = "pointer"; return;
+    }
+    this.hide();
+    if (reg && reg.getTooltip() && !reg.isTooltipOpen()) reg.openTooltip(e.latlng);
+  } };
+map.on("mousemove", e => { cancelAnimationFrame(cellTip.raf); cellTip.raf = requestAnimationFrame(() => cellTip.move(e)) });
+map.on("mouseout", () => { cancelAnimationFrame(cellTip.raf); cellTip.hide() });
+const layers = { crop: new CellLayer({ style: f => cropStyle(f),
+    tooltip: p => `${fmt(p.crop_ha, 1)} ha of crop · ${fmt(100 * p.share, 0)} % of the 250 m cell` }).addTo(map),
+  subs: new CellLayer({ style: f => ({ color: subColor(f.properties.region), weight: 0,
       fillOpacity: HIDDEN_SUBS.has(subKey(f.properties)) ? 0 : .85 }),
-    onEachFeature: (f, l) => l.bindTooltip(`${esc(f.properties.region)} · ${fmt(f.properties.crop_ha, 0)} ha`, { sticky: true }) }).addTo(map),
+    tooltip: p => `${esc(p.region)} · ${fmt(p.crop_ha, 0)} ha` }).addTo(map),
   regions: L.geoJSON(null).addTo(map), pts: L.layerGroup().addTo(map), soils: L.layerGroup().addTo(map), draft: L.layerGroup().addTo(map) };
 function layerVis() {
   const noMap = $("#lyNoMap").checked;
@@ -121,7 +253,10 @@ function layerVis() {
   show(layers.soils, $("#lySoils").checked);
   if (base) noMap ? map.removeLayer(base) : (map.hasLayer(base) || base.addTo(map).bringToBack());
   map.getContainer().classList.toggle("nomap", noMap);
-  layers.crop.setStyle(noMap ? cropOnlyStyle : cropStyle);   // stronger greens on a plain background
+  if (S.cropStyled !== noMap || S.cropStyledN !== S.cropN) {   // restyling 100 000 cells: only when it changes
+    S.cropStyled = noMap; S.cropStyledN = S.cropN;
+    layers.crop.setStyle(noMap ? cropOnlyStyle : cropStyle);   // stronger greens on a plain background
+  }
 }
 ["#lyMask", "#lyClusters", "#lyRegions", "#lySoils", "#lyNoMap"].forEach(q => $(q).onchange = layerVis);
 // one checkbox per cluster: hide or show it on the map
@@ -187,9 +322,13 @@ $("#delStudy").onclick = async () => { if (!confirm("Delete this study and its f
 
 async function load(fit) {
   localStorage.setItem("study", S.sid);
-  S.study = await api(`/api/studies/${S.sid}`);
+  const sid = S.sid;
+  const [study, plist] = await Promise.all([api(`/api/studies/${sid}`),          // both at once
+                                            api("/api/presets").catch(() => S.meta.presets || [])]);
+  if (sid !== S.sid) return;                               // another study was chosen meanwhile
+  S.study = study;
   const st = S.study, s = st.settings;
-  presetList(await api("/api/presets").catch(() => S.meta.presets || []));
+  presetList(plist);
   $$("[data-k]").forEach(el => { const v = s[el.dataset.k]; if (el.type === "checkbox") el.checked = !!v; else el.value = v ?? "" });
   presetHint(s);
   subOpt(); placeOpts(); srcInfo(); cropCells();
@@ -365,12 +504,23 @@ async function cultivarOpts(r) {
   if (!ok && groups.length) { s.cultivar = "auto";
     await api(`/api/studies/${S.sid}/settings`, { method: "POST", body: { cultivar: "auto" } }) } }
 async function cropCells() {
-  const gj = await api(`/api/studies/${S.sid}/cropcells`).catch(() => null);
-  layers.crop.clearLayers(); if (gj && gj.features.length) layers.crop.addData(gj); layerVis();
-  if (S.fitCrop && gj && gj.features.length) { S.fitCrop = false; map.fitBounds(layers.crop.getBounds(), { padding: [20, 20] }) }
+  // the cells are fetched and drawn again only when the mask raster changed (crop_key), not on every reload
+  const key = S.sid + ":" + (S.study.crop_key || "");
+  let gj = S.cropGj;
+  if (key !== S.cropKey) {
+    S.cropKey = key;
+    gj = S.study.crop_key ? await api(`/api/studies/${S.sid}/cropcells`).catch(() => null) : null;
+    if (S.cropKey !== key) return;                      // another study was opened meanwhile
+    S.cropGj = gj && { n: gj.features.length, cell_ha: gj.cell_ha };
+    layers.crop.clearLayers(); if (gj && gj.features.length) layers.crop.addData(gj);
+    S.cropN = (S.cropN || 0) + 1;
+    gj = S.cropGj;
+  }
+  layerVis();
+  if (S.fitCrop && gj && gj.n) { S.fitCrop = false; map.fitBounds(layers.crop.getBounds(), { padding: [20, 20] }) }
   const r = S.study.results?.crop;
   if (r) $("#maskInfo").innerHTML = r.map(c => `${esc(c.region)}: <b>${fmt(c.crop_ha_soilgrid ?? c.crop_ha, 0)}</b> ha` +
-    (c.source ? ` <span class="muted">· ${esc(c.source)}</span>` : "")).join("<br>") + (gj ? `<br><span class="muted">${gj.features.length} cells of ${fmt(gj.cell_ha, 2)} ha</span>` : "");
+    (c.source ? ` <span class="muted">· ${esc(c.source)}</span>` : "")).join("<br>") + (gj ? `<br><span class="muted">${gj.n} cells of ${fmt(gj.cell_ha, 2)} ha</span>` : "");
 }
 async function job(url, body) {
   try { await api(url, { method: "POST", body: body || {} }); watch() } catch (e) { toast(e.message) } }
