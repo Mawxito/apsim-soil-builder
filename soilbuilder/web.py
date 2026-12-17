@@ -118,6 +118,7 @@ def create_app(studies_dir="studies"):
 
     root = Path(studies_dir).resolve()
     root.mkdir(parents=True, exist_ok=True)
+    presets.USER_PATH = root / "presets.json"      # user presets, shared by the studies of this folder
     app = FastAPI(title="APSIM soil builder", version=__version__)
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
@@ -434,6 +435,18 @@ def create_app(studies_dir="studies"):
             return study(sid).set_defaults(body.get("values"), bool(body.get("reset")))
         except (KeyError, ValueError) as e:
             raise HTTPException(400, str(e))
+
+    @app.post("/api/studies/{sid}/preset")
+    def post_preset(sid: str, body: dict = Body(...)):
+        st = study(sid)
+        try:
+            return st.preset_action(body.get("action", ""), body.get("name"), body.get("id"))
+        except (KeyError, ValueError) as e:
+            raise HTTPException(400, e.args[0] if isinstance(e, KeyError) and e.args else str(e))
+
+    @app.get("/api/presets")
+    def get_presets():
+        return presets.table()
 
     @app.get("/api/studies/{sid}/masksource")
     def mask_source(sid: str):

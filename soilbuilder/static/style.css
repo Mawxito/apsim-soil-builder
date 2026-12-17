@@ -50,6 +50,9 @@ header select{width:220px}
 .drop{display:block;border:1px dashed var(--line);border-radius:6px;padding:14px 12px;text-align:center;color:var(--muted);cursor:pointer;margin-bottom:6px}
 .drop:hover,.drop.over{border-color:var(--accent);color:var(--text)}
 .hint{color:var(--muted);margin:6px 0;font-size:12px;line-height:1.5}
+.callout{margin:8px 0;padding:8px 10px;font-size:12px;line-height:1.5;border-left:3px solid var(--warn);
+  background:color-mix(in srgb,var(--warn) 10%,transparent);border-radius:4px}
+.callout a{color:inherit;font-weight:600}
 .info{color:var(--muted);font-size:12px;margin-top:10px;white-space:pre-line;line-height:1.55}
 .info:empty{display:none}
 .info b{color:var(--text);font-weight:600}
@@ -129,6 +132,10 @@ a.primary{display:block;margin-top:8px;height:36px;line-height:36px;text-align:c
 .grp .tag{font-size:11px}
 table.inputs td.v{font-family:ui-monospace,monospace;font-size:11.5px;max-width:420px;white-space:normal;word-break:break-word}
 table.defs input{width:100%;font-family:ui-monospace,monospace;font-size:12px}
+.presetbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 8px}
+.presetbar label{display:inline;margin:0 4px 0 0;width:auto}.presetbar select{width:auto;flex:0 1 340px}
+.presetbar input{width:180px;flex:0 0 auto}.presetbar button{width:auto;flex:0 0 auto}.presetbar .sep{flex:0 0 12px}
+h2 small.nopreset{font-size:11px;font-weight:400;text-transform:none;letter-spacing:0;opacity:.7;margin-left:6px;white-space:nowrap}
 tr.changed td{background:color-mix(in srgb,var(--accent,#3f7d4e) 10%,transparent)}
 .laidl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 10px}
 table.defs td:nth-child(3){min-width:300px}

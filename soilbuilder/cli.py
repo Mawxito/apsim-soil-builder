@@ -54,6 +54,10 @@ def main(argv=None):
     k_.add_argument("-k", type=int, default=None)
     sub.add_parser("setup-r", help="install the R package euptf2 (euptfv2, first choice in Europe); needs R")
     a_ = ap.parse_args(argv)
+    if getattr(a_, "study", None):                 # user presets saved by the app next to the studies
+        from pathlib import Path
+        from . import presets
+        presets.USER_PATH = Path(a_.study).resolve().parent / "presets.json"
 
     if a_.cmd == "init":
         st = Study.open(a_.study)
