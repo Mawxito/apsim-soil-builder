@@ -190,7 +190,8 @@ async function load(fit) {
   S.study = await api(`/api/studies/${S.sid}`);
   const st = S.study, s = st.settings;
   presetList(await api("/api/presets").catch(() => S.meta.presets || []));
-  $$("[data-k]").forEach(el => { const v = s[el.dataset.k]; if (el.type === "checkbox") el.checked = !!v; else el.value = v ?? "" });
+  $$("[data-k]").forEach(el => { const v = s[el.dataset.k]; if (el.type === "checkbox") el.checked = !!v;
+    else el.value = el.type === "date" && v === "auto" ? "" : v ?? "" });
   presetHint(s);
   subOpt(); placeOpts(); srcInfo(); cropCells();
   $("#maskPath").value = st.mask_file || "";
@@ -277,8 +278,13 @@ $$("[data-k]").forEach(el => el.onchange = async () => {
   if (el.dataset.k === "continent") { placeOpts(el.value); const b = S.meta.continents[el.value]; if (b) fitBox(b) }
   if (el.dataset.k === "country") { const c = S.meta.countries[el.value]; if (c) fitBox(c.bbox) }
   let v = el.type === "checkbox" ? el.checked : el.type === "number" ? +el.value : el.value;
+  if (el.type === "date") {                  // simulation dates: empty = auto, start before end
+    v = el.value || "auto";
+    const a = $('[data-k="sim_start"]').value, b = $('[data-k="sim_end"]').value;
+    if (a && b && a >= b) { toast("The start must be before the end."); el.value = S.study.settings[el.dataset.k] === "auto" ? "" : S.study.settings[el.dataset.k]; return }
+  }
   if (el.dataset.k === "resolution_m") v = +v;
-  try { await api(`/api/studies/${S.sid}/settings`, { method: "POST", body: { [el.dataset.k]: v } });
+  try { await api(`/api/studies/${S.sid}/settings`, { method: "POST", body: { [el.dataset.k]: v } }); S.study.settings[el.dataset.k] = v;
     if (["country", "crop_type", "continent"].includes(el.dataset.k)) { S.study.settings[el.dataset.k] = v; srcInfo() }
     if (el.dataset.k === "preset") { toast("Preset applied: Build soils to write it into the .apsimx."); load() } } catch (e) { toast(e.message) } });
 
@@ -662,6 +668,9 @@ function rankingHtml() {
   <td>${r.executable ? '<span class="tag ok">yes</span>' : '<span class="tag">no</span>'}</td><td style="white-space:normal">${esc(r.remark)}</td></tr>`).join("")}</tbody></table>`;
 }
 
+$("#simAuto").onclick = async ev => { ev.preventDefault();
+  try { await api(`/api/studies/${S.sid}/settings`, { method: "POST", body: { sim_start: "auto", sim_end: "auto" } }); await load() } catch (e) { toast(e.message) } };
+$$('input[type="date"][data-k]').forEach(el => el.max = new Date().toISOString().slice(0, 10));
 $("#toDefaults").onclick = ev => { ev.preventDefault(); S.tab = "defaults"; syncTabs(); render() };
 /* preset list of the sidebar (built-in + the user's presets) */
 function presetList(list, cur) {
