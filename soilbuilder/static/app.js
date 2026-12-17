@@ -40,17 +40,21 @@ const SG = { wms: null, grid: L.geoJSON(null, { style: { color: "#888", weight: 
 const sgCtl = L.control({ position: "topleft" });
 sgCtl.onAdd = () => {
   const d = L.DomUtil.create("div", "sgctl");
-  d.innerHTML = `<div class="ctlhead">Layers</div>
+  d.innerHTML = `<div class="ctlbar" title="Drag to move · double-click to put it back in the corner">
+      <span class="grip" aria-hidden="true">⠿</span><span class="ctltitle">Layers</span>
+      <button class="ctlfold" type="button" title="Fold / unfold" aria-label="Fold or unfold the layer panel" aria-expanded="true"></button></div>
+    <div class="ctlbody">
     <div class="layctl"><label><input type="checkbox" id="lyMask" checked> Mask</label>
     <label><input type="checkbox" id="lyClusters" checked> Clusters</label>
     <label><input type="checkbox" id="lyRegions" checked> Regions</label>
     <label><input type="checkbox" id="lySoils" checked> Soils</label>
     <label title="hide the background map, keep the layers"><input type="checkbox" id="lyNoMap"> Disable map</label></div>
-    <div class="ctlhead">SoilGrids</div>
-    <label><input type="checkbox" id="sgOn"> Show</label>
+    <details class="ctlsec" id="sgSec" open><summary class="ctlhead">SoilGrids <a href="#" class="why" data-why="soilgrids" title="Why? Methods & sources">?</a></summary>
+    <div class="ctlsecbody"><label><input type="checkbox" id="sgOn"> Show</label>
     <div class="ctlrow"><select id="sgProp">${["clay", "sand", "silt", "soc", "bdod", "phh2o", "cec", "cfvo", "nitrogen"].map(p => `<option>${p}</option>`).join("")}</select>
     <select id="sgDepth">${["0-5cm", "5-15cm", "15-30cm", "30-60cm", "60-100cm", "100-200cm"].map(p => `<option>${p}</option>`).join("")}</select></div>
-    <label><input type="checkbox" id="sgGrid"> 250 m grid</label><span id="sgHint" class="hint"></span>`;
+    <label><input type="checkbox" id="sgGrid"> 250 m grid</label><span id="sgHint" class="hint"></span></div></details>
+    </div>`;
   L.DomEvent.disableClickPropagation(d); L.DomEvent.disableScrollPropagation(d);
   return d;
 };
@@ -305,21 +309,7 @@ function placeHtml(r) {
 }
 const ptfName = id => id === "ensemble_median" ? "ensemble median" : (S.meta?.ptfs.find(p => p.id === id)?.name || id);
 
-/* ---------------------------------------------------------------- studies */
-async function studies(select) {
-  const list = await api("/api/studies");
-  if (!list.length) { const r = await api("/api/studies", { method: "POST", body: { name: "study" } }); return studies(r.id) }
-  $("#study").innerHTML = list.map(s => `<option value="${s.id}">${esc(s.name)}${s.done ? "" : " ·"}</option>`).join("");
-  S.sid = select || localStorage.getItem("study") || list[0].id;
-  if (!list.find(s => s.id === S.sid)) S.sid = list[0].id;
-  $("#study").value = S.sid; load(true);
-}
-$("#study").onchange = e => { S.sid = e.target.value; load(true) };
-$("#newStudy").onclick = async () => { const n = prompt("Study name", "study"); if (!n) return;
-  const r = await api("/api/studies", { method: "POST", body: { name: n } }); studies(r.id) };
-$("#delStudy").onclick = async () => { if (!confirm("Delete this study and its files?")) return;
-  await api(`/api/studies/${S.sid}`, { method: "DELETE" }); localStorage.removeItem("study"); studies() };
-
+/* ---------------------------------------------------------------- study (the home screen and routing: home.js) */
 async function load(fit) {
   localStorage.setItem("study", S.sid);
   const sid = S.sid;
@@ -561,7 +551,7 @@ function watch() {
 }
 
 /* ---------------------------------------------------------------- results */
-$$("#tabs button").forEach(b => b.onclick = () => { S.tab = b.dataset.t; $$("#tabs button").forEach(x => x.classList.toggle("on", x === b)); render() });
+// result tabs (order, closed tabs): panels.js
 const kept = () => (S.study?.results?.soils || []).filter(s => s.kept);
 const plans = () => S.study?.results?.plans || {};
 const checkOf = id => (S.study?.results?.checks || []).find(c => c.soil_id === id);
@@ -583,12 +573,13 @@ function render() {
   if (S.tab === "lai") { out.innerHTML = laiHtml(); return laiBind() }
   if (S.tab === "inputs") return inputsTab(out);
   if (S.tab === "defaults") return defaultsTab(out);
+  if (S.tab === "methods") return methodsTab(out);
   if (!r.soils) return out.innerHTML = `<p class="empty">No results yet. Choose an area, then <b>Build soils</b>.</p>`;
   out.innerHTML = { soils: soilsHtml, profile: profileHtml, ptf: ptfHtml, checks: checksHtml, files: filesHtml }[S.tab]();
   $$("tr[data-soil]", out).forEach(tr => tr.onclick = () => { S.soil = tr.dataset.soil; S.tab = "profile"; syncTabs(); render() });
   const sel = $("#soilSel"); if (sel) sel.onchange = e => { S.soil = e.target.value; render() };
 }
-const syncTabs = () => $$("#tabs button").forEach(x => x.classList.toggle("on", x.dataset.t === S.tab));
+const syncTabs = () => window.drawTabs ? drawTabs() : $$("#tabs button").forEach(x => x.classList.toggle("on", x.dataset.t === S.tab));
 
 function soilsHtml() {
   const rows = kept(), P = plans(), log = S.study.results.log || {};
@@ -838,9 +829,56 @@ function presetHint(s) {
     (s.indicators_report ? "; Indicators report (fAPAR, NDVI, ET, PAW, GDD)" : "") + ".";
 }
 
+/* ---------------------------------------------------------------- Methods: every choice, why, source, reliability */
+S.mOpen = new Set(); S.mQuery = "";
+const showVal = v => v === null || v === undefined || v === "" ? "–" : typeof v === "object" ? JSON.stringify(v) : String(v);
+async function methodsTab(out) {
+  let M;
+  try { M = await api(`/api/methods?sid=${encodeURIComponent(S.sid)}`) } catch (e) { out.innerHTML = `<p class="empty">${esc(e.message)}</p>`; return }
+  if (S.tab !== "methods") return;
+  const card = e => {
+    const vals = Object.entries(e.values || {});
+    const src = e.source.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join(" · ");
+    const hay = [e.title, e.used, e.why, e.reliability, e.group, ...e.settings].join(" ").toLowerCase();
+    return `<details class="mcard" id="m-${esc(e.id)}" data-mid="${esc(e.id)}" data-hay="${esc(hay)}" ${S.mOpen.has(e.id) ? "open" : ""}>
+      <summary><span class="mtitle">${esc(e.title)}</span><span class="mused">${esc(e.used)}</span></summary>
+      <dl class="mkv"><dt>What is used</dt><dd>${esc(e.used)}</dd>
+        <dt>Why</dt><dd>${esc(e.why)}</dd>
+        <dt>Reliability</dt><dd>${esc(e.reliability)}</dd>
+        ${src ? `<dt>Sources</dt><dd>${src}</dd>` : ""}
+        ${vals.length ? `<dt>In this study</dt><dd class="mvals">${vals.map(([k, v]) => `<code title="setting, editable in the Defaults tab">${esc(k)} = ${esc(showVal(v))}</code>`).join(" ")}</dd>` : ""}
+      </dl></details>`;
+  };
+  out.innerHTML = `<div class="mtop"><input id="mSearch" type="search" placeholder="Search the methods (e.g. weather, LAI, DUL)" value="${esc(S.mQuery)}">
+      <a href="#" id="mAll">expand all</a> · <a href="#" id="mNone">collapse all</a></div>
+    <p class="hint">Every choice the tool makes, why it was made, where the data come from and how far to trust them. The values are those of this study; change them in <a href="#" data-tab="defaults">Defaults</a>.</p>
+    ${M.groups.map(g => { const E = M.entries.filter(e => e.group === g); return E.length ? `<div class="mgroup"><h3>${esc(g)}</h3>${E.map(card).join("")}</div>` : "" }).join("")}
+    <p class="empty hidden" id="mNo">No method matches.</p>`;
+  const filter = () => { const q = S.mQuery.trim().toLowerCase(); let n = 0;
+    $$(".mcard", out).forEach(c => { const on = !q || c.dataset.hay.includes(q); c.classList.toggle("hidden", !on); n += on });
+    $$(".mgroup", out).forEach(g => g.classList.toggle("hidden", !$$(".mcard:not(.hidden)", g).length));
+    $("#mNo").classList.toggle("hidden", n > 0) };
+  $("#mSearch").oninput = e => { S.mQuery = e.target.value; filter() };
+  $$(".mcard", out).forEach(c => c.addEventListener("toggle", () => c.open ? S.mOpen.add(c.dataset.mid) : S.mOpen.delete(c.dataset.mid)));
+  const all = on => e => { e.preventDefault(); $$(".mcard:not(.hidden)", out).forEach(c => c.open = on) };
+  $("#mAll").onclick = all(true); $("#mNone").onclick = all(false);
+  filter();
+  if (S.mFocus) { const c = $(`#m-${CSS.escape(S.mFocus)}`, out); S.mFocus = null;
+    if (c) { c.open = true; c.classList.add("flash"); out.scrollTop += c.getBoundingClientRect().top - out.getBoundingClientRect().top - 8; setTimeout(() => c.classList.remove("flash"), 1600) } }
+}
+// "?" links next to a step, a layer or a hint: open the Methods tab on that choice
+function openMethod(id) {
+  if (id === "mask") id = (S.study?.settings?.country || "").toUpperCase() === "FR" ? "mask_fr" : "mask_world";
+  S.mFocus = id; S.mQuery = ""; S.tab = "methods"; syncTabs(); render();
+}
+document.addEventListener("click", e => {
+  const w = e.target.closest("[data-why]"); if (w) { e.preventDefault(); e.stopPropagation(); return openMethod(w.dataset.why) }
+  const t = e.target.closest("#out [data-tab]"); if (t) { e.preventDefault(); S.tab = t.dataset.tab; syncTabs(); render() }
+}, true);   // capture: the map controls stop clicks from bubbling
+
 /* ---------------------------------------------------------------- start */
 (async () => {
   S.meta = await api("/api/meta");
   presetList(S.meta.presets || []);
-  studies();
+  route();
 })();

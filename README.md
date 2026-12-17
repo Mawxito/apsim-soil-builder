@@ -238,6 +238,23 @@ python -m soilbuilder lai studies/alsace                 # step 11: Sentinel-2 L
 python -m soilbuilder compare-lai studies/alsace --db Alsace.db
 ```
 
+## Home screen, Methods tab and layout
+
+- **Home screen.** The app opens on the list of studies, like a file manager: grid or list view, search (`/`),
+  sort (last modified, created, name, country), *Recent* and *Pinned*. Folders and sub-folders hold studies; drag a
+  study (or a selection) or a folder onto a folder to move it. Each study's ⋯ menu (or right-click): open, rename,
+  description, duplicate, move, pin, delete. Deleting a folder never deletes studies: what it held moves up one
+  level. Folders, pins and descriptions are kept in `<studies>/library.json`; the study folders stay flat on disk.
+  In a study, the breadcrumb at the top goes back to its folder, and a click on the study name renames it.
+- **Methods tab.** Every choice the tool makes (crop mask, SoilGrids, soil classes, clusters, PTF, DUL, weather,
+  sowing, LAI…) with what is used, why, the sources and how far it can be trusted, plus the study's values of the
+  settings behind it. The `?` next to each step opens it at the right card. Content: `soilbuilder/methods.py`.
+- **Layout.** The sidebar, the map and the results are separated by splitters: drag them (double-click the side
+  one to fold the sidebar, the map one to reset its height). The *Layers* panel on the map folds (chevron) and
+  moves (drag its bar; double-click puts it back in the corner); its SoilGrids part folds on its own. The result
+  tabs move by drag and drop, close with × (or middle click) and come back with ＋. All of this is remembered in
+  the browser.
+
 ## Place, crop mask and clusters (sidebar steps 1, 3 and 4)
 
 1. **Place & crop**: pick a continent and a country (the map moves there; "auto" takes the country of the area) and the crop: in France soft wheat, durum wheat, all wheat, barley, maize, rapeseed, sunflower, soybean, potato, oats, or all crops; elsewhere only the WorldCereal groups (winter cereals, spring cereals, maize, all crops). The line under it says which mask will be used. This step does not set the area.
