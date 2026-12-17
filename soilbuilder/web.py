@@ -23,7 +23,8 @@ try:  # module level: with "from __future__ import annotations" FastAPI resolves
 except ImportError:  # pragma: no cover  (CLI without the web extras)
     File = Request = UploadFile = None
 
-from . import __version__, parcels, presets, ptf_regions, ptfs, soilgrids
+from . import __version__, methods, parcels, presets, ptf_regions, ptfs, soilgrids
+from .library import Library
 from .pipeline import STEPS, Study, finite, memo_read
 
 STATIC = Path(__file__).resolve().parent / "static"
@@ -206,33 +207,141 @@ def create_app(studies_dir="studies"):
         plan = ptf_regions.plan(pl.ptf_region, pl.iso3).to_dict() if pl.ptf_region else None
         return _clean(dict(place=pl.__dict__, plan=plan))
 
+    lib = Library(root)
+
+    def _summary(d: dict, f: Path) -> dict:
+        """One study as the home screen lists it (read from study.json only: fast for hundreds of studies)."""
+        sd = f.parent
+        try:
+            j = json.loads(f.read_text())
+        except ValueError:
+            j = {"settings": {}}
+        s = j.get("settings", {})
+        nm = s.get("name") or sd.name
+        soils = sd / "apsim" / "soils.json"
+        st = f.stat()
+        modified = max(st.st_mtime, soils.stat().st_mtime if soils.exists() else 0)
+        area = ("points", len(j["points"])) if j.get("points") else ("regions", None) if j.get("regions_file") else (None, None)
+        job = _jobs.get(sd.name) or {}
+        return dict(id=sd.name, name=sd.name if nm == "study" else nm, done=soils.exists(),
+                    running=job.get("state") == "running", modified=modified, country=s.get("country", ""),
+                    crop_type=s.get("crop_type", ""), area=area[0], n_points=area[1],
+                    simulations=(sd / "simulations").exists(), lai=(sd / "lai" / "lai_obs.csv").exists(),
+                    **lib.entry(d, sd.name, st.st_ctime))
+
+    def _studies(d: dict) -> list[dict]:
+        out = [_summary(d, f) for f in root.glob("*/study.json")]
+        return sorted(out, key=lambda x: x["modified"], reverse=True)
+
     @app.get("/api/studies")
     def list_studies():
-        out = []
-        for f in sorted(root.glob("*/study.json"), key=lambda p: p.stat().st_mtime, reverse=True):
-            d = json.loads(f.read_text())
-            nm = d["settings"].get("name") or f.parent.name
-            out.append(dict(id=f.parent.name, name=f.parent.name if nm == "study" else nm,
-                            done=(f.parent / "apsim" / "soils.json").exists()))
-        return out
+        return _studies(lib.read())
 
-    @app.post("/api/studies")
-    def new_study(body: dict = Body(...)):
-        name = body.get("name") or "study"
+    @app.get("/api/library")
+    def library():
+        """Home screen: folders + every study with its folder, pin, dates and status."""
+        d = lib.read()
+        folders = [dict(id=k, name=v["name"], parent=v.get("parent") if v.get("parent") in d["folders"] else None,
+                        created=v.get("created")) for k, v in d["folders"].items()]
+        return dict(folders=sorted(folders, key=lambda x: x["name"].lower()), studies=_studies(d))
+
+    @app.post("/api/library/folders")
+    def add_folder(body: dict = Body(...)):
+        try:
+            return dict(id=lib.add_folder(body.get("name", ""), body.get("parent")))
+        except KeyError as e:
+            raise HTTPException(404, str(e))
+
+    @app.patch("/api/library/folders/{fid}")
+    def update_folder(fid: str, body: dict = Body(...)):
+        try:
+            lib.update_folder(fid, name=body.get("name"), **({"parent": body["parent"]} if "parent" in body else {}))
+        except KeyError as e:
+            raise HTTPException(404, str(e))
+        except ValueError as e:
+            raise HTTPException(400, str(e))
+        return dict(ok=True)
+
+    @app.delete("/api/library/folders/{fid}")
+    def delete_folder(fid: str):
+        """The folder goes; what it held moves up one level (studies are never deleted with a folder)."""
+        try:
+            lib.delete_folder(fid)
+        except KeyError as e:
+            raise HTTPException(404, str(e))
+        return dict(ok=True)
+
+    def _new_id(name: str) -> str:
         sid, k = _slug(name), 1
         while (root / sid).exists():
             k += 1
             sid = f"{_slug(name)}-{k}"
+        return sid
+
+    @app.post("/api/studies")
+    def new_study(body: dict = Body(...)):
+        name = (body.get("name") or "study").strip() or "study"
+        sid = _new_id(name)
         st = Study.open(root / sid)
         st.settings.name = name
         st.save()
+        try:
+            lib.update_study(sid, folder=body.get("folder"), description=body.get("description", ""))
+        except KeyError:
+            lib.update_study(sid, folder=None)
         return dict(id=sid)
+
+    @app.patch("/api/studies/{sid}")
+    def update_study(sid: str, body: dict = Body(...)):
+        """Rename, move to a folder, pin / unpin, describe."""
+        st = study(sid)
+        if "name" in body:
+            name = str(body["name"] or "").strip()
+            if not name:
+                raise HTTPException(400, "a study needs a name")
+            st.settings.name = name
+            st.save()
+        meta = {k: body[k] for k in ("folder", "pinned", "description") if k in body}
+        try:
+            lib.update_study(sid, **meta)
+        except KeyError as e:
+            raise HTTPException(404, str(e))
+        return dict(ok=True)
+
+    @app.post("/api/studies/{sid}/duplicate")
+    def duplicate_study(sid: str, body: dict = Body(default={})):
+        """A full copy (settings, inputs and results), in the same folder unless another is given."""
+        src = study(sid)
+        if _jobs.get(sid, {}).get("state") == "running":
+            raise HTTPException(409, "the study is running; duplicate it when the run ends")
+        name = (body.get("name") or f"{src.settings.name} (copy)").strip()
+        nid = _new_id(name)
+        shutil.copytree(root / sid, root / nid)
+        st = Study.open(root / nid)
+        st.settings.name = name
+        st.save()
+        d = lib.read()
+        old = d["studies"].get(sid, {})
+        folder = body["folder"] if "folder" in body else old.get("folder")
+        try:
+            lib.update_study(nid, folder=folder, description=old.get("description", ""))
+        except KeyError:
+            lib.update_study(nid, folder=None)
+        return dict(id=nid)
 
     @app.delete("/api/studies/{sid}")
     def delete_study(sid: str):
         study(sid)
+        if _jobs.get(sid, {}).get("state") == "running":
+            raise HTTPException(409, "the study is running; delete it when the run ends")
         shutil.rmtree(root / sid)
+        lib.forget(sid)
         return dict(ok=True)
+
+    @app.get("/api/methods")
+    def get_methods(sid: str | None = None):
+        """Methods & choices (what, why, source, reliability), with the study's values when sid is given."""
+        return methods.entries(study(sid).settings if sid else None)
 
     @app.get("/api/studies/{sid}")
     def get_study(sid: str):
