@@ -29,7 +29,7 @@ import numpy as np
 import pandas as pd
 
 from . import __version__, apsim, checks, weather, cropmask, hydraulics, layers, profiles, ptf_regions, soilgrids, lai, parcels
-from . import presets, worldcereal
+from . import presets, worldcereal, yields
 from .settings import Settings
 
 Progress = Callable[[str, float], None]
@@ -940,6 +940,73 @@ class Study:
         met.to_csv(self.p("lai", "lai_metrics.csv"), index=False)
         return dict(metrics=json.loads(met.to_json(orient="records")), pairs=len(pairs))
 
+    # ---------------------------------------------------------- yield of the whole area (tab Yield)
+    YIELD_TABLES = ("summary", "by_year", "by_region", "by_soil", "region_year", "sowing", "observed",
+                    "observed_metrics")
+
+    def add_yield_files(self, files: list[tuple[str, bytes]]) -> dict:
+        """APSIM .db (or a .zip of them) -> yield/db/; a .csv -> yield/observed_input.csv (observed yields).
+        Then compute_yield()."""
+        d = self.p("yield", "db")
+        for name, data in files:
+            if name.lower().endswith(".csv"):
+                yields.read_observed(data)                        # fails early on a wrong file
+                self.p("yield").mkdir(exist_ok=True)
+                self.p("yield", "observed_input.csv").write_bytes(data)
+            else:
+                yields.unpack(name, data, d)
+        return self.compute_yield()
+
+    def clear_yield(self, what: str = "all") -> dict:
+        """Forget the .db files (what='db'), the observed yields ('observed') or everything ('all')."""
+        y = self.p("yield")
+        if what in ("db", "all") and (y / "db").is_dir():
+            shutil.rmtree(y / "db")
+        if what in ("observed", "all"):
+            (y / "observed_input.csv").unlink(missing_ok=True)
+        for k in self.YIELD_TABLES:
+            (y / f"{k}.csv").unlink(missing_ok=True)
+        (y / "yield_info.json").unlink(missing_ok=True)
+        if what == "observed" and any((y / "db").glob("*.db")):
+            return self.compute_yield()
+        return {}
+
+    def compute_yield(self) -> dict:
+        """Area-weighted yield and production of the whole area from yield/db/*.db: yield/*.csv + yield_info.json."""
+        leg_p = self.p("apsimx", "simulations", "legend.csv")
+        if not leg_p.exists():
+            raise ValueError("no simulations yet: run Build soils, then the .apsimx in APSIM")
+        dbs = sorted(self.p("yield", "db").glob("*.db"))
+        if not dbs:
+            raise ValueError("no APSIM .db yet: add the .db files APSIM wrote next to the .apsimx")
+        rep, bad = [], []
+        for p in dbs:
+            try:
+                rep.append(yields.read_db(p))
+            except Exception as e:  # noqa: BLE001  a wrong file is said, the others still count
+                bad.append(f"{p.name}: {e}")
+        rep = [r for r in rep if len(r)]
+        if not rep:
+            raise ValueError("no harvest in the .db files" + (f" ({bad[0]})" if bad else "") +
+                             ": the period may hold no full season (step 5, Start / End)")
+        leg = pd.read_csv(leg_p)
+        sub = pd.read_csv(self.p("subregions.csv")) if self.p("subregions.csv").exists() else None
+        chk = pd.read_csv(self.p("crop_check.csv")) if self.p("crop_check.csv").exists() else None
+        obs_p = self.p("yield", "observed_input.csv")
+        obs = yields.read_observed(obs_p.read_bytes()) if obs_p.exists() else None
+        r = yields.compute(pd.concat(rep, ignore_index=True), leg, yields.region_areas(leg, sub, chk), obs)
+        y = self.p("yield")
+        for k in self.YIELD_TABLES:
+            f = y / f"{k}.csv"
+            if len(r[k]):
+                r[k].round(4).to_csv(f, index=False)
+            else:
+                f.unlink(missing_ok=True)
+        info = dict(notes=bad + r["notes"], levels=r["levels"], area_ha=r["area_ha"], dbs=[p.name for p in dbs],
+                    observed=obs_p.exists(), computed=time.strftime("%Y-%m-%d %H:%M"))
+        (y / "yield_info.json").write_text(json.dumps(info, indent=1, default=float))
+        return info
+
     # ---------------------------------------------------------- results for the UI
     def results(self) -> dict:
         """Every result file the app shows, parsed once and reused until the file changes (memo_read). Values
@@ -949,7 +1016,7 @@ class Study:
         if sel is not None:
             r["soils"] = sel
         for key, f in (("plans", "ptf_plans.json"), ("checks", "apsim/checks.json"), ("log", "run_log.json"),
-                       ("trace", "apsim/traceability.json")):
+                       ("trace", "apsim/traceability.json"), ("yield_info", "yield/yield_info.json")):
             d = memo_read(self.p(f), "json", _json_file)
             if d is not None:
                 r[key] = d
@@ -957,7 +1024,8 @@ class Study:
                        ("simulations", "apsimx/simulations/legend.csv"),
                        ("weather_points", "apsimx/simulations/weather_points.csv"),
                        ("subregions", "subregions.csv"), ("lai_obs", "lai/lai_obs.csv"),
-                       ("lai_sim", "lai/lai_sim.csv"), ("lai_metrics", "lai/lai_metrics.csv")):
+                       ("lai_sim", "lai/lai_sim.csv"), ("lai_metrics", "lai/lai_metrics.csv"),
+                       *((f"yield_{k}", f"yield/{k}.csv") for k in self.YIELD_TABLES)):
             d = memo_read(self.p(f), "records", _csv_records)
             if d is not None:
                 r[key] = d
