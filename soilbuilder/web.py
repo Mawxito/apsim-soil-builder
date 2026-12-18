@@ -74,6 +74,7 @@ def md_to_html(md: str) -> str:
     flush()
     return "\n".join(out)
 _jobs: dict[str, dict] = {}
+_threads: dict[str, threading.Thread] = {}
 _lock = threading.Lock()
 
 
@@ -455,51 +456,67 @@ def create_app(studies_dir="studies"):
     @app.post("/api/studies/{sid}/run")
     def run(sid: str, body: dict = Body(default={})):
         st = study(sid)
-        with _lock:
-            if _jobs.get(sid, {}).get("state") == "running":
-                raise HTTPException(409, "already running")
-            _jobs[sid] = dict(state="running", message="starting", fraction=0.0, error=None, kind="run")
-        prog = _prog(sid)
+        job = _new_job(sid, dict(state="running", message="starting", fraction=0.0, error=None, kind="run"))
+        prog = _prog(job)
 
         def work():
             try:
                 log = st.run(int(body.get("upto", 10)), prog, bool(body.get("force_download")))
-                _jobs[sid].update(state="done", message="done", fraction=1.0, warnings=log.get("warnings", []))
+                _end(job, state="done", message="done", fraction=1.0, warnings=log.get("warnings", []))
             except lai.Cancelled:
-                _jobs[sid].update(state="cancelled", message="cancelled")
+                _end(job, state="cancelled", message="cancelled")
             except Exception as e:  # noqa: BLE001
-                _jobs[sid].update(state="error", error=str(e), trace=traceback.format_exc()[-2000:])
+                _end(job, state="error", error=str(e), trace=traceback.format_exc()[-2000:])
 
-        threading.Thread(target=work, daemon=True).start()
-        return _jobs[sid]
+        _start(sid, work)
+        return job
 
-    def _prog(sid):
-        """Progress callback of a job; raises lai.Cancelled once the user pressed × (cancel)."""
-        def prog(m, f):
-            if _jobs[sid].get("cancel"):
-                raise lai.Cancelled()
-            _jobs[sid].update(message=m, fraction=float(f))
-        return prog
-
-    def _job(sid, kind, first, fn, done_msg):
+    def _new_job(sid, job):
+        """A new job, unless one is running or a cancelled one is still winding down (its thread alive)."""
         with _lock:
             if _jobs.get(sid, {}).get("state") == "running":
                 raise HTTPException(409, "already running")
-            _jobs[sid] = dict(state="running", message=first, fraction=0.0, error=None, kind=kind)
-        prog = _prog(sid)
+            th = _threads.get(sid)
+            if th is not None and th.is_alive():
+                raise HTTPException(409, "the cancelled job is still stopping, try again in a few seconds")
+            _jobs[sid] = job
+        return job
+
+    def _start(sid, work):
+        th = threading.Thread(target=work, daemon=True)
+        _threads[sid] = th
+        th.start()
+
+    def _end(job, **kw):
+        """Final state of a job; a job already cancelled by × stays 'cancelled'."""
+        if job.get("cancel"):
+            kw = dict(state="cancelled", message=job.get("message") or "cancelled", eta=None)
+        job.update(**kw)
+
+    def _prog(job):
+        """Progress callback of a job; raises lai.Cancelled once the user pressed × (cancel)."""
+        def prog(m, f):
+            if job.get("cancel"):
+                raise lai.Cancelled()
+            job.update(message=m, fraction=float(f))
+        return prog
+
+    def _job(sid, kind, first, fn, done_msg):
+        job = _new_job(sid, dict(state="running", message=first, fraction=0.0, error=None, kind=kind))
+        prog = _prog(job)
 
         def work():
             try:
                 info = fn(prog)
-                _jobs[sid].update(state="done", message=done_msg, fraction=1.0, kind=kind,
-                                  warnings=info.get("warnings", []), info=_clean(info))
+                _end(job, state="done", message=done_msg, fraction=1.0, kind=kind,
+                     warnings=info.get("warnings", []), info=_clean(info))
             except lai.Cancelled:
-                _jobs[sid].update(state="cancelled", message="cancelled", kind=kind)
+                _end(job, state="cancelled", message="cancelled", kind=kind)
             except Exception as e:  # noqa: BLE001
-                _jobs[sid].update(state="error", error=str(e), trace=traceback.format_exc()[-2000:], kind=kind)
+                _end(job, state="error", error=str(e), trace=traceback.format_exc()[-2000:], kind=kind)
 
-        threading.Thread(target=work, daemon=True).start()
-        return _jobs[sid]
+        _start(sid, work)
+        return job
 
     @app.get("/api/admin")
     def admin(country: str, level: int = 1):
@@ -625,26 +642,24 @@ def create_app(studies_dir="studies"):
     @app.post("/api/studies/{sid}/lai")
     def run_lai(sid: str):
         st = study(sid)
-        with _lock:
-            if _jobs.get(sid, {}).get("state") == "running":
-                raise HTTPException(409, "already running")
-            _jobs[sid] = dict(state="running", message="11 Sentinel-2 LAI · searching scenes", fraction=0.0,
-                              error=None, kind="lai")
-        prog = _prog(sid)
-        st.stop = lambda: bool(_jobs.get(sid, {}).get("cancel"))
+        job = _new_job(sid, dict(state="running", message="11 Sentinel-2 LAI · searching scenes", fraction=0.0,
+                                 error=None, kind="lai", eta=None))
+        prog = _prog(job)
+        st.stop = lambda: bool(job.get("cancel"))
+        st.eta = lambda sec: job.update(eta=round(float(sec)))      # estimated seconds left, whole fetch
 
         def work():
             try:
                 info = st.fetch_lai(prog)
-                _jobs[sid].update(state="done", message="Sentinel-2 LAI done", fraction=1.0,
-                                  warnings=info.get("warnings", []), kind="lai")
+                _end(job, state="done", message="Sentinel-2 LAI done", fraction=1.0, eta=0,
+                     warnings=info.get("warnings", []), kind="lai")
             except lai.Cancelled:
-                _jobs[sid].update(state="cancelled", message="Sentinel-2 LAI cancelled", kind="lai")
+                _end(job, state="cancelled", message="Sentinel-2 LAI cancelled", kind="lai")
             except Exception as e:  # noqa: BLE001
-                _jobs[sid].update(state="error", error=str(e), trace=traceback.format_exc()[-2000:], kind="lai")
+                _end(job, state="error", error=str(e), trace=traceback.format_exc()[-2000:], kind="lai")
 
-        threading.Thread(target=work, daemon=True).start()
-        return _jobs[sid]
+        _start(sid, work)
+        return job
 
     @app.post("/api/studies/{sid}/apsim_db")
     async def apsim_db(sid: str, files: list[UploadFile] = File(...)):
@@ -669,7 +684,8 @@ def create_app(studies_dir="studies"):
         j = _jobs.get(sid)
         if not j or j.get("state") != "running":
             return j or dict(state="idle")
-        j.update(cancel=True, message="cancelling…")
+        # shown as cancelled at once; the thread stops at its next check (a date, a band, a download) in the background
+        j.update(cancel=True, state="cancelled", message="cancelled", eta=None)
         return j
 
     @app.get("/api/studies/{sid}/status")

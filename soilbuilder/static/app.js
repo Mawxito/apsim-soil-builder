@@ -539,8 +539,10 @@ async function uploadDb(e) {
     toast(`Compared on ${r.pairs} date(s).`); S.tab = "lai"; syncTabs(); load() } catch (err) { toast(err.message) }
   e.target.value = "" }
 async function cancelJob() {
-  try { await api(`/api/studies/${S.sid}/cancel`, { method: "POST" }); $("#runMsg").textContent = "cancelling…";
-    if (S.job) { S.job.message = "cancelling…"; laiProgress() } } catch (e) { toast(e.message) } }
+  try { const j = await api(`/api/studies/${S.sid}/cancel`, { method: "POST" });
+    // stopped at once on screen; the server ends the work in flight in the background
+    $("#cancelJob").classList.add("hidden"); $("#bar").style.width = "0"; $("#runMsg").textContent = "Cancelled.";
+    if (S.job) { Object.assign(S.job, j, { state: "cancelled" }); laiProgress() } } catch (e) { toast(e.message) } }
 $("#cancelJob").onclick = cancelJob;
 function watch() {
   const btns = ["#run", "#maskBtn", "#clusterBtn"].map(q => $(q));
@@ -634,7 +636,10 @@ function laiProgress() {
   $("#laiPct").textContent = j.state === "error" ? "Error" : `${pct} %`;
   $("#laiMsg").textContent = j.state === "error" ? j.error || "" : (j.message || "").replace(/^11 Sentinel-2 LAI · /, "");
   const s = Math.round((Date.now() - (j.t0 || Date.now())) / 1000), el = `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, "0")} s`;
-  const left = run && pct >= 3 ? ` · about ${Math.max(1, Math.round(s * (100 - pct) / pct / 60))} min left` : "";
+  const dur = x => x >= 3600 ? `${Math.floor(x / 3600)} h ${String(Math.round(x % 3600 / 60)).padStart(2, "0")} min` : `${Math.max(1, Math.round(x / 60))} min`;
+  // estimate from the server: seconds per date measured so far x dates left (regions not read yet included)
+  const eta = j.eta != null ? j.eta : pct >= 3 ? s * (100 - pct) / pct : null;
+  const left = run && eta != null ? ` · about ${dur(eta)} left (estimated total ${dur(s + eta)})` : run ? " · estimating time…" : "";
   $("#laiTime").textContent = run ? `${el} elapsed${left}` : "";
   const x = $("#laiCancel"); if (x) x.classList.toggle("hidden", !run);
   const f = $("#laiFetch"); if (f) { f.disabled = run || !S.hasSims; f.textContent = run ? "Fetching Sentinel-2 LAI…" : "Fetch Sentinel-2 LAI" }

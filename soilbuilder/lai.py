@@ -22,7 +22,7 @@ import math
 import re
 import threading
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
 from typing import Callable
 
@@ -224,22 +224,38 @@ def _reflectance(dn, baseline):
     return (dn.astype("float32") + off) / 10000.0
 
 
+class Cancelled(Exception):
+    """The user pressed × (cancel) while a job was running."""
+
+
+# seconds per Sentinel-2 date, all workers together, measured on the last fetch: first estimate of the next one
+SECONDS_PER_DATE = 30.0
+
+
 def read_date(items: list[dict], grid, mask: np.ndarray, min_valid: float, reader=None,
-              adjust: str | None = None) -> dict:
-    """LAI statistics over the crop pixels for the scenes of one day (mosaicked, first clear pixel wins)."""
+              adjust: str | None = None, stop=None) -> dict:
+    """LAI statistics over the crop pixels for the scenes of one day (mosaicked, first clear pixel wins).
+    stop(): True = cancelled, checked between scenes and bands."""
     reader = reader or (lambda href, res: _warp_read(sign(href), grid, res))
     n = int(mask.sum())
     lai = np.full(mask.shape, np.nan, "float32")
     clear_all = np.zeros(mask.shape, bool)
+    halt = stop or (lambda: False)
     for it in items:
+        if halt():
+            raise Cancelled()
         scl = reader(it["assets"]["SCL"]["href"], "nearest")
         clear = np.isin(scl, SCL_CLEAR) & mask & ~clear_all
         if not clear.any():
             continue
         p = it["properties"]
         base = float(p.get("s2:processing_baseline", "0") or 0)
-        refl = np.vstack([_reflectance(reader(it["assets"][b]["href"], "average")[clear], base)[None]
-                          for b in BANDS])
+        bands = []
+        for b in BANDS:
+            if halt():
+                raise Cancelled()
+            bands.append(_reflectance(reader(it["assets"][b]["href"], "average")[clear], base)[None])
+        refl = np.vstack(bands)
         vz, vaz = view_angles(it) if "granule-metadata" in it.get("assets", {}) else (5.0, 0.0)
         sz = float(p.get("s2:mean_solar_zenith", 40.0))
         saz = float(p.get("s2:mean_solar_azimuth", vaz))
@@ -257,10 +273,6 @@ def read_date(items: list[dict], grid, mask: np.ndarray, min_valid: float, reade
         out.update(lai_median=round(float(np.median(vals)), 3), lai_mean=round(float(vals.mean()), 3),
                    lai_p25=round(float(np.percentile(vals, 25)), 3), lai_p75=round(float(np.percentile(vals, 75)), 3))
     return out
-
-
-class Cancelled(Exception):
-    """The user pressed × (cancel) while a job was running."""
 
 
 def observed_lai(geom4326, mask_spec, start, end, s, cells=None, soil_grid=None, progress=None,
@@ -283,31 +295,48 @@ def observed_lai(geom4326, mask_spec, start, end, s, cells=None, soil_grid=None,
     for it in items:
         by_day.setdefault(it["properties"]["datetime"][:10], []).append(it)
     days = sorted(by_day)
-    if progress:
-        progress(0.0, f"{len(items)} scenes on {len(days)} dates found, reading them")
-    rows, done = [], [0]
-    lock = threading.Lock()
+    global SECONDS_PER_DATE
+    halt = stop or (lambda: False)
     adjust = s.crop if s.lai_crop_adjust else None
+    n = max(len(days), 1)
+    if progress:
+        progress(0.0, f"{len(items)} scenes on {len(days)} dates found, reading them", eta=n * SECONDS_PER_DATE,
+                 rate=SECONDS_PER_DATE, dates=len(days))
 
     def one(d):
-        if stop and stop():                  # cancelled: the dates not started yet are skipped at once
-            return dict(date=d, kept=False)
+        if halt():                           # cancelled: the dates not started yet are skipped at once
+            raise Cancelled()
         rd = reader_factory(grid) if reader_factory else None
         try:
-            r = read_date(by_day[d], grid, mask, float(s.lai_min_valid), rd, adjust)
+            r = read_date(by_day[d], grid, mask, float(s.lai_min_valid), rd, adjust, halt)
+        except Cancelled:
+            raise
         except Exception as e:  # noqa: BLE001  one bad scene must not stop the season
             r = dict(kept=False, error=str(e)[:200], scenes=len(by_day[d]))
         r["date"] = d
-        with lock:
-            done[0] += 1
-            if progress:
-                progress(done[0] / max(len(days), 1), f"date {done[0]}/{len(days)} read ({d})")
         return r
 
-    with ThreadPoolExecutor(max(1, int(s.lai_workers))) as ex:
-        rows = list(ex.map(one, days))
-    if stop and stop():
-        raise Cancelled()
+    t0, rows = time.time(), {}
+    ex = ThreadPoolExecutor(max(1, int(s.lai_workers)))
+    futs = {ex.submit(one, d): d for d in days}
+    pending = set(futs)
+    try:
+        while pending:
+            fin, pending = wait(pending, timeout=0.5, return_when=FIRST_COMPLETED)
+            if halt():                       # × pressed: stop now, without waiting for the reads in flight
+                raise Cancelled()
+            for f in fin:
+                rows[futs[f]] = f.result()
+            if fin and progress:
+                k = len(rows)
+                rate = (time.time() - t0) / k            # seconds per date, all workers together
+                if k >= 3:
+                    SECONDS_PER_DATE = rate
+                progress(k / n, f"date {k}/{len(days)} read ({max(futs[f] for f in fin)})",
+                         eta=(len(days) - k) * (rate if k >= 3 else SECONDS_PER_DATE), rate=rate, dates=len(days))
+    finally:
+        ex.shutdown(wait=False, cancel_futures=True)
+    rows = [rows[d] for d in days]
     d = pd.DataFrame(rows)
     d.attrs["note"] = note
     if int(mask.sum()) < 25:

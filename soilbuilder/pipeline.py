@@ -860,6 +860,12 @@ class Study:
         return (pick(s.lai_start, s.sim_start, (t or {}).get("start", "")),
                 pick(s.lai_end, s.sim_end, (t or {}).get("end", "")))
 
+    def _lai_cache(self, t) -> Path:
+        """Saved Sentinel-2 dates of one region and period: a cancelled fetch resumes from here."""
+        s, (start, end) = self.settings, self.lai_period(t)
+        return self.p("lai", "regions", f"{re.sub(r'[^A-Za-z0-9_-]+', '_', str(t['region']))}_{start}_{end}_"
+                                        f"{s.lai_resolution}m_{s.lai_max_cloud:g}cc_{s.lai_min_valid:g}.csv")
+
     def fetch_lai(self, progress: Progress | None = None, regions: list[str] | None = None) -> dict:
         """Sentinel-2 LAI over the crop pixels of every simulated region, over its simulation period."""
         prog = progress or (lambda m, f: None)
@@ -873,8 +879,7 @@ class Study:
             prog(f"11 Sentinel-2 LAI · {t['region']} (region {i + 1}/{len(targets)}) · {start} to {end}",
                  i / len(targets))
             # each region is saved as soon as it is read: a cancelled or interrupted fetch resumes where it stopped
-            cache = out_dir / "regions" / (f"{re.sub(r'[^A-Za-z0-9_-]+', '_', str(t['region']))}_{start}_{end}_"
-                                           f"{s.lai_resolution}m_{s.lai_max_cloud:g}cc_{s.lai_min_valid:g}.csv")
+            cache = self._lai_cache(t)
             if cache.exists():
                 d = pd.read_csv(cache)
                 d["kept"] = d.kept.astype(bool)
@@ -882,10 +887,15 @@ class Study:
                 frames.append(d)
                 continue
             try:
-                d = lai.observed_lai(t["geom"], t["mask"], start, end, s, t["cells"], t.get("soil_grid"),
-                                     lambda f, m=None, i=i, t=t: prog(
-                                         f"11 Sentinel-2 LAI · {t['region']} (region {i + 1}/{len(targets)})"
-                                         + (f" · {m}" if m else ""), (i + f) / len(targets)),
+                todo = sum(1 for tt in targets[i + 1:] if not self._lai_cache(tt).exists())
+
+                def rprog(f, m=None, eta=None, rate=None, dates=None, i=i, t=t, todo=todo):
+                    # time left = this region's dates left + the regions still to read, assumed as long as this one
+                    if eta is not None and getattr(self, "eta", None):
+                        self.eta(eta + todo * (dates or 0) * (rate or 0))
+                    prog(f"11 Sentinel-2 LAI · {t['region']} (region {i + 1}/{len(targets)})"
+                         + (f" · {m}" if m else ""), (i + f) / len(targets))
+                d = lai.observed_lai(t["geom"], t["mask"], start, end, s, t["cells"], t.get("soil_grid"), rprog,
                                      stop=getattr(self, "stop", None))
             except lai.Cancelled:
                 raise
