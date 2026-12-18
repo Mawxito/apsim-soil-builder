@@ -527,7 +527,27 @@ $("#maskCodes").onchange = async e => {
   await api(`/api/studies/${S.sid}/settings`, { method: "POST", body: { mask_codes: v } }) };
 
 /* ---------------------------------------------------------------- run */
-$("#run").onclick = async () => {
+/* hover on Build soils: the cultivar, sowing windows and period that the build will write (Defaults tab) */
+async function runTip(show) {
+  let t = $("#runTip");
+  if (!show) { if (t) t.classList.add("hidden"); return }
+  if (!t) { t = document.createElement("div"); t.id = "runTip"; t.className = "runtip hidden"; document.body.append(t) }
+  try {
+    const p = await api(`/api/studies/${S.sid}/sowing`), w = Object.entries(p.windows || {});
+    t.innerHTML = `<b>Build soils will write</b>
+      <div>Cultivar: <b>${esc(p.cultivar)}</b> · ${fmt(p.population, 0)} plants/m²</div>
+      <div>Sowing: ${w.map(([k, v]) => `${k ? `<b>${esc(k)}</b> ` : ""}${esc(v)}`).join(" · ")}</div>
+      <div>Period: ${esc(p.start)} → ${esc(p.end)}</div>
+      ${(p.warnings || []).length ? `<div class="warn">⚠ ${p.warnings.length > 1 ? `${p.warnings.length} sowing windows` : "This sowing window"} cannot be harvested before ${esc(p.end)}: no yield. Lengthen the period (Start / End).</div>` : ""}
+      <div class="hint">Change them in the Defaults tab (sowing_dates, cultivar) or step 5.</div>`;
+    const r = $("#run").getBoundingClientRect();
+    t.classList.remove("hidden");                  // above the button (it sits at the bottom of the sidebar)
+    t.style.left = `${r.left}px`; t.style.top = `${Math.max(6, r.top - t.offsetHeight - 6)}px`;
+  } catch (e) { t.classList.add("hidden") }
+}
+$("#run").addEventListener("mouseenter", () => runTip(true));
+$("#run").addEventListener("mouseleave", () => runTip(false));
+$("#run").onclick = async () => { runTip(false);
   try { await api(`/api/studies/${S.sid}/run`, { method: "POST", body: {} }); watch() } catch (e) { toast(e.message) } };
 async function fetchLai() {
   try { S.job = { kind: "lai", state: "running", fraction: 0, message: "11 Sentinel-2 LAI · starting", t0: Date.now() };
