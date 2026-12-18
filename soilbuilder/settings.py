@@ -107,7 +107,11 @@ class Settings:
     row_spacing: float = 150.0              # mm
     sowing_depth: float = 30.0              # mm
     n_at_sowing: float = 160.0              # kg N/ha as NO3N at sowing
+    n_tillering: float = 0.0                # kg N/ha as NO3N at the end of winter (tillering), on tillering_date;
+                                            # a date, as APSIM Wheat has no Zadok 2x stages; 0 = no application
+    tillering_date: str = "15-feb"          # d-mmm of the end-of-winter (tillering) N application
     n_z31: float = 0.0                      # kg N/ha as NO3N at Zadok 31 (first node); 0 = no application
+    n_z39: float = 0.0                      # kg N/ha as NO3N at Zadok 39 (flag leaf); 0 = no application
     n_z40: float = 0.0                      # kg N/ha as NO3N at Zadok 40 (booting); 0 = no application
     sowing_dates: dict = field(default_factory=dict)   # {"Early": ["1-oct", "25-oct"], ...}: SowingDate factor
                                             # (one APSIM Experiment per soil, manager SowingRule); {} = one window

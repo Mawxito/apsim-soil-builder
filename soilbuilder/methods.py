@@ -181,7 +181,8 @@ ENTRIES: list[dict] = [
          why="Simple, documented defaults that run everywhere; the presets keep known local practice.",
          source=[],
          reliability="Generic: nitrogen splits and density differ a lot between farms and countries.",
-         settings=["population", "row_spacing", "sowing_depth", "n_at_sowing", "n_z31", "n_z40", "preset"]),
+         settings=["population", "row_spacing", "sowing_depth", "n_at_sowing", "n_tillering", "tillering_date", "n_z31",
+                   "n_z39", "n_z40", "preset"]),
     dict(id="apsim_version", group="Simulation", title="APSIM version and vercye",
          used="Files written for APSIM NG 2025.11.7927 (file version 206), the version validated by vercye_ops; "
               "one <region>_template.apsimx per region, plus a daily “DailyLAI” report.",

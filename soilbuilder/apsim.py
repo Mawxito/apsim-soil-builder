@@ -67,7 +67,10 @@ MGMT_DEFAULTS = {   # settings field -> (unit, Manager parameter, what it is)
     "row_spacing": ("mm", "RowSpacing", "row spacing"),
     "sowing_depth": ("mm", "SowingDepth", "sowing depth"),
     "n_at_sowing": ("kg N/ha", "Amount", "N fertiliser at sowing (NO3N)"),
+    "n_tillering": ("kg N/ha", "FertiliseTillering.Amount", "N fertiliser at the end of winter, tillering (0 = none)"),
+    "tillering_date": ("d-mmm", "FertiliseTillering.Date", "date of the end-of-winter (tillering) N application"),
     "n_z31": ("kg N/ha", "FertiliseZadokStage31.Amount", "N fertiliser at Zadok 31, first node (0 = none)"),
+    "n_z39": ("kg N/ha", "FertiliseZadokStage39.Amount", "N fertiliser at Zadok 39, flag leaf (0 = none)"),
     "n_z40": ("kg N/ha", "FertiliseZadokStage40.Amount", "N fertiliser at Zadok 40, booting (0 = none)"),
     "sow_min_esw": ("mm", "MinESW", "minimum extractable soil water to sow (-1 = fixed date)"),
     "sow_min_rain": ("mm", "MinRain", "minimum rain to sow (-1 = fixed date)"),
@@ -430,6 +433,35 @@ def add_zadok_n(sim: dict, stages: dict, crop: str = "Wheat") -> None:
                                                            dict(Key="Amount", Value=f"{float(amount):g}")]))
 
 
+def add_dated_n(sim: dict, name: str, date: str, amount: float, crop: str = "Wheat") -> None:
+    """A manager `name` applying `amount` kg N/ha as NO3N on `date` (d-mmm) each year the crop is alive: the
+    end-of-winter (tillering) application of French practice. A date, not a Zadok stage, because APSIM Wheat
+    goes from Zadok ~19 straight to 30+ in spring (no 2x stages), so a Zadok 25 trigger fires with Zadok 31.
+    Placed next to the other N managers, in the same style."""
+    fert = next((m for m in _desc(sim, "Models.Manager")
+                 if {"FertiliserType", "Amount"} <= {p["Key"] for p in m.get("Parameters", [])}), None)
+    zone = _zone_of(sim, lambda c: c is fert) if fert else _zone_of(sim, lambda c: c.get("$type", "").startswith("Models.Manager"))
+    if zone is None or not amount:
+        return
+    code = ["using Models.Soils;", "using System;", "using System.Linq;", "using Models.Core;", "using Models.PMF;",
+            "using APSIM.Shared.Utilities;",
+            "namespace Models", "{", "    [Serializable]", "    public class Script : Model", "    {",
+            "        [Link] Clock Clock;", "        [Link] Fertiliser Fertiliser;", "",
+            '        [Description("Crop to be fertilised")]', "        public IPlant Crop { get; set; }", "",
+            '        [Description("Date of the application (d-mmm)")]', "        public string Date { get; set; }", "",
+            '        [Description("Type of fertiliser to apply? ")] ',
+            "        public Fertiliser.Types FertiliserType { get; set; }", "",
+            '        [Description("Amount of fertiliser to be applied (kg/ha)")]',
+            "        public double Amount { get; set; }", "",
+            '        [EventSubscribe("DoManagement")]', "        private void OnDoManagement(object sender, EventArgs e)",
+            "        {", "            if (Crop.IsAlive && Amount > 0 && DateUtilities.DatesEqual(Date, Clock.Today))",
+            "                Fertiliser.Apply(Amount: Amount, Type: FertiliserType);", "        }", "    }", "}"]
+    pos = zone["Children"].index(fert) + 1 if fert else len(zone["Children"])
+    zone["Children"].insert(pos, _node("Models.Manager", name, CodeArray=code,
+                                       Parameters=[dict(Key="Crop", Value=crop), dict(Key="Date", Value=date),
+                                                   dict(Key="FertiliserType", Value="NO3N"),
+                                                   dict(Key="Amount", Value=f"{float(amount):g}")]))
+
 def add_indicators(sim: dict, crop: str = "Wheat") -> None:
     """Daily report 'Indicators' and its functions, from Yuval Sadeh's France wheat file: fAPAR (k of the cultivar),
     NDVI proxy (soil NDVI from the top layer's wetness, 0.05 dry / 0.20 wet, green crop 0.85, k 0.45), ET terms,
@@ -535,8 +567,10 @@ def build_simulations(out: Path, nodes: dict, weights: pd.DataFrame, template_pa
             configure_sim(sim, info.get("met"), info["start"], info["end"], mg)
             if getattr(s, "lai_daily_report", True):
                 add_daily_lai(sim, s.crop)
-            if mg and (getattr(s, "n_z31", 0) or getattr(s, "n_z40", 0)):
-                add_zadok_n(sim, {31: s.n_z31, 40: s.n_z40}, s.crop)
+            if mg and (getattr(s, "n_z31", 0) or getattr(s, "n_z39", 0) or getattr(s, "n_z40", 0)):
+                add_zadok_n(sim, {31: s.n_z31, 39: getattr(s, "n_z39", 0), 40: s.n_z40}, s.crop)
+            if mg and getattr(s, "n_tillering", 0):
+                add_dated_n(sim, "FertiliseTillering", getattr(s, "tillering_date", "15-feb"), s.n_tillering, s.crop)
             if getattr(s, "indicators_report", False):
                 add_indicators(sim, s.crop)
             dates = getattr(s, "sowing_dates", None) if mg else None
