@@ -17,6 +17,7 @@ import gzip
 import json
 import platform
 import re
+import shutil
 import threading
 import time
 from collections import OrderedDict
@@ -353,6 +354,12 @@ class Study:
         out = self.p("apsimx", "simulations")
         out.mkdir(parents=True, exist_ok=True)
         regions, pts, warn = {}, [], log.setdefault("warnings", [])
+        old = [f for f in out.iterdir() if f.is_file()]
+        if old:            # files of the previous build (e.g. its clusters <Region>_C1..): kept aside, never mixed
+            keep = out / "old_builds" / time.strftime("%Y%m%d_%H%M%S")
+            keep.mkdir(parents=True, exist_ok=True)
+            for f in old:
+                shutil.move(str(f), keep / f.name)
         groups = list(w.groupby("region", sort=False))
         for i, (region, g) in enumerate(groups):
             k = kept.loc[g.soil_id]
@@ -391,6 +398,7 @@ class Study:
             prog((i + 1) / len(groups))
         pd.DataFrame(pts).to_csv(out / "weather_points.csv", index=False)
         legend = apsim.build_simulations(out, nodes, w, self._template(), regions, s)
+        warn.extend(apsim.harvest_warnings(legend))
         return dict(apsimx=len({r["file"] for r in legend}), simulations=len(legend),
                     met=sum(1 for r in regions.values() if r["met"]))
 

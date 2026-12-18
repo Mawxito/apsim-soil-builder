@@ -175,8 +175,20 @@ ENTRIES: list[dict] = [
               "day, i.e. about four seasons; the weather starts one month earlier. Dates can be set in step 5.",
          why="Enough seasons to see the year-to-year spread, and the same period as the Sentinel-2 LAI.",
          source=[],
-         reliability="Four seasons do not make a climatology; extend the period for long-term statistics.",
+         reliability="Four seasons do not make a climatology; extend the period for long-term statistics. A period "
+                     "that holds no full sowing-to-harvest season (e.g. 1 Jan to 1 Jan with autumn-sown wheat) "
+                     "gives no yield: Build soils warns about it.",
          settings=["sim_start", "sim_end"]),
+    dict(id="sim_files", group="Simulation", title="Simulation files of a new build and their graph",
+         used="Each Build soils writes fresh <Region>.apsimx / .met files; the previous build's files move to "
+              "apsimx/simulations/old_builds/<date>/ and are left out of the downloads. With sowing windows, the "
+              "template graph draws one coloured line per SowingDate level.",
+         why="Old files (e.g. the <Region>_C1.. clusters of an earlier build) mixed with new ones let a stale "
+             "period or management be opened by mistake. Without a factor to vary, APSIM joins the runs of every "
+             "sowing window into one zigzag line.",
+         source=[],
+         reliability="Exact: only the files listed in legend.csv belong to the current build.",
+         settings=["sowing_dates"]),
     dict(id="sowing", group="Simulation", title="Sowing window and cultivar from the climate",
          used="Climate zone from the coldest month's mean temperature in the weather: cold (< -8 °C) spring wheat "
               "sown 25 Apr-31 May, Hartog; temperate (-8 to 5 °C) winter wheat 10 Oct-15 Nov, Winter Quick; "
