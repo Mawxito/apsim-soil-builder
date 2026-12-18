@@ -23,7 +23,7 @@ try:  # module level: with "from __future__ import annotations" FastAPI resolves
 except ImportError:  # pragma: no cover  (CLI without the web extras)
     File = Request = UploadFile = None
 
-from . import __version__, lai, methods, parcels, presets, ptf_regions, ptfs, soilgrids
+from . import __version__, apsim, lai, methods, parcels, presets, ptf_regions, ptfs, soilgrids
 from .library import Library
 from .pipeline import STEPS, Study, finite, memo_read
 
@@ -687,6 +687,11 @@ def create_app(studies_dir="studies"):
         # shown as cancelled at once; the thread stops at its next check (a date, a band, a download) in the background
         j.update(cancel=True, state="cancelled", message="cancelled", eta=None)
         return j
+
+    @app.get("/api/studies/{sid}/sowing")
+    def sowing(sid: str):
+        """Hover on Build soils: cultivar, sowing windows and period that the build will write."""
+        return _clean(apsim.sowing_summary(study(sid).settings))
 
     @app.get("/api/studies/{sid}/status")
     def status(sid: str):

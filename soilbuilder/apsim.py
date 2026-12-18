@@ -532,6 +532,30 @@ def color_by_sowing(sim: dict) -> None:
             se.update(FactorToVaryColours="SowingDate", ShowInLegend=True, Marker=0, MarkerSize=0)
 
 
+def sowing_summary(s) -> dict:
+    """What Build soils will write for sowing (hover on the button): cultivar, sowing windows, period, and a
+    warning when the period holds no harvest. 'auto' values are only known at build (climate of the .met)."""
+    from . import weather
+    cv = s.cultivar if s.cultivar != "auto" else "auto (from the climate at build: Winter Quick in a temperate north)"
+    if s.management == "template":
+        windows = {"template": "sowing of the .apsimx template"}
+    elif s.sowing_dates:
+        windows = {k: f"{a} to {b}" for k, (a, b) in s.sowing_dates.items()}
+    elif s.sow_start != "auto" or s.sow_end != "auto":
+        windows = {"": f"{s.sow_start} to {s.sow_end}"}
+    else:
+        wn = weather.CALENDAR["temperate"][0]
+        windows = {"": f"auto (from the climate at build: {wn[0]} to {wn[1]} in a temperate north)"}
+    start, end = weather.default_period(None, s.sim_start, s.sim_end)[1:]
+    rows = [dict(file="this study", sowing=w.split(" to ")[0] + ".." + w.split(" to ")[-1], start=start, end=end)
+            for w in windows.values() if " to " in w and not w.startswith("auto")]
+    if not rows and s.management != "template":
+        wn = weather.CALENDAR["temperate"][0]
+        rows = [dict(file="this study", sowing=f"{wn[0]}..{wn[1]}", start=start, end=end)]
+    return dict(cultivar=cv, windows=windows, start=start, end=end, population=s.population,
+                warnings=[w.replace("this study: ", "") for w in harvest_warnings(rows)])
+
+
 def harvest_warnings(legend: list[dict]) -> list[str]:
     """Simulation periods too short for one sowing-to-harvest season (e.g. 1 Jan to 31 Dec with autumn sowing:
     the wheat is sown in October and the clock stops before harvest, so the run has no yield)."""
