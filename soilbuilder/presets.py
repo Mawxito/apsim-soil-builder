@@ -135,7 +135,9 @@ USER_PATH: Path | None = None   # set by the web app / CLI: <studies folder>/pre
 SECTIONS_IN_PRESET = ("05-06 PTF", "08 APSIM layers", "09 APSIM", "10 ready-to-run simulations")
 EXTRA_IN_PRESET = {"crop", "extra_crops", "lai_daily_report"}
 # never shown in the Defaults tab: identity of the study, its area, or edited elsewhere
-HIDDEN = {"name", "country", "continent", "region_column", "mask_column", "mask_codes", "preset",
+# mask_fallback: set by the "Generate crop mask" button (France: RPG parcels, so the fallback is never used
+# unless the RPG service fails); shown in the Defaults tab it read as if WorldCover replaced the RPG
+HIDDEN = {"name", "country", "continent", "region_column", "mask_column", "mask_codes", "mask_fallback", "preset",
           "apsim_defaults", "apsim_version_note"}
 
 
