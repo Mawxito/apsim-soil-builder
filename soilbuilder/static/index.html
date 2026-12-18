@@ -139,13 +139,9 @@
 
     <section class="run">
       <button id="run" class="primary">Build soils</button>
-      <div class="progress"><div id="bar"></div></div>
+      <div class="progrow"><div class="progress"><div id="bar"></div></div><button id="cancelJob" class="xbtn hidden" title="Cancel">×</button></div>
       <div id="runMsg" class="hint"></div>
       <a id="simZip" class="primary hidden" href="#">Download APSIM simulations (.zip)</a>
-      <div id="laiBox" class="hidden">
-        <button id="laiBtn" title="Sentinel-2 L2A (Planetary Computer) over the crop pixels of each simulated region, over its simulation period">Fetch Sentinel-2 LAI</button>
-        <label class="file small" title="The .db APSIM writes next to the .apsimx after Run">Compare APSIM .db<input id="dbFile" type="file" accept=".db" multiple hidden></label>
-      </div>
     </section>
   </aside>
   <div class="split split-v" id="splitSide" role="separator" aria-orientation="vertical" title="Drag to resize · double-click to fold / unfold the panel"></div>

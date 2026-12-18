@@ -166,7 +166,8 @@ def _warp_read(path, grid, resampling="nearest", band=1):
     from rasterio.enums import Resampling
     from rasterio.vrt import WarpedVRT
     crs, tr, w, h = grid
-    with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_MAX_RETRY="4", GDAL_HTTP_RETRY_DELAY="2"):
+    with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_MAX_RETRY="4", GDAL_HTTP_RETRY_DELAY="2",
+                      GDAL_HTTP_TIMEOUT="60", GDAL_HTTP_CONNECTTIMEOUT="20"):   # a stalled read fails, never hangs
         with rasterio.open(path) as src, WarpedVRT(src, crs=crs, transform=tr, width=w, height=h,
                                                    resampling=getattr(Resampling, resampling)) as v:
             return v.read(band)
@@ -258,9 +259,13 @@ def read_date(items: list[dict], grid, mask: np.ndarray, min_valid: float, reade
     return out
 
 
+class Cancelled(Exception):
+    """The user pressed × (cancel) while a job was running."""
+
+
 def observed_lai(geom4326, mask_spec, start, end, s, cells=None, soil_grid=None, progress=None,
-                 search_fn=None, reader_factory=None) -> pd.DataFrame:
-    """One row per Sentinel-2 date over the region's crop pixels (kept or not)."""
+                 search_fn=None, reader_factory=None, stop=None) -> pd.DataFrame:
+    """One row per Sentinel-2 date over the region's crop pixels (kept or not). stop(): True = cancel."""
     grid = analysis_grid(geom4326, float(s.lai_resolution))
     mask = region_mask(geom4326, grid, mask_spec, cells, soil_grid)
     note = None
@@ -269,16 +274,24 @@ def observed_lai(geom4326, mask_spec, start, end, s, cells=None, soil_grid=None,
         note = "no crop pixel under the mask: the whole region is used"
     if not mask.any():
         raise ValueError("region smaller than one 20 m pixel")
+    if progress:
+        progress(0.0, f"searching Sentinel-2 scenes {start} to {end}")
     items = (search_fn or search)(geom4326.bounds, start, end, float(s.lai_max_cloud))
+    if stop and stop():
+        raise Cancelled()
     by_day: dict[str, list] = {}
     for it in items:
         by_day.setdefault(it["properties"]["datetime"][:10], []).append(it)
     days = sorted(by_day)
+    if progress:
+        progress(0.0, f"{len(items)} scenes on {len(days)} dates found, reading them")
     rows, done = [], [0]
     lock = threading.Lock()
     adjust = s.crop if s.lai_crop_adjust else None
 
     def one(d):
+        if stop and stop():                  # cancelled: the dates not started yet are skipped at once
+            return dict(date=d, kept=False)
         rd = reader_factory(grid) if reader_factory else None
         try:
             r = read_date(by_day[d], grid, mask, float(s.lai_min_valid), rd, adjust)
@@ -288,11 +301,13 @@ def observed_lai(geom4326, mask_spec, start, end, s, cells=None, soil_grid=None,
         with lock:
             done[0] += 1
             if progress:
-                progress(done[0] / max(len(days), 1))
+                progress(done[0] / max(len(days), 1), f"date {done[0]}/{len(days)} read ({d})")
         return r
 
     with ThreadPoolExecutor(max(1, int(s.lai_workers))) as ex:
         rows = list(ex.map(one, days))
+    if stop and stop():
+        raise Cancelled()
     d = pd.DataFrame(rows)
     d.attrs["note"] = note
     if int(mask.sum()) < 25:
