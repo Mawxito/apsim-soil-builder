@@ -524,6 +524,45 @@ def sowing_experiment(sim: dict, dates: dict) -> dict:
     return _node("Models.Factorial.Experiment", sim["Name"], [factors, sim], DisabledSimNames=None)
 
 
+def color_by_sowing(sim: dict) -> None:
+    """Graph of the template inside a SowingDate experiment: one coloured line per sowing window. Without it APSIM
+    joins the runs of every window into one zigzag line."""
+    for g in _desc(sim, "Models.Graph"):
+        for se in _desc(g, "Models.Series"):
+            se.update(FactorToVaryColours="SowingDate", ShowInLegend=True, Marker=0, MarkerSize=0)
+
+
+def harvest_warnings(legend: list[dict]) -> list[str]:
+    """Simulation periods too short for one sowing-to-harvest season (e.g. 1 Jan to 31 Dec with autumn sowing:
+    the wheat is sown in October and the clock stops before harvest, so the run has no yield)."""
+    import datetime as dt
+    mon = {m: i + 1 for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct",
+                                           "nov", "dec"])}
+    out, seen = [], set()
+    for r in legend:
+        key = (r["file"], r["sowing"], r["start"], r["end"])
+        if key in seen or ".." not in str(r["sowing"]):
+            continue
+        seen.add(key)
+        try:
+            d, m = str(r["sowing"]).split("..")[0].split("-")
+            a, b = dt.date.fromisoformat(r["start"]), dt.date.fromisoformat(r["end"])
+            sow = dt.date(a.year, mon[m.lower()[:3]], int(d))
+        except (ValueError, KeyError, IndexError):
+            continue
+        if sow < a:
+            sow = sow.replace(year=sow.year + 1)
+        need = 270 if sow.month >= 8 or sow.month <= 1 else 150      # autumn (winter) crop vs spring crop
+        n = 0
+        while sow + dt.timedelta(days=need) <= b:
+            n, sow = n + 1, sow.replace(year=sow.year + 1)
+        if n == 0:
+            out.append(f"{r['file']}: {r['start']} to {r['end']} holds no full season for sowing {r['sowing']} "
+                       f"(sown {sow.isoformat()}, harvest about {need // 30} months later): no yield. Lengthen "
+                       f"the simulation period (step 5, Start / End).")
+    return out
+
+
 def run_names(name: str, dates: dict | None) -> list[tuple[str, str]]:
     """(APSIM simulation name, sowing level) of one simulation or experiment."""
     return [(f"{name}SowingDate{lvl}", lvl) for lvl in dates] if dates else [(name, "")]
@@ -584,6 +623,8 @@ def build_simulations(out: Path, nodes: dict, weights: pd.DataFrame, template_pa
             if getattr(s, "indicators_report", False):
                 add_indicators(sim, s.crop)
             dates = getattr(s, "sowing_dates", None) if mg else None
+            if dates:
+                color_by_sowing(sim)
             node = sowing_experiment(sim, dates) if dates else sim
             rest.insert(pos + k, node)
             for run, lvl in run_names(sim["Name"], dates):

@@ -701,7 +701,8 @@ def create_app(studies_dir="studies"):
         with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
             for f in st.folder.rglob("*"):
                 rel = f.relative_to(st.folder)
-                if f.is_file() and rel.parts[0] not in ("soilgrids", "inputs") and not f.name.endswith(".gz"):
+                if f.is_file() and rel.parts[0] not in ("soilgrids", "inputs") and "old_builds" not in rel.parts \
+                        and not f.name.endswith(".gz"):
                     z.write(f, rel)
         return Response(buf.getvalue(), media_type="application/zip",
                         headers={"Content-Disposition": f'attachment; filename="{sid}_apsim_soils.zip"'})
