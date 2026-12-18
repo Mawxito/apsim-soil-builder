@@ -678,6 +678,29 @@ def create_app(studies_dir="studies"):
         except Exception as e:  # noqa: BLE001
             raise HTTPException(400, str(e))
 
+    @app.post("/api/studies/{sid}/yield")
+    async def yield_files(sid: str, files: list[UploadFile] = File(...)):
+        """Tab Yield: the APSIM .db files (or a .zip of them), and optionally observed yields (.csv)."""
+        st = study(sid)
+        try:
+            return _clean(st.add_yield_files([(f.filename or "", await f.read()) for f in files]))
+        except (ValueError, zipfile.BadZipFile) as e:
+            raise HTTPException(400, str(e))
+
+    @app.post("/api/studies/{sid}/yield/compute")
+    def yield_compute(sid: str):
+        try:
+            return _clean(study(sid).compute_yield())
+        except ValueError as e:
+            raise HTTPException(400, str(e))
+
+    @app.delete("/api/studies/{sid}/yield")
+    def yield_clear(sid: str, what: str = "all"):
+        try:
+            return _clean(study(sid).clear_yield(what))
+        except ValueError as e:
+            raise HTTPException(400, str(e))
+
     @app.post("/api/studies/{sid}/cancel")
     def cancel(sid: str):
         """× next to the progress bar: the running job stops at its next step (a date, a region, a download)."""

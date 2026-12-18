@@ -602,6 +602,7 @@ function render() {
   const out = $("#out");
   if (S.tab === "ranking") return out.innerHTML = rankingHtml();
   if (S.tab === "lai") { out.innerHTML = laiHtml(); return laiBind() }
+  if (S.tab === "yield") { out.innerHTML = yieldHtml(); return yieldBind() }
   if (S.tab === "inputs") return inputsTab(out);
   if (S.tab === "defaults") return defaultsTab(out);
   if (S.tab === "methods") return methodsTab(out);
