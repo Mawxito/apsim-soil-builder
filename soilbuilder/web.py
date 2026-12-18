@@ -152,7 +152,12 @@ def create_app(studies_dir="studies"):
 
     @app.get("/", response_class=HTMLResponse)
     def index():
-        return (STATIC / "index.html").read_text(encoding="utf-8").replace("{{VERSION}}", __version__)
+        # ?v=<newest mtime of the app files>: after an update the browser fetches the new JS/CSS instead of
+        # mixing a fresh index.html with cached scripts (blank page)
+        stamp = str(int(max(f.stat().st_mtime for f in STATIC.glob("*.*"))))
+        html = (STATIC / "index.html").read_text(encoding="utf-8").replace("{{VERSION}}", __version__)
+        html = re.sub(r'(/static/[\w./-]+\.(?:js|css))"', rf'\1?v={stamp}"', html)
+        return HTMLResponse(html, headers={"Cache-Control": "no-cache"})
 
     @app.get("/annex/{name}", response_class=HTMLResponse)
     def doc(name: str):
