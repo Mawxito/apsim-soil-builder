@@ -113,8 +113,6 @@ a.primary{display:block;margin-top:8px;height:36px;line-height:36px;text-align:c
 
 .swatch{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:baseline}
 
-#laiBox{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-#laiBox button,#laiBox .file{font-size:12px}
 .laichart{width:100%;height:auto;display:block}
 .laichart text{font-size:10px;fill:var(--muted,#888)}
 .laichart .gl{stroke:currentColor;opacity:.12}
@@ -211,10 +209,6 @@ details[open] summary{margin-bottom:10px}
 #runMsg:empty{display:none}
 a.primary#simZip{height:34px;line-height:34px;margin-top:10px;background:var(--accent-soft);color:var(--accent);font-size:12.5px}
 a.primary#simZip:hover{outline:1px solid var(--accent)}
-#laiBox{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-#laiBox button,#laiBox .file{height:34px;font-size:12px;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#laiBox .file{display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:6px;cursor:pointer;color:var(--text)}
-#laiBox .file:hover{border-color:var(--muted)}
 #admUse:not(:disabled){background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600}
 .subrow{padding:4px 0}
 /* annex pages (/docs/...) */
@@ -408,3 +402,23 @@ body:not(.doc){overflow:hidden}
 .mkv dt{color:var(--muted);font-size:12px}.mkv dd{margin:0;max-width:900px}
 .mvals code{display:inline-block;margin:0 4px 4px 0;padding:1px 6px;border-radius:4px;background:var(--soft);font-size:11.5px}
 .mcard.flash{box-shadow:0 0 0 2px var(--accent)}
+
+/* LAI tab: actions and the Sentinel-2 progress bar */
+.laiact{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 10px}
+.laiact button,.laiact .file{width:auto;height:34px;padding:0 14px;font-size:13px;white-space:nowrap}
+.laiact .file{display:flex;align-items:center;border:1px solid var(--line);border-radius:6px;cursor:pointer;color:var(--text)}
+.laiact .file:hover{border-color:var(--muted)}
+.laiprog{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0 0 12px;background:var(--soft)}
+.laiprog.hidden{display:none}
+.laiprog-top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
+.laiprog-top b{font-size:18px;color:var(--accent)}
+.laiprog-bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden}
+#laiBar{height:100%;width:0;background:var(--accent);transition:width .4s;border-radius:6px}
+.laiprog.err .laiprog-top b{color:#c0392b}
+.progrow{display:flex;align-items:center;gap:6px}
+.progrow .progress{flex:1}
+.xbtn{width:22px!important;height:22px!important;padding:0!important;border-radius:50%;border:1px solid var(--line);background:transparent;
+  color:var(--muted);font-size:15px;line-height:1;cursor:pointer;flex:0 0 auto}
+.xbtn:hover{color:#c0392b;border-color:#c0392b}
+.xbtn.hidden{display:none}
+.laiprog-top .xbtn{margin-left:auto}

@@ -348,7 +348,7 @@ async function load(fit) {
   const hasSims = !!(st.results && (st.results.simulations || []).length);
   $("#simZip").classList.toggle("hidden", !hasSims);
   if (hasSims) $("#simZip").href = `/api/studies/${S.sid}/zip?what=simulations`;
-  $("#laiBox").classList.toggle("hidden", !hasSims);
+  S.hasSims = hasSims;
   if (st.job?.state === "running") watch();
   render();
 }
@@ -529,22 +529,30 @@ $("#maskCodes").onchange = async e => {
 /* ---------------------------------------------------------------- run */
 $("#run").onclick = async () => {
   try { await api(`/api/studies/${S.sid}/run`, { method: "POST", body: {} }); watch() } catch (e) { toast(e.message) } };
-$("#laiBtn").onclick = async () => {
-  try { await api(`/api/studies/${S.sid}/lai`, { method: "POST" }); S.tab = "lai"; syncTabs(); watch() } catch (e) { toast(e.message) } };
+async function fetchLai() {
+  try { S.job = { kind: "lai", state: "running", fraction: 0, message: "11 Sentinel-2 LAI · starting", t0: Date.now() };
+    await api(`/api/studies/${S.sid}/lai`, { method: "POST" }); S.tab = "lai"; syncTabs(); render(); watch() }
+  catch (e) { S.job = null; toast(e.message); render() } }
 async function uploadDb(e) {
   const fd = new FormData(); [...e.target.files].forEach(f => fd.append("files", f));
   try { const r = await api(`/api/studies/${S.sid}/apsim_db`, { method: "POST", body: fd });
     toast(`Compared on ${r.pairs} date(s).`); S.tab = "lai"; syncTabs(); load() } catch (err) { toast(err.message) }
   e.target.value = "" }
-$("#dbFile").onchange = uploadDb;
+async function cancelJob() {
+  try { await api(`/api/studies/${S.sid}/cancel`, { method: "POST" }); $("#runMsg").textContent = "cancelling…";
+    if (S.job) { S.job.message = "cancelling…"; laiProgress() } } catch (e) { toast(e.message) } }
+$("#cancelJob").onclick = cancelJob;
 function watch() {
-  const btns = ["#run", "#laiBtn", "#maskBtn", "#clusterBtn"].map(q => $(q));
-  clearInterval(S.poll); btns.forEach(b => b.disabled = true);
+  const btns = ["#run", "#maskBtn", "#clusterBtn"].map(q => $(q));
+  clearInterval(S.poll); btns.forEach(b => b.disabled = true); $("#cancelJob").classList.remove("hidden");
   S.poll = setInterval(async () => {
     const j = await api(`/api/studies/${S.sid}/status`);
+    $("#cancelJob").classList.toggle("hidden", j.state !== "running");
     $("#bar").style.width = `${Math.round(100 * (j.fraction || 0))}%`;
     $("#runMsg").textContent = j.state === "error" ? `Error: ${j.error}` : j.message || "";
+    if (j.kind === "lai" || S.job?.kind === "lai") { S.job = Object.assign({ t0: S.job?.t0 || Date.now() }, j, { kind: "lai" }); laiProgress() }
     if (j.state !== "running") { clearInterval(S.poll); btns.forEach(b => b.disabled = false);
+      if (j.state === "cancelled") { $("#bar").style.width = "0"; $("#runMsg").textContent = "Cancelled."; toast("Cancelled."); load() }
       if (j.state === "done") { $("#bar").style.width = "100%"; S.fitCrop = ["mask", "clusters"].includes(j.kind);
         const what = { lai: "Sentinel-2 LAI fetched.", mask: "Crop mask ready.", clusters: "Clusters ready." }[j.kind] || "Soils built.";
         toast((j.warnings || []).length ? `${what} ${j.warnings.length} warning(s): ${j.warnings[0]}` : what); load() } }
@@ -606,12 +614,30 @@ function simPeriod() {
 }
 /* LAI tab header: Fetch Sentinel-2 LAI and Compare APSIM .db, with the period they use */
 function laiActions() {
-  const hasSims = !$("#laiBox").classList.contains("hidden"), [a, b] = simPeriod();
+  const [a, b] = simPeriod(), busy = S.job?.kind === "lai" && S.job.state === "running";
   const per = a || b ? `${a || "simulation start"} → ${b || "simulation end"} (Start / End of step 5)` : "the simulation period of each region";
-  return `<div class="laidl">
-      <button id="laiFetch" class="primary small" ${hasSims ? "" : "disabled title=\"Build soils first\""}>Fetch Sentinel-2 LAI</button>
-      <label class="file small" title="The .db APSIM writes next to the .apsimx after Run">Compare APSIM .db<input id="laiDb" type="file" accept=".db" multiple hidden></label>
-      <span class="hint">Sentinel-2 period: ${esc(per)}</span></div>`;
+  return `<div class="laiact">
+      <button id="laiFetch" class="primary" ${!S.hasSims ? "disabled title=\"Build soils first\"" : busy ? "disabled" : ""}>${busy ? "Fetching Sentinel-2 LAI…" : "Fetch Sentinel-2 LAI"}</button>
+      <label class="file" title="The .db APSIM writes next to the .apsimx after Run">Compare APSIM .db<input id="laiDb" type="file" accept=".db" multiple hidden></label>
+      <span class="hint">Sentinel-2 period: ${esc(per)}</span></div>
+    <div id="laiProg" class="laiprog hidden"><div class="laiprog-top"><b id="laiPct">0 %</b><span id="laiMsg"></span><span id="laiTime" class="hint"></span>
+      <button id="laiCancel" class="xbtn" title="Cancel the Sentinel-2 fetch">×</button></div>
+      <div class="laiprog-bar"><div id="laiBar"></div></div></div>`;
+}
+/* the big progress bar of the LAI tab, fed by watch() */
+function laiProgress() {
+  const j = S.job, box = $("#laiProg"); if (!box || !j || j.kind !== "lai") return;
+  const run = j.state === "running", pct = Math.round(100 * (run ? j.fraction || 0 : j.state === "done" ? 1 : j.fraction || 0));
+  box.classList.toggle("hidden", !run && j.state !== "error");
+  box.classList.toggle("err", j.state === "error");
+  $("#laiBar").style.width = `${pct}%`;
+  $("#laiPct").textContent = j.state === "error" ? "Error" : `${pct} %`;
+  $("#laiMsg").textContent = j.state === "error" ? j.error || "" : (j.message || "").replace(/^11 Sentinel-2 LAI · /, "");
+  const s = Math.round((Date.now() - (j.t0 || Date.now())) / 1000), el = `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, "0")} s`;
+  const left = run && pct >= 3 ? ` · about ${Math.max(1, Math.round(s * (100 - pct) / pct / 60))} min left` : "";
+  $("#laiTime").textContent = run ? `${el} elapsed${left}` : "";
+  const x = $("#laiCancel"); if (x) x.classList.toggle("hidden", !run);
+  const f = $("#laiFetch"); if (f) { f.disabled = run || !S.hasSims; f.textContent = run ? "Fetching Sentinel-2 LAI…" : "Fetch Sentinel-2 LAI" }
 }
 function laiHtml() {
   const r = S.study?.results || {}, O = r.lai_obs || [], Sm = r.lai_sim || [], M = r.lai_metrics || [];
@@ -647,8 +673,10 @@ function laiHtml() {
       <b style="margin-left:8px">CSV</b><button class="ghost small" data-lai="csv">points of both curves</button></div>`;
 }
 function laiBind() {
-  const f = $("#laiFetch"); if (f) f.onclick = () => $("#laiBtn").onclick();
+  const f = $("#laiFetch"); if (f) f.onclick = fetchLai;
+  const x = $("#laiCancel"); if (x) x.onclick = cancelJob;
   const db = $("#laiDb"); if (db) db.onchange = uploadDb;
+  laiProgress();
   const L_ = S.lai; if (!L_ || !$("#laiReg")) return;
   $("#laiReg").onchange = e => { L_.reg = e.target.value; render() };
   $("#laiFrom").onchange = e => { L_.from = e.target.value; render() };

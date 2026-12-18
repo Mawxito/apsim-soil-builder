@@ -16,6 +16,7 @@ from __future__ import annotations
 import gzip
 import json
 import platform
+import re
 import threading
 import time
 from collections import OrderedDict
@@ -861,11 +862,25 @@ class Study:
         frames, warn = [], []
         for i, t in enumerate(targets):
             start, end = self.lai_period(t)
-            prog(f"11 Sentinel-2 LAI · {t['region']} ({start} to {end})", i / len(targets))
+            prog(f"11 Sentinel-2 LAI · {t['region']} (region {i + 1}/{len(targets)}) · {start} to {end}",
+                 i / len(targets))
+            # each region is saved as soon as it is read: a cancelled or interrupted fetch resumes where it stopped
+            cache = out_dir / "regions" / (f"{re.sub(r'[^A-Za-z0-9_-]+', '_', str(t['region']))}_{start}_{end}_"
+                                           f"{s.lai_resolution}m_{s.lai_max_cloud:g}cc_{s.lai_min_valid:g}.csv")
+            if cache.exists():
+                d = pd.read_csv(cache)
+                d["kept"] = d.kept.astype(bool)
+                d.insert(0, "region", t["region"])
+                frames.append(d)
+                continue
             try:
                 d = lai.observed_lai(t["geom"], t["mask"], start, end, s, t["cells"], t.get("soil_grid"),
-                                     lambda f, i=i: prog(f"11 Sentinel-2 LAI · {t['region']}",
-                                                         (i + f) / len(targets)))
+                                     lambda f, m=None, i=i, t=t: prog(
+                                         f"11 Sentinel-2 LAI · {t['region']} (region {i + 1}/{len(targets)})"
+                                         + (f" · {m}" if m else ""), (i + f) / len(targets)),
+                                     stop=getattr(self, "stop", None))
+            except lai.Cancelled:
+                raise
             except Exception as e:  # noqa: BLE001
                 warn.append(f"{t['region']}: Sentinel-2 LAI failed ({e})")
                 continue
@@ -876,6 +891,8 @@ class Study:
                 n_err = int(d.error.notna().sum())
                 first = d.error.dropna().iloc[0][:120]
                 warn.append(f"{t['region']}: {n_err} of {len(d)} dates could not be read ({first})")
+            cache.parent.mkdir(exist_ok=True)
+            d.to_csv(cache, index=False)
             d.insert(0, "region", t["region"])
             frames.append(d)
         if not frames:

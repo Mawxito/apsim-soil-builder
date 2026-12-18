@@ -72,7 +72,7 @@ async function openStudy(id) {
   $("#home").classList.add("hidden"); $("#studyView").classList.remove("hidden");
   studyCrumb(s);
   document.title = `${s.name} · APSIM soil builder`;
-  if (S.sid !== id) { clearInterval(S.poll); ["#run", "#laiBtn", "#maskBtn", "#clusterBtn"].forEach(q => $(q).disabled = false);
+  if (S.sid !== id) { clearInterval(S.poll); ["#run", "#maskBtn", "#clusterBtn"].forEach(q => $(q).disabled = false); S.job = null; $("#cancelJob").classList.add("hidden");
     $("#bar").style.width = "0"; $("#runMsg").textContent = ""; S.soil = null }
   S.sid = id; localStorage.setItem("study", id);
   window.UIsplit?.(); map.invalidateSize();

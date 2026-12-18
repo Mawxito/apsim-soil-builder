@@ -23,7 +23,7 @@ try:  # module level: with "from __future__ import annotations" FastAPI resolves
 except ImportError:  # pragma: no cover  (CLI without the web extras)
     File = Request = UploadFile = None
 
-from . import __version__, methods, parcels, presets, ptf_regions, ptfs, soilgrids
+from . import __version__, lai, methods, parcels, presets, ptf_regions, ptfs, soilgrids
 from .library import Library
 from .pipeline import STEPS, Study, finite, memo_read
 
@@ -453,35 +453,43 @@ def create_app(studies_dir="studies"):
         with _lock:
             if _jobs.get(sid, {}).get("state") == "running":
                 raise HTTPException(409, "already running")
-            _jobs[sid] = dict(state="running", message="starting", fraction=0.0, error=None)
-
-        def prog(m, f):
-            _jobs[sid].update(message=m, fraction=float(f))
+            _jobs[sid] = dict(state="running", message="starting", fraction=0.0, error=None, kind="run")
+        prog = _prog(sid)
 
         def work():
             try:
                 log = st.run(int(body.get("upto", 10)), prog, bool(body.get("force_download")))
                 _jobs[sid].update(state="done", message="done", fraction=1.0, warnings=log.get("warnings", []))
+            except lai.Cancelled:
+                _jobs[sid].update(state="cancelled", message="cancelled")
             except Exception as e:  # noqa: BLE001
                 _jobs[sid].update(state="error", error=str(e), trace=traceback.format_exc()[-2000:])
 
         threading.Thread(target=work, daemon=True).start()
         return _jobs[sid]
 
+    def _prog(sid):
+        """Progress callback of a job; raises lai.Cancelled once the user pressed × (cancel)."""
+        def prog(m, f):
+            if _jobs[sid].get("cancel"):
+                raise lai.Cancelled()
+            _jobs[sid].update(message=m, fraction=float(f))
+        return prog
+
     def _job(sid, kind, first, fn, done_msg):
         with _lock:
             if _jobs.get(sid, {}).get("state") == "running":
                 raise HTTPException(409, "already running")
             _jobs[sid] = dict(state="running", message=first, fraction=0.0, error=None, kind=kind)
-
-        def prog(m, f):
-            _jobs[sid].update(message=m, fraction=float(f))
+        prog = _prog(sid)
 
         def work():
             try:
                 info = fn(prog)
                 _jobs[sid].update(state="done", message=done_msg, fraction=1.0, kind=kind,
                                   warnings=info.get("warnings", []), info=_clean(info))
+            except lai.Cancelled:
+                _jobs[sid].update(state="cancelled", message="cancelled", kind=kind)
             except Exception as e:  # noqa: BLE001
                 _jobs[sid].update(state="error", error=str(e), trace=traceback.format_exc()[-2000:], kind=kind)
 
@@ -617,15 +625,16 @@ def create_app(studies_dir="studies"):
                 raise HTTPException(409, "already running")
             _jobs[sid] = dict(state="running", message="11 Sentinel-2 LAI · searching scenes", fraction=0.0,
                               error=None, kind="lai")
-
-        def prog(m, f):
-            _jobs[sid].update(message=m, fraction=float(f))
+        prog = _prog(sid)
+        st.stop = lambda: bool(_jobs.get(sid, {}).get("cancel"))
 
         def work():
             try:
                 info = st.fetch_lai(prog)
                 _jobs[sid].update(state="done", message="Sentinel-2 LAI done", fraction=1.0,
                                   warnings=info.get("warnings", []), kind="lai")
+            except lai.Cancelled:
+                _jobs[sid].update(state="cancelled", message="Sentinel-2 LAI cancelled", kind="lai")
             except Exception as e:  # noqa: BLE001
                 _jobs[sid].update(state="error", error=str(e), trace=traceback.format_exc()[-2000:], kind="lai")
 
@@ -648,6 +657,15 @@ def create_app(studies_dir="studies"):
             return st.compare_lai(paths)
         except Exception as e:  # noqa: BLE001
             raise HTTPException(400, str(e))
+
+    @app.post("/api/studies/{sid}/cancel")
+    def cancel(sid: str):
+        """× next to the progress bar: the running job stops at its next step (a date, a region, a download)."""
+        j = _jobs.get(sid)
+        if not j or j.get("state") != "running":
+            return j or dict(state="idle")
+        j.update(cancel=True, message="cancelling…")
+        return j
 
     @app.get("/api/studies/{sid}/status")
     def status(sid: str):
