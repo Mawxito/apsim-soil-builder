@@ -295,12 +295,12 @@ class Study:
         out.mkdir(exist_ok=True)
         nodes, rows, reports = {}, [], []
         kept = sel[sel.kept].set_index("soil_id")
-        cols = ["bd", "LL15", "DUL", "SAT", "KS", "clay", "sand", "silt", "oc_pct", "ph", "cfvo", "cec"]
+        cols = ["bd", "LL15", "DUL", "SAT", "KS", "clay", "sand", "silt", "oc_pct", "ph", "cfvo", "cec", "n_gkg"]
         for sid, g in prim.groupby("soil_id", sort=False):
             g = g.sort_values("top_cm").reset_index(drop=True)
             if s.layers_mm:
                 g2 = layers.fit(g, s.layers_mm, [c for c in cols if c in g and g[c].notna().all()])
-                for c in ("cfvo", "ph", "cec"):
+                for c in ("cfvo", "ph", "cec", "n_gkg"):
                     if c not in g2:
                         g2[c] = np.nan
                 g = g2
@@ -664,7 +664,7 @@ class Study:
     def set_defaults(self, values: dict | None = None, reset: bool = False) -> dict:
         s = self.settings
         if reset:
-            presets.apply(s, "none")
+            presets.apply(s, "auto")
             s.soil_cn_ratio = Settings().soil_cn_ratio
         keys = {c["key"] for c in presets.catalogue()}
         for k, v in (values or {}).items():
@@ -676,6 +676,11 @@ class Study:
                     vals = [float(x) for x in (v if isinstance(v, list) else str(v).split(","))]
                     if len(vals) != len(d):
                         raise ValueError(f"{k}: {len(d)} values expected (depths {apsim.EX_MID} cm)")
+                    v = vals
+                elif isinstance(v, list) or (isinstance(v, str) and "," in v):    # a depth profile (SWCON, C:N)
+                    vals = [float(x) for x in (v if isinstance(v, list) else str(v).split(","))]
+                    if len(vals) != len(apsim.EX_MID):
+                        raise ValueError(f"{k}: one number, or {len(apsim.EX_MID)} values at {apsim.EX_MID} cm")
                     v = vals
                 else:
                     v = float(v)
@@ -710,7 +715,7 @@ class Study:
         elif action == "delete":
             presets.delete(pid or s.preset)
             if s.preset == (pid or s.preset):
-                s.preset = "none"
+                s.preset = "auto"
         else:
             raise ValueError(f"unknown preset action '{action}'")
         self.save()

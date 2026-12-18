@@ -304,6 +304,10 @@ The **Defaults** tab lists every value the soil builder does not take from the d
 
 A **preset** is a named set of the model settings: soil defaults, management, PTF, layers and simulations (not the area, the crop mask, the clusters or the Sentinel-2 options). At the top of the Defaults tab: choose a preset and **Apply** (the model settings go back to the defaults, then take the preset's values), **Save as new preset** (the current settings under a new name), **Save** (over the selected preset, when it is yours) and **Delete**. The tab says when the settings no longer match their preset. Built-in presets are read-only; your presets are kept in `presets.json` in the studies folder, so every study there can use them. A preset can also be chosen in step 5 of the sidebar, or with `run STUDY --set preset=<id>`.
 
+**Auto** (the default preset) changes no model setting, but makes the soil constants follow each soil (`soil_params = "auto"`): SWCON by the USDA texture class of each layer (0.25 clay to 0.75 sand); Salb (0.12 to 0.19), CN2Bare (73, 68 for sands) and DiffusConst/DiffusSlope (40/16 clays, 88/35 loams, 250/22 sands) by the top layer's class (APSIM SoilWat guidance); soil C:N by layer = SoilGrids `soc / nitrogen` (kept within 6 to 25; 12 when the nitrogen layer is missing, e.g. a study built before this version). **Fixed** (`soil_params = "fixed"`) gives every soil the same values. A value typed in the Defaults tab always wins over the auto value.
+
+**France wheat, Yuval Sadeh West / South / Center / North / East**: one preset per soil of Yuval Sadeh's file (Brittany, Toulouse area, Beauce, Hauts-de-France, Burgundy). Each one takes his soil constants for that soil, fixed (SWCON by depth, DiffusConst/DiffusSlope, Salb, soil C:N, FInert, FOM, FBiom, plus U/Cona 6 in summer and 2 in winter and CNCov 0, common to his soils), and the management of his plan that gave the best yield at that site: N 150 at sowing + 100 at Z31 + 50 at Z40 everywhere; Cesario, Early window, 300 plants/m² (West, North), Cesario, Early, 180 (Center), Dekan, Late, 180 (East), Dekan, Mid, 180 (South). For a study close to one of his sites.
+
 **France wheat (Yuval Sadeh, NASA Harvest)** keeps the best level of each factor of the France winter-wheat plan made by Yuval Sadeh (NASA Harvest). His whole plan (cultivar × N at sowing × N at Z31 × N at Z40 × sowing window × density, 1 080 simulations) was run in APSIM 2025.11.7927 on his 5 SoilGrids soils (West, South, Center, North, East of France), each with its own NASA POWER weather, over 11 seasons (2014-15 to 2024-25); the best combination gives 8.3 t/ha on average (7.7 to 9.2 t/ha depending on the site):
 
 | Setting | Value | Default without preset |
@@ -316,7 +320,7 @@ A **preset** is a named set of the model settings: soil defaults, management, PT
 | `apsim_defaults.KL`, `layers_mm` | his KL (0.06 down to 0.012 at 165 cm) and his 10 layers (4 × 150, 4 × 200, 2 × 300 mm) | APSIM Wheat example KL, 6 SoilGrids layers |
 | `indicators_report` | daily `Indicators` report: fAPAR, NDVI proxy, transpiration, soil evaporation, potential ET, PAW, root-zone FASW, degree-days | off |
 
-Not taken from his file: one weather file for every region, soils starting at LL15 with no mineral N, the run ending on 30 July.
+It also takes the soil constants common to his 5 soils (U/Cona 6 in summer, 2 in winter; CNCov 0); the others follow each soil (Auto). Not taken from his file: one weather file for every region, soils starting at LL15 with no mineral N, the run ending on 30 July.
 
 **France wheat (French practice, 3 N splits)** follows French winter-wheat practice for any French region: no N at sowing (Nitrates directive), 250 plants/m², and three N splits. The amounts were chosen on the same 5 soils, weathers and seasons (end-of-winter date 15-feb / 1-mar / 15-mar × Z31 80 / 100 / 120 × Z39 40 / 60 × three windows): about 7.0 to 7.2 t/ha on average, close to the French mean yield.
 

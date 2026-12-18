@@ -321,6 +321,8 @@ def wide(prof, plough_mix_soc=True):
     if plough_mix_soc and "soc" in w:
         top = w.top_cm < 30
         th = (w.bottom_cm - w.top_cm).where(top)
-        mean = (w.soc * th).groupby(w.soil_id).transform("sum") / th.groupby(w.soil_id).transform("sum")
-        w.loc[top, "soc"] = mean[top]
+        for p in ("soc", "nitrogen"):              # ploughed layer: carbon and nitrogen mixed alike (soil C:N)
+            if p in w:
+                mean = (w[p] * th).groupby(w.soil_id).transform("sum") / th.groupby(w.soil_id).transform("sum")
+                w.loc[top, p] = mean[top]
     return w.reset_index(drop=True)

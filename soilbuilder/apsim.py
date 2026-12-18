@@ -22,7 +22,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import checks
+from . import checks, soil_params
 
 DATA = Path(__file__).resolve().parent / "data"
 SOIL_TYPE = "Models.Soils.Soil, Models"
@@ -93,13 +93,15 @@ TRACE = {   # parameter -> (source, value rule)   shown in the UI and written ne
     "KL": ("default_agronomic_assumption", "APSIM Wheat example, interpolated by depth (to calibrate)"),
     "XF": ("default_agronomic_assumption", "1.0 in every layer (no root restriction)"),
     "Carbon": ("input_data", "SoilGrids soc / 10 (%), 0-30 cm mixed if plough_mix_soc"),
-    "SoilCNRatio": ("default_agronomic_assumption", "12"),
+    "SoilCNRatio": ("input_data", "soil_params auto: SoilGrids soc / nitrogen by layer (6-25); else 12"),
     "FBiom, FInert, FOM": ("default_agronomic_assumption", "APSIM Wheat example, interpolated by depth"),
     "PH": ("input_data", "SoilGrids phh2o"),
     "Rocks": ("input_data", "SoilGrids cfvo / 100"),
-    "SWCON": ("default_agronomic_assumption", "0.3"),
+    "SWCON": ("default_agronomic_assumption", "soil_params auto: by layer texture class (0.25 clay .. 0.75 sand); else 0.3"),
     "SummerDate / WinterDate": ("default_agronomic_assumption", "1-May / 1-Oct (north), 1-Nov / 1-Apr (south)"),
-    "CN2Bare, Salb, U, Cona": ("default_agronomic_assumption", "APSIM Wheat example values"),
+    "CN2Bare, Salb, DiffusConst/Slope": ("default_agronomic_assumption",
+                                         "soil_params auto: top-layer texture class (APSIM SoilWat guidance); else fixed"),
+    "U, Cona, CNRed, CNCov": ("default_agronomic_assumption", "APSIM Wheat example values"),
     "Initial water": ("default_agronomic_assumption", "full profile (DUL)"),
 }
 
@@ -162,6 +164,11 @@ def build_soil(prim: pd.DataFrame, plan: dict, meta: dict, s, template=None):
                          f"crop weight {meta.get('weight', 1):.3f}. Non-PTF parameters are defaults to calibrate "
                          f"(see traceability.json). soil_builder."))
     crops = [s.crop] + [c for c in s.extra_crops if c != s.crop]
+    ov = getattr(s, "apsim_defaults", None) or {}
+    auto = soil_params.auto(col("sand", 3), col("silt", 3), col("clay", 3), col("oc_pct", 4, 10.0),
+                            col("n_gkg", 4), s.soil_cn_ratio) if getattr(s, "soil_params", "fixed") == "auto" else {}
+    use = lambda k: k in auto and k not in ov          # an auto value, unless set in the Defaults tab
+    prof = lambda k, log=False: soil_params.as_profile(dflt(s, k), mid, EX_MID, log)
     for ch in tpl["Children"]:
         t = ch["$type"].split(",")[0]
         if "Thickness" in ch:
@@ -178,11 +185,14 @@ def build_soil(prim: pd.DataFrame, plan: dict, meta: dict, s, template=None):
                 ch["Children"].append(sc)
         elif t == "Models.WaterModel.WaterBalance":
             ch.update(SummerDate="1-Nov" if south else "1-May", WinterDate="1-Apr" if south else "1-Oct",
-                      SWCON=[dflt(s, "SWCON")] * n,
-                      **{k: dflt(s, k) for k in ("CN2Bare", "CNRed", "CNCov", "Salb", "SummerU", "WinterU",
-                                                 "SummerCona", "WinterCona", "DiffusConst", "DiffusSlope")})
+                      SWCON=auto["SWCON"] if use("SWCON") else [round(x, 3) for x in prof("SWCON")],
+                      **{k: auto[k] if use(k) else dflt(s, k)
+                         for k in ("CN2Bare", "CNRed", "CNCov", "Salb", "SummerU", "WinterU",
+                                   "SummerCona", "WinterCona", "DiffusConst", "DiffusSlope")})
         elif t == "Models.Soils.Organic":
-            ch.update(Carbon=col("oc_pct", 3), SoilCNRatio=[dflt(s, "SoilCNRatio")] * n,
+            cn = auto["SoilCNRatio"] if use("SoilCNRatio") and auto.get("cn_from_soilgrids") \
+                else [round(x, 1) for x in prof("SoilCNRatio")]
+            ch.update(Carbon=col("oc_pct", 3), SoilCNRatio=cn,
                       FOMCNRatio=dflt(s, "FOMCNRatio"),
                       FBiom=[round(x, 3) for x in _interp(mid, EX_MID, dflt(s, "FBiom"))],
                       FInert=[round(x, 3) for x in _interp(mid, EX_MID, dflt(s, "FInert"))],

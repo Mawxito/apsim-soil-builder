@@ -142,6 +142,20 @@ ENTRIES: list[dict] = [
          reliability="These parameters are assumptions to calibrate, flagged in the APSIM inputs tab. Every check of "
                      "APSIM's Soil.Check is run (Checks tab); a soil with an error is not exported.",
          settings=["layers_mm", "soil_cn_ratio", "crop_ll"]),
+    dict(id="soil_params", group="APSIM soil", title="Soil constants that follow each soil (preset Auto)",
+         used="With soil_params = auto (the default, preset “Auto”): SWCON by the USDA texture class of each layer "
+              "(0.25 clay to 0.75 sand); Salb (0.12-0.19), CN2Bare (73, 68 for sands) and DiffusConst/DiffusSlope "
+              "(40/16 clays, 88/35 loams, 250/22 sands) by the top layer's class; soil C:N by layer = SoilGrids "
+              "soc / nitrogen (kept within 6-25; 12 when the nitrogen layer is missing). With soil_params = fixed "
+              "(preset “Fixed”) every soil gets the same values. A value typed in the Defaults tab always wins.",
+         why="Yuval Sadeh's France soils (NASA Harvest) change SWCON, Diffus, Salb and C:N from soil to soil; the "
+             "soil builder makes every soil it builds do the same, from its own SoilGrids data. His exact values for "
+             "his 5 soils are kept in the presets “France wheat, Yuval Sadeh West / South / Center / North / East”.",
+         source=[("APSIM SoilWat documentation", "https://www.apsim.info"),
+                 ("SoilGrids 2.0 (nitrogen, soc)", "https://www.isric.org/explore/soilgrids")],
+         reliability="Class values are APSIM rules of thumb, not measurements; SoilGrids nitrogen is uncertain, so "
+                     "the C:N is too. Calibrate drainage (SWCON) where drainage data exist.",
+         settings=["soil_params", "soil_cn_ratio", "preset"]),
 
     # ------------------------------------------------------------------ weather
     dict(id="weather", group="Weather", title="Weather: NASA POWER",

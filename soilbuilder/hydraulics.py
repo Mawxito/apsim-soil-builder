@@ -91,7 +91,8 @@ def compute(wide: pd.DataFrame, place_by_region: dict, s: Settings):
                              top_cm=w.top_cm[i], bottom_cm=w.bottom_cm[i], ptf=primary,
                              clay=w.clay[i], sand=w.sand[i], silt=w.silt[i], oc_pct=w.soc[i] / 10, bd=w.bdod[i],
                              ph=w.phh2o[i] if "phh2o" in w else np.nan, cfvo=w.cfvo[i] if "cfvo" in w else np.nan,
-                             cec=w.cec[i] if "cec" in w else np.nan, **{k: float(v[k][i]) for k in OUT}, **spread))
+                             cec=w.cec[i] if "cec" in w else np.nan,
+                             n_gkg=w.nitrogen[i] if "nitrogen" in w else np.nan, **{k: float(v[k][i]) for k in OUT}, **spread))
         d = pl.to_dict()
         d.update(primary_used=primary, difficult=diff.label, difficult_reasons=diff.reasons, flags=sorted(set(flags)),
                  country=place.country if place else None, iso3=place.iso3 if place else None,
