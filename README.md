@@ -6,6 +6,13 @@ Supervisors (NASA Harvest): **Rohan Sawahn** (GeoAI, pipeline engineering and op
 
 ## What to expect
 
+### Video: the app in 2 minutes
+
+From the place and crop to the APSIM simulations, the yield and the LAI (French captions). Click the image to
+play it on GitHub, or download [`docs/video/apsim_soil_builder_demo.mp4`](docs/video/apsim_soil_builder_demo.mp4).
+
+[![APSIM Soil Builder, the app in 2 minutes](docs/video/demo_poster.jpg)](docs/video/apsim_soil_builder_demo.mp4)
+
 ### Home screen
 
 The app opens on your studies, like a file manager: folders and sub-folders (here *Wheat · France* /
