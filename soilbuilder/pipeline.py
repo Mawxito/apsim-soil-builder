@@ -295,12 +295,12 @@ class Study:
         out.mkdir(exist_ok=True)
         nodes, rows, reports = {}, [], []
         kept = sel[sel.kept].set_index("soil_id")
-        cols = ["bd", "LL15", "DUL", "SAT", "KS", "clay", "sand", "silt", "oc_pct", "ph", "cfvo", "cec"]
+        cols = ["bd", "LL15", "DUL", "SAT", "KS", "clay", "sand", "silt", "oc_pct", "ph", "cfvo", "cec", "n_gkg"]
         for sid, g in prim.groupby("soil_id", sort=False):
             g = g.sort_values("top_cm").reset_index(drop=True)
             if s.layers_mm:
                 g2 = layers.fit(g, s.layers_mm, [c for c in cols if c in g and g[c].notna().all()])
-                for c in ("cfvo", "ph", "cec"):
+                for c in ("cfvo", "ph", "cec", "n_gkg"):
                     if c not in g2:
                         g2[c] = np.nan
                 g = g2
@@ -664,7 +664,7 @@ class Study:
     def set_defaults(self, values: dict | None = None, reset: bool = False) -> dict:
         s = self.settings
         if reset:
-            presets.apply(s, "none")
+            presets.apply(s, "auto")
             s.soil_cn_ratio = Settings().soil_cn_ratio
         keys = {c["key"] for c in presets.catalogue()}
         for k, v in (values or {}).items():
@@ -676,6 +676,11 @@ class Study:
                     vals = [float(x) for x in (v if isinstance(v, list) else str(v).split(","))]
                     if len(vals) != len(d):
                         raise ValueError(f"{k}: {len(d)} values expected (depths {apsim.EX_MID} cm)")
+                    v = vals
+                elif isinstance(v, list) or (isinstance(v, str) and "," in v):    # a depth profile (SWCON, C:N)
+                    vals = [float(x) for x in (v if isinstance(v, list) else str(v).split(","))]
+                    if len(vals) != len(apsim.EX_MID):
+                        raise ValueError(f"{k}: one number, or {len(apsim.EX_MID)} values at {apsim.EX_MID} cm")
                     v = vals
                 else:
                     v = float(v)
@@ -710,7 +715,7 @@ class Study:
         elif action == "delete":
             presets.delete(pid or s.preset)
             if s.preset == (pid or s.preset):
-                s.preset = "none"
+                s.preset = "auto"
         else:
             raise ValueError(f"unknown preset action '{action}'")
         self.save()
@@ -837,6 +842,15 @@ class Study:
                             start=g.start.iloc[0], end=g.end.iloc[0]))
         return out
 
+    def lai_period(self, t: dict | None = None) -> tuple[str, str]:
+        """Period of the Sentinel-2 LAI: lai_start / lai_end when set, else the Start / End of the simulation
+        (step 5, sim_start / sim_end) when set, else the simulation period written at Build soils."""
+        s = self.settings
+        pick = lambda own, sim, built: str(own if own not in ("auto", "", None) else
+                                           sim if sim not in ("auto", "", None) else built)[:10]
+        return (pick(s.lai_start, s.sim_start, (t or {}).get("start", "")),
+                pick(s.lai_end, s.sim_end, (t or {}).get("end", "")))
+
     def fetch_lai(self, progress: Progress | None = None, regions: list[str] | None = None) -> dict:
         """Sentinel-2 LAI over the crop pixels of every simulated region, over its simulation period."""
         prog = progress or (lambda m, f: None)
@@ -846,8 +860,7 @@ class Study:
         targets = [t for t in self.lai_targets() if not regions or t["region"] in regions]
         frames, warn = [], []
         for i, t in enumerate(targets):
-            start = t["start"] if s.lai_start == "auto" else s.lai_start
-            end = t["end"] if s.lai_end == "auto" else s.lai_end
+            start, end = self.lai_period(t)
             prog(f"11 Sentinel-2 LAI · {t['region']} ({start} to {end})", i / len(targets))
             try:
                 d = lai.observed_lai(t["geom"], t["mask"], start, end, s, t["cells"], t.get("soil_grid"),

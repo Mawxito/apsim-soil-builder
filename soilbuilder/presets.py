@@ -9,6 +9,21 @@ the soil clusters and the Sentinel-2 options are not part of a preset. Every val
 Built-in presets are read-only. User presets (Defaults tab: "Save as new", "Save", "Delete") are kept in
 presets.json next to the studies (USER_PATH), so every study of that folder can use them.
 
+auto (the default)
+    No model setting changed; the soil constants that depend on the soil (SWCON, Salb, CN2Bare, DiffusConst /
+    DiffusSlope, soil C:N) are computed for each soil from its SoilGrids texture, carbon and nitrogen
+    (soil_params = "auto", see soil_params.py).
+
+none ("Fixed")
+    soil_params = "fixed": one value of each soil constant for every soil (apsim.DEFAULTS, Defaults tab).
+
+france_wheat_yuval_west / _south / _center / _north / _east
+    One preset per soil of Yuval Sadeh's file (West = Brittany, South = Toulouse area, Center = Beauce,
+    North = Hauts-de-France, East = Burgundy): his soil constants for that soil, fixed (SWCON by depth,
+    DiffusConst / DiffusSlope, Salb, soil C:N, FInert, FOM, FBiom, and the U / Cona 6 / 2, CNCov 0 common to his
+    soils), with the management of his plan that gave the best yield at that site (N 150 / 100 / 50 everywhere;
+    cultivar, sowing window and density per site). For a study near one of his 5 sites.
+
 france_wheat_yuval
     From the France winter-wheat APSIM file made by Yuval Sadeh (NASA Harvest), France_Wheat_21_8_26.apsimx,
     sent by Rohan Sawahn in Dec. 2026. His file is a factorial plan (cultivar Dekan / Cesario / Accroc, N at
@@ -29,7 +44,9 @@ france_wheat_yuval
         the rule found in all of Yuval Sadeh's soils (exact to 0.01), with his KL profile (0.06 down to 0.003
         at 2 m) and his 10 layers (4 x 150, 4 x 200, 2 x 300 mm = 0-2 m);
       * a daily 'Indicators' report: fAPAR, NDVI proxy (soil dry/wet + LAI), ET, soil evaporation, potential
-        ET, PAW, root-zone FASW and growing degree-days, to compare with Sentinel-2.
+        ET, PAW, root-zone FASW and growing degree-days, to compare with Sentinel-2;
+      * the soil constants common to his 5 soils (U / Cona 6 summer, 2 winter; CNCov 0); the others follow each
+        soil (soil_params "auto").
     Not taken: his single weather file for every region, soils starting at LL15 with no mineral N, and the end
     of the run on 30 July (the builder keeps one NASA POWER .met per region, a full profile, the whole period).
 
@@ -63,14 +80,46 @@ _YUVAL_KL = [0.06, 0.06, 0.058, 0.046, 0.034, 0.022, 0.012]
 _YUVAL_LAYERS = [[0, 150], [150, 300], [300, 450], [450, 600], [600, 800], [800, 1000], [1000, 1200],
                  [1200, 1400], [1400, 1700], [1700, 2000]]
 
+# Yuval Sadeh's soil constants of his 5 SoilGrids soils (France_Wheat_21_8_26.apsimx), read at apsim.EX_MID
+# (7.5..165 cm) from his 10 layers; U / Cona, CNCov and FBiom are the same for his 5 soils.
+_YUVAL_COMMON = dict(SummerU=6.0, SummerCona=6.0, WinterU=2.0, WinterCona=2.0, CNCov=0.0)
+_YUVAL_SOIL = {
+    "West": {"SWCON": [0.368, 0.389, 0.403, 0.357, 0.351, 0.342, 0.301], "DiffusConst": 39.84, "DiffusSlope": 22.46, "Salb": 0.14, "SoilCNRatio": 16.0, "FInert": [0.287, 0.43, 0.718, 0.986, 0.99, 0.99, 0.99], "FOM": [24.3, 19.4, 13.8, 8.5, 5.4, 3.4, 2.0], "FBiom": [0.04, 0.031, 0.012, 0.01, 0.01, 0.01, 0.01]},
+    "South": {"SWCON": [0.3, 0.313, 0.309, 0.263, 0.264, 0.244, 0.188], "DiffusConst": 48.63, "DiffusSlope": 33.04, "Salb": 0.12, "SoilCNRatio": 8.6, "FInert": [0.254, 0.411, 0.762, 0.99, 0.99, 0.99, 0.99], "FOM": [36.4, 29.1, 20.7, 12.7, 8.1, 5.1, 3.1], "FBiom": [0.04, 0.031, 0.012, 0.01, 0.01, 0.01, 0.01]},
+    "Center": {"SWCON": [0.277, 0.288, 0.292, 0.262, 0.276, 0.263, 0.212], "DiffusConst": 27.0, "DiffusSlope": 25.83, "Salb": 0.12, "SoilCNRatio": 8.0, "FInert": [0.26, 0.432, 0.765, 0.99, 0.99, 0.99, 0.99], "FOM": [12.1, 9.7, 6.9, 4.2, 2.7, 1.7, 1.0], "FBiom": [0.04, 0.031, 0.012, 0.01, 0.01, 0.01, 0.01]},
+    "North": {"SWCON": [0.358, 0.361, 0.359, 0.329, 0.336, 0.324, 0.284], "DiffusConst": 16.98, "DiffusSlope": 20.05, "Salb": 0.14, "SoilCNRatio": 8.0, "FInert": [0.166, 0.317, 0.674, 0.99, 0.99, 0.99, 0.99], "FOM": [12.1, 9.7, 6.9, 4.2, 2.7, 1.7, 1.0], "FBiom": [0.04, 0.031, 0.012, 0.01, 0.01, 0.01, 0.01]},
+    "East": {"SWCON": [0.394, 0.424, 0.43, 0.376, 0.367, 0.357, 0.308], "DiffusConst": 60.92, "DiffusSlope": 28.7, "Salb": 0.13, "SoilCNRatio": 8.3, "FInert": [0.216, 0.422, 0.822, 0.99, 0.99, 0.99, 0.99], "FOM": [24.3, 19.4, 13.8, 8.5, 5.4, 3.4, 2.0], "FBiom": [0.04, 0.031, 0.012, 0.01, 0.01, 0.01, 0.01]},
+}
+# best management of his plan at each site (2014-15..2024-25 NASA POWER weather; N 150/100/50 everywhere)
+_YUVAL_BEST = {
+    "West": ("Cesario", "Early", 300.0, "Ouest, Brittany 48.1 N 3.4 W"),
+    "North": ("Cesario", "Early", 300.0, "Nord, Hauts-de-France 50.1 N 2.9 E"),
+    "Center": ("Cesario", "Early", 180.0, "Centre, Beauce 48.1 N 1.9 E"),
+    "East": ("Dekan", "Late", 180.0, "Est, Burgundy 46.6 N 5.1 E"),
+    "South": ("Dekan", "Mid", 180.0, "Sud, Toulouse area 43.6 N 1.9 E"),
+}
+_WINDOWS = {"Early": ["1-oct", "25-oct"], "Mid": ["20-oct", "15-nov"], "Late": ["10-nov", "1-dec"]}
+
+
+def _yuval_zone(zone: str) -> dict:
+    cv, win, pop, where = _YUVAL_BEST[zone]
+    return dict(label=f"France wheat, Yuval Sadeh {zone} ({where.split(',')[0]})",
+                values=dict(cultivar=cv, population=pop, n_at_sowing=150.0, n_z31=100.0, n_z40=50.0,
+                            sowing_dates={win: _WINDOWS[win]}, soil_params="fixed",
+                            crop_ll="depth", indicators_report=True, layers_mm=_YUVAL_LAYERS),
+                defaults=dict(KL=_YUVAL_KL, **_YUVAL_COMMON, **_YUVAL_SOIL[zone]))
+
+
 BUILTIN = {
-    "none": dict(label="None (soil builder defaults)", values={}, defaults={}),
+    "auto": dict(label="Auto (soil values follow each soil)", values={}, defaults={}),
+    "none": dict(label="Fixed (same soil values for every soil)", values=dict(soil_params="fixed"), defaults={}),
     "france_wheat_yuval": dict(
         label="France wheat (Yuval Sadeh, NASA Harvest)",
         values=dict(cultivar="Dekan", population=300.0, n_at_sowing=150.0, n_z31=100.0, n_z40=50.0,
                     sowing_dates={"Early": ["1-oct", "25-oct"]},
                     crop_ll="depth", indicators_report=True, layers_mm=_YUVAL_LAYERS),
-        defaults=dict(KL=_YUVAL_KL)),
+        defaults=dict(KL=_YUVAL_KL, **_YUVAL_COMMON)),
+    **{f"france_wheat_yuval_{z.lower()}": _yuval_zone(z) for z in ("West", "South", "Center", "North", "East")},
     "france_wheat": dict(
         label="France wheat (French practice, 3 N splits)",
         values=dict(cultivar="Dekan", n_at_sowing=0.0, n_tillering=50.0, n_z31=120.0, n_z39=60.0,

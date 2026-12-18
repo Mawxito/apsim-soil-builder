@@ -23,7 +23,7 @@ UNIT = {"clay": "%", "sand": "%", "silt": "%", "soc": "g/kg", "bdod": "g/cm3", "
         "phh2o": "pH", "cec": "cmol(+)/kg", "nitrogen": "g/kg", "wv0010": "m3/m3", "wv0033": "m3/m3",
         "wv1500": "m3/m3"}
 CORE_PROPS = ["clay", "sand", "silt", "soc", "bdod"]          # required by every PTF
-EXTRA_PROPS = ["cfvo", "phh2o", "cec"]                        # rocks, pH, difficult-soil detection
+EXTRA_PROPS = ["cfvo", "phh2o", "cec", "nitrogen"]            # rocks, pH, difficult soils, soil C:N
 WV_PROPS = ["wv0010", "wv0033", "wv1500"]                     # SoilGrids water-retention product
 
 
@@ -117,10 +117,13 @@ class Settings:
                                             # (one APSIM Experiment per soil, manager SowingRule); {} = one window
     crop_ll: str = "ll15"                   # crop lower limit: "ll15" (= LL15) or "depth" (rises with depth)
     indicators_report: bool = False         # daily 'Indicators' report (fAPAR, NDVI proxy, ET, PAW, GDD)
-    preset: str = "none"                    # id of the preset last applied or saved (see presets.py)
+    preset: str = "auto"                    # id of the preset last applied or saved (see presets.py)
     dominant_only: bool = False             # one simulation per region (dominant soil) instead of one per soil
     apsim_version_note: str = "APSIM NG 2025.11.7927 (vercye_ops validated version)"
-    soil_cn_ratio: float = 12.0
+    soil_cn_ratio: float = 12.0             # soil C:N when soil_params = "fixed" or SoilGrids nitrogen is missing
+    soil_params: str = "auto"               # "auto": SWCON, Salb, CN2Bare, Diffus, soil C:N follow each soil
+                                            # (texture class, SoilGrids soc/nitrogen; soil_params.py);
+                                            # "fixed": the same default for every soil (Defaults tab)
     apsim_defaults: dict = field(default_factory=dict)   # overrides of apsim.DEFAULTS (tab "Defaults")
 
     def update(self, values: dict[str, Any]) -> "Settings":
