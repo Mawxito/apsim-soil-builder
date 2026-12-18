@@ -531,11 +531,12 @@ $("#run").onclick = async () => {
   try { await api(`/api/studies/${S.sid}/run`, { method: "POST", body: {} }); watch() } catch (e) { toast(e.message) } };
 $("#laiBtn").onclick = async () => {
   try { await api(`/api/studies/${S.sid}/lai`, { method: "POST" }); S.tab = "lai"; syncTabs(); watch() } catch (e) { toast(e.message) } };
-$("#dbFile").onchange = async e => {
+async function uploadDb(e) {
   const fd = new FormData(); [...e.target.files].forEach(f => fd.append("files", f));
   try { const r = await api(`/api/studies/${S.sid}/apsim_db`, { method: "POST", body: fd });
     toast(`Compared on ${r.pairs} date(s).`); S.tab = "lai"; syncTabs(); load() } catch (err) { toast(err.message) }
-  e.target.value = "" };
+  e.target.value = "" }
+$("#dbFile").onchange = uploadDb;
 function watch() {
   const btns = ["#run", "#laiBtn", "#maskBtn", "#clusterBtn"].map(q => $(q));
   clearInterval(S.poll); btns.forEach(b => b.disabled = true);
@@ -598,14 +599,30 @@ function soilsHtml() {
   ${crop ? `<h2 style="margin-top:18px">Crop area check</h2><table><thead><tr><th>Region</th><th class="num">ha (mask)</th><th class="num">ha (soil grid)</th><th class="num">Δ</th><th>Source</th><th>Mask</th></tr></thead><tbody>${crop}</tbody></table>` : ""}`;
 }
 
+/* the Start / End of step 5 (sim_start / sim_end), "" when auto */
+function simPeriod() {
+  const s = S.study?.settings || {}, d = v => v && v !== "auto" ? String(v).slice(0, 10) : "";
+  return [d(s.lai_start) || d(s.sim_start), d(s.lai_end) || d(s.sim_end)];
+}
+/* LAI tab header: Fetch Sentinel-2 LAI and Compare APSIM .db, with the period they use */
+function laiActions() {
+  const hasSims = !$("#laiBox").classList.contains("hidden"), [a, b] = simPeriod();
+  const per = a || b ? `${a || "simulation start"} → ${b || "simulation end"} (Start / End of step 5)` : "the simulation period of each region";
+  return `<div class="laidl">
+      <button id="laiFetch" class="primary small" ${hasSims ? "" : "disabled title=\"Build soils first\""}>Fetch Sentinel-2 LAI</button>
+      <label class="file small" title="The .db APSIM writes next to the .apsimx after Run">Compare APSIM .db<input id="laiDb" type="file" accept=".db" multiple hidden></label>
+      <span class="hint">Sentinel-2 period: ${esc(per)}</span></div>`;
+}
 function laiHtml() {
   const r = S.study?.results || {}, O = r.lai_obs || [], Sm = r.lai_sim || [], M = r.lai_metrics || [];
-  if (!O.length && !Sm.length) return `<p class="empty">No LAI yet. After <b>Build soils</b>, click <b>Fetch Sentinel-2 LAI</b>: it reads every
-    Sentinel-2 scene of the simulation period over the crop pixels of each region (or cluster). Then run the .apsimx in APSIM and
-    load its <b>.db</b> with <b>Compare with APSIM output</b>: both curves are then drawn here.</p>`;
+  if (!O.length && !Sm.length) return laiActions() + `<p class="empty">No LAI yet. After <b>Build soils</b>, click <b>Fetch Sentinel-2 LAI</b>: it reads every
+    Sentinel-2 scene between the Start and End of step 5 (or of the simulation period) over the crop pixels of each region (or cluster).
+    Then run the .apsimx in APSIM and load its <b>.db</b> with <b>Compare APSIM .db</b>: both curves are then drawn here.</p>`;
   const regs = [...new Set([...O.map(o => o.region), ...Sm.map(o => o.region)])];
   const dates = [...O.map(o => o.date), ...Sm.map(o => o.date)].sort();
-  const L_ = S.lai = Object.assign({ reg: regs[0], from: dates[0], to: dates[dates.length - 1], mode: "overlay" }, S.lai || {});
+  const [pa, pb] = simPeriod(), key = `${S.sid}|${pa}|${pb}`;
+  if (S.lai && S.lai.key !== key) S.lai = null;       // Start / End changed: the chart follows them again
+  const L_ = S.lai = Object.assign({ key, reg: regs[0], from: pa || dates[0], to: pb || dates[dates.length - 1], mode: "overlay" }, S.lai || {});
   if (!regs.includes(L_.reg)) L_.reg = regs[0];
   const inP = x => x.region === L_.reg && x.date >= L_.from && x.date <= L_.to;
   const o = O.filter(inP), sm = Sm.filter(inP), m = M.find(x => x.region === L_.reg);
@@ -614,7 +631,7 @@ function laiHtml() {
   const charts = L_.mode === "side"
     ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><b>Sentinel-2</b>${laiSvg(o, [])}</div><div><b>APSIM</b>${laiSvg([], sm)}</div></div>`
     : laiSvg(o, sm);
-  return `<div class="laidl">
+  return laiActions() + `<div class="laidl">
       <select id="laiReg">${regs.map(x => `<option ${x === L_.reg ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>
       <input id="laiFrom" type="date" value="${L_.from}"> → <input id="laiTo" type="date" value="${L_.to}">
       <select id="laiMode"><option value="overlay" ${L_.mode === "overlay" ? "selected" : ""}>overlaid</option><option value="side" ${L_.mode === "side" ? "selected" : ""}>side by side</option></select>
@@ -630,6 +647,8 @@ function laiHtml() {
       <b style="margin-left:8px">CSV</b><button class="ghost small" data-lai="csv">points of both curves</button></div>`;
 }
 function laiBind() {
+  const f = $("#laiFetch"); if (f) f.onclick = () => $("#laiBtn").onclick();
+  const db = $("#laiDb"); if (db) db.onchange = uploadDb;
   const L_ = S.lai; if (!L_ || !$("#laiReg")) return;
   $("#laiReg").onchange = e => { L_.reg = e.target.value; render() };
   $("#laiFrom").onchange = e => { L_.from = e.target.value; render() };

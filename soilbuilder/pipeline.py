@@ -842,6 +842,15 @@ class Study:
                             start=g.start.iloc[0], end=g.end.iloc[0]))
         return out
 
+    def lai_period(self, t: dict | None = None) -> tuple[str, str]:
+        """Period of the Sentinel-2 LAI: lai_start / lai_end when set, else the Start / End of the simulation
+        (step 5, sim_start / sim_end) when set, else the simulation period written at Build soils."""
+        s = self.settings
+        pick = lambda own, sim, built: str(own if own not in ("auto", "", None) else
+                                           sim if sim not in ("auto", "", None) else built)[:10]
+        return (pick(s.lai_start, s.sim_start, (t or {}).get("start", "")),
+                pick(s.lai_end, s.sim_end, (t or {}).get("end", "")))
+
     def fetch_lai(self, progress: Progress | None = None, regions: list[str] | None = None) -> dict:
         """Sentinel-2 LAI over the crop pixels of every simulated region, over its simulation period."""
         prog = progress or (lambda m, f: None)
@@ -851,8 +860,7 @@ class Study:
         targets = [t for t in self.lai_targets() if not regions or t["region"] in regions]
         frames, warn = [], []
         for i, t in enumerate(targets):
-            start = t["start"] if s.lai_start == "auto" else s.lai_start
-            end = t["end"] if s.lai_end == "auto" else s.lai_end
+            start, end = self.lai_period(t)
             prog(f"11 Sentinel-2 LAI · {t['region']} ({start} to {end})", i / len(targets))
             try:
                 d = lai.observed_lai(t["geom"], t["mask"], start, end, s, t["cells"], t.get("soil_grid"),

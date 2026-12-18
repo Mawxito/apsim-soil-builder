@@ -344,7 +344,7 @@ With `subregions = "clusters"`, the 250 m soil pixels under the crop are grouped
 
 ## Observed LAI from Sentinel-2 (step 11)
 
-**Fetch Sentinel-2 LAI** (box under Build soils, or `python -m soilbuilder lai STUDY`) gets the real LAI curve of every simulated region or cluster, at the same place and over the same period as its simulation, so that it can be compared with the simulated LAI. The method is the one of vercye_ops (LAI, STAC option B):
+**Fetch Sentinel-2 LAI** (in the LAI tab or the box under Build soils, or `python -m soilbuilder lai STUDY`) gets the real LAI curve of every simulated region or cluster, at the same place, between the Start and End of step 5 (`sim_start` / `sim_end`; `lai_start` / `lai_end` win when set; the simulation period when all are auto). The LAI chart opens on that period too, so that it can be compared with the simulated LAI. The method is the one of vercye_ops (LAI, STAC option B):
 
 1. Sentinel-2 L2A scenes are searched on the Microsoft Planetary Computer STAC (`sentinel-2-l2a`) over the region, from the simulation's start to its end (`legend.csv`), with scene cloud cover ≤ `lai_max_cloud` (60 %). Reading is anonymous, signed with a Planetary Computer SAS token.
 2. A 20 m UTM grid covers the region. The crop mask of the region is redrawn on it: the region's own mask, the study mask or the RPG parcels, or WorldCover cropland, as in step 03. Only pixels inside the region polygon are kept. For a soil cluster, only pixels on that cluster's 250 m soil cells are kept. For a point, a 50 m buffer is used. The LAI therefore comes from the same fields as the soils.
