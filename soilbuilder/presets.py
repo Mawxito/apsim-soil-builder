@@ -11,21 +11,41 @@ presets.json next to the studies (USER_PATH), so every study of that folder can 
 
 france_wheat_yuval
     From the France winter-wheat APSIM file made by Yuval Sadeh (NASA Harvest), France_Wheat_21_8_26.apsimx,
-    sent by Rohan Sawahn in Dec. 2026. Only the parts that improve on the soil builder's defaults are kept:
-      * cultivar Dekan (APSIM Wheat cultivar from European trials; Accroc is the alternative, Cesario has the
-        same parameters as Accroc in APSIM's Wheat.json);
-      * N split by Zadok stage: 50 kg N/ha at sowing, 100 at Z31 (1st node), 50 at Z40 (booting), the middle
-        levels of Yuval Sadeh's factorial, instead of 160 kg N/ha at sowing;
-      * a SowingDate factor (Early / Mid / Late) on a manager named SowingRule, the structure vercye reads;
-        sown on the window's first day (fixed date, as the builder's default rule);
+    sent by Rohan Sawahn in Dec. 2026. His file is a factorial plan (cultivar Dekan / Cesario / Accroc, N at
+    sowing 50 / 100 / 150, at Z31 0 / 50 / 100, at Z40 0 / 50, sowing Early / Mid / Late, 180 / 300 plants/m2,
+    5 SoilGrids soils West / South / Center / North / East). The preset keeps, for each factor, the level of
+    his plan with the best yield over France: the whole plan (1 080 simulations) was run in APSIM 2025.11.7927
+    on his 5 soils, each with its NASA POWER weather, 11 seasons 2014-15 to 2024-25 (best combination:
+    8.3 t/ha mean, 7.7-9.2 t/ha by site):
+      * cultivar Dekan (as good as Cesario on average, 8.28 vs 8.33 t/ha, but steadier: 10 % of the seasons
+        below 6.4 t/ha vs 6.0; Accroc has the same parameters as Cesario in APSIM's Wheat.json);
+      * N 150 kg N/ha at sowing, 100 at Z31 (1st node), 50 at Z40 (booting): the highest level of each, since
+        yield still rose with every extra kg in his plan (50 + 100 + 50 gave 6.1 t/ha). 150 kg at sowing is not
+        French practice (Nitrates directive, winter leaching): see the "france_wheat" preset;
+      * Early sowing window only (1-oct .. 25-oct; Early > Mid > Late by 0.1-0.2 t/ha), still as a SowingDate
+        factor on a manager named SowingRule, the structure vercye reads; sown on the window's first day;
+      * 300 plants/m2 (vs 180: same yield, 8.28 vs 8.25 t/ha with Dekan, a little steadier);
       * wheat lower limit rising with depth: crop LL = LL15 + max(0, (mid-depth cm - 40) / 150) x (DUL - LL15),
         the rule found in all of Yuval Sadeh's soils (exact to 0.01), with his KL profile (0.06 down to 0.003
         at 2 m) and his 10 layers (4 x 150, 4 x 200, 2 x 300 mm = 0-2 m);
       * a daily 'Indicators' report: fAPAR, NDVI proxy (soil dry/wet + LAI), ET, soil evaporation, potential
         ET, PAW, root-zone FASW and growing degree-days, to compare with Sentinel-2.
-    Not taken: his single weather file for every region, 120 plants/m2, soils starting at LL15 with no mineral
-    N, and the end of the run on 30 July (the builder keeps one NASA POWER .met per region, 250 plants/m2,
-    a full profile, and the whole weather period).
+    Not taken: his single weather file for every region, soils starting at LL15 with no mineral N, and the end
+    of the run on 30 July (the builder keeps one NASA POWER .met per region, a full profile, the whole period).
+
+france_wheat
+    French winter-wheat practice, for any French region, not limited to Yuval Sadeh's plan: no N at sowing
+    (Nitrates directive), three splits (end of winter / tillering, Z31 1st node, Z39 flag leaf), 250 plants/m2,
+    sowing from early October to early November. The amounts were chosen by running 50 kg N/ha on 15-feb /
+    1-mar / 15-mar x 80 / 100 / 120 at Z31 x 40 / 60 at Z39 x three windows on the same 5 soils and weathers:
+      * 50 kg N/ha on 15 February: the end-of-winter split, given by date because APSIM Wheat has no Zadok 2x
+        stages (a Zadok 25 trigger fires together with Z31). 15-feb gave the steadiest yields (10 % of seasons
+        below 5.4 t/ha vs 5.0 on 1-mar, 4.6 on 15-mar);
+      * 120 at Z31 and 60 at Z39, the best levels tested (total 230 kg N/ha): 7.0-7.2 t/ha mean, close to the
+        French average (about 7 t/ha), and still a little N-responsive;
+      * SowingDate factor Early 5-oct, Mid 20-oct, Late 5-nov (French sowing period, Late gave the best mean);
+      * cultivar Dekan, the same soil options as Yuval Sadeh's preset (crop LL rising with depth, his KL and
+        layers, Indicators report).
 """
 from __future__ import annotations
 
@@ -34,6 +54,8 @@ import re
 from dataclasses import fields
 from pathlib import Path
 
+# A preset holds only values that differ from settings.Settings (capture() drops the others), e.g. france_wheat keeps
+# the default 250 plants/m2 and tillering_date 15-feb.
 # depth profiles of apsim.DEFAULTS are given at apsim.EX_MID (7.5, 22.5, 45, 75, 105, 135, 165 cm):
 # Yuval Sadeh's KL (0.06, 0.06, 0.06, 0.055, 0.048, 0.04, 0.032, 0.024, 0.014, 0.003 at 7.5..185 cm),
 # read at those depths
@@ -45,9 +67,15 @@ BUILTIN = {
     "none": dict(label="None (soil builder defaults)", values={}, defaults={}),
     "france_wheat_yuval": dict(
         label="France wheat (Yuval Sadeh, NASA Harvest)",
-        values=dict(cultivar="Dekan", n_at_sowing=50.0, n_z31=100.0, n_z40=50.0,
-                    sowing_dates={"Early": ["1-oct", "25-oct"], "Mid": ["20-oct", "15-nov"],
-                                  "Late": ["10-nov", "1-dec"]},
+        values=dict(cultivar="Dekan", population=300.0, n_at_sowing=150.0, n_z31=100.0, n_z40=50.0,
+                    sowing_dates={"Early": ["1-oct", "25-oct"]},
+                    crop_ll="depth", indicators_report=True, layers_mm=_YUVAL_LAYERS),
+        defaults=dict(KL=_YUVAL_KL)),
+    "france_wheat": dict(
+        label="France wheat (French practice, 3 N splits)",
+        values=dict(cultivar="Dekan", n_at_sowing=0.0, n_tillering=50.0, n_z31=120.0, n_z39=60.0,
+                    sowing_dates={"Early": ["5-oct", "20-oct"], "Mid": ["20-oct", "5-nov"],
+                                  "Late": ["5-nov", "25-nov"]},
                     crop_ll="depth", indicators_report=True, layers_mm=_YUVAL_LAYERS),
         defaults=dict(KL=_YUVAL_KL)),
 }

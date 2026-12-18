@@ -300,22 +300,35 @@ Tropical points and growing seasons with less than 150 mm of rain get a warning 
 
 ### Defaults tab and presets
 
-The **Defaults** tab lists every value the soil builder does not take from the data, each editable: the soil defaults (KL, SWCON, initial water...), the management (density, N at sowing and at Zadok 31/40, sowing rule) and all the other settings, step by step (selection of the main soils, PTF, APSIM layers, simulations, Sentinel-2...). Changed values are highlighted; Build soils writes them into the files.
+The **Defaults** tab lists every value the soil builder does not take from the data, each editable: the soil defaults (KL, SWCON, initial water...), the management (density, N at sowing, at the end of winter and at Zadok 31/39/40, sowing rule) and all the other settings, step by step (selection of the main soils, PTF, APSIM layers, simulations, Sentinel-2...). Changed values are highlighted; Build soils writes them into the files.
 
 A **preset** is a named set of the model settings: soil defaults, management, PTF, layers and simulations (not the area, the crop mask, the clusters or the Sentinel-2 options). At the top of the Defaults tab: choose a preset and **Apply** (the model settings go back to the defaults, then take the preset's values), **Save as new preset** (the current settings under a new name), **Save** (over the selected preset, when it is yours) and **Delete**. The tab says when the settings no longer match their preset. Built-in presets are read-only; your presets are kept in `presets.json` in the studies folder, so every study there can use them. A preset can also be chosen in step 5 of the sidebar, or with `run STUDY --set preset=<id>`.
 
-**France wheat (Yuval Sadeh, NASA Harvest)** takes what improves on the defaults in the France winter-wheat APSIM file made by Yuval Sadeh (NASA Harvest):
+**France wheat (Yuval Sadeh, NASA Harvest)** keeps the best level of each factor of the France winter-wheat plan made by Yuval Sadeh (NASA Harvest). His whole plan (cultivar × N at sowing × N at Z31 × N at Z40 × sowing window × density, 1 080 simulations) was run in APSIM 2025.11.7927 on his 5 SoilGrids soils (West, South, Center, North, East of France), each with its own NASA POWER weather, over 11 seasons (2014-15 to 2024-25); the best combination gives 8.3 t/ha on average (7.7 to 9.2 t/ha depending on the site):
 
 | Setting | Value | Default without preset |
 |---|---|---|
-| `cultivar` | Dekan (Accroc is the alternative; Cesario has the same APSIM parameters as Accroc) | from the climate (Winter Quick) |
-| `n_at_sowing`, `n_z31`, `n_z40` | 50 kg N/ha at sowing, 100 at Zadok 31, 50 at Zadok 40 (managers `FertiliseZadokStage31/40`) | 160 at sowing |
-| `sowing_dates` | SowingDate factor: Early 1-oct, Mid 20-oct, Late 10-nov (window start, fixed date): each soil becomes an APSIM Experiment, runs named `<Region>__<soil>SowingDate<level>`, sowing manager renamed `SowingRule` (the vercye structure) | one window |
+| `cultivar` | Dekan: about as high as Cesario (8.28 vs 8.33 t/ha) but steadier (worst 10 % of seasons 6.4 vs 6.0 t/ha); Accroc has the same APSIM parameters as Cesario | from the climate (Winter Quick) |
+| `n_at_sowing`, `n_z31`, `n_z40` | 150 kg N/ha at sowing, 100 at Zadok 31, 50 at Zadok 40 (managers `FertiliseZadokStage31/40`): the top level of each, as yield still rose with N in his plan. 150 kg at sowing is not French practice: see the next preset | 160 at sowing |
+| `population` | 300 plants/m² (same yield as 180, slightly steadier) | 250 |
+| `sowing_dates` | SowingDate factor with the Early window only (1-oct..25-oct, best of his three): each soil is an APSIM Experiment, runs named `<Region>__<soil>SowingDateEarly`, sowing manager `SowingRule` (the vercye structure) | one window |
 | `crop_ll` | `depth`: crop LL = LL15 down to 40 cm, then LL15 + (mid-depth − 40) / 150 × (DUL − LL15), the rule of all Yuval Sadeh's soils | `ll15` |
 | `apsim_defaults.KL`, `layers_mm` | his KL (0.06 down to 0.012 at 165 cm) and his 10 layers (4 × 150, 4 × 200, 2 × 300 mm) | APSIM Wheat example KL, 6 SoilGrids layers |
 | `indicators_report` | daily `Indicators` report: fAPAR, NDVI proxy, transpiration, soil evaporation, potential ET, PAW, root-zone FASW, degree-days | off |
 
-Not taken from his file: one weather file for every region, 120 plants/m², soils starting at LL15 with no mineral N, the run ending on 30 July. `legend.csv` gets a `sowing_level` column and `apsim.weighted_yield` gives one yield per region, year and sowing level. Tested in APSIM 2025.11.7927 (the vercye version): the three sowing dates, the Zadok N applications and the Indicators report run.
+Not taken from his file: one weather file for every region, soils starting at LL15 with no mineral N, the run ending on 30 July.
+
+**France wheat (French practice, 3 N splits)** follows French winter-wheat practice for any French region: no N at sowing (Nitrates directive), 250 plants/m², and three N splits. The amounts were chosen on the same 5 soils, weathers and seasons (end-of-winter date 15-feb / 1-mar / 15-mar × Z31 80 / 100 / 120 × Z39 40 / 60 × three windows): about 7.0 to 7.2 t/ha on average, close to the French mean yield.
+
+| Setting | Value |
+|---|---|
+| `n_at_sowing` | 0 |
+| `n_tillering`, `tillering_date` | 50 kg N/ha on 15 February (manager `FertiliseTillering`). Given by date, because APSIM Wheat jumps from Zadok ~19 to 30+ in spring (no Zadok 2x stages): a Zadok 25 trigger would fire together with Z31. 15-feb gave the steadiest yields |
+| `n_z31`, `n_z39` | 120 at Zadok 31 (first node) and 60 at Zadok 39 (flag leaf), the best levels tested (230 kg N/ha in all) |
+| `sowing_dates` | Early 5-oct, Mid 20-oct, Late 5-nov |
+| others | cultivar Dekan and the same soil options as the preset above (`crop_ll` depth, his KL and layers, Indicators report) |
+
+`legend.csv` gets a `sowing_level` column and `apsim.weighted_yield` gives one yield per region, year and sowing level. Both presets were built and run in APSIM 2025.11.7927 (the vercye version): sowing dates, dated and Zadok N applications and the Indicators report run.
 
 ## SoilGrids on the map
 

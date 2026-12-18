@@ -824,7 +824,9 @@ function presetHint(s) {
   const p = (S.meta.presets || []).find(x => x.id === s.preset);
   const sd = Object.entries(s.sowing_dates || {}).map(([k, [a]]) => `${k} ${a}`).join(", ");
   $("#presetHint").textContent = !p || p.id === "none" ? "" :
-    `Cultivar ${s.cultivar}; N ${s.n_at_sowing} at sowing, ${s.n_z31} at Z31, ${s.n_z40} at Z40 kg/ha` +
+    `Cultivar ${s.cultivar}, ${s.population} plants/m²; N ` + [[s.n_at_sowing, "at sowing"],
+      [s.n_tillering, `on ${s.tillering_date} (tillering)`], [s.n_z31, "at Z31"], [s.n_z39, "at Z39"],
+      [s.n_z40, "at Z40"]].filter(([v]) => +v > 0).map(([v, w]) => `${v} ${w}`).join(", ") + " kg/ha" +
     (sd ? `; sowing dates ${sd}` : "") + `; crop LL ${s.crop_ll === "depth" ? "rising with depth" : "= LL15"}` +
     (s.indicators_report ? "; Indicators report (fAPAR, NDVI, ET, PAW, GDD)" : "") + ".";
 }
