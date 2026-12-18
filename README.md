@@ -6,6 +6,13 @@ Supervisors (NASA Harvest): **Rohan Sawahn** (GeoAI, pipeline engineering and op
 
 ## What to expect
 
+### Home screen
+
+The app opens on your studies, like a file manager: folders and sub-folders (here *Wheat · France* /
+*Bourgogne-Franche-Comté*), search, sort, *Recent* and *Pinned*, grid or list view. **+ New study** starts one.
+
+![Home screen](docs/screenshots/home.png)
+
 ### First example: Alsace
 
 Results of the Alsace example (`examples/alsace`, 4 small agricultural regions, soft wheat): one line per
@@ -43,9 +50,9 @@ Soil clusters: k-means on clay and sand (0–30 and 30–100 cm); the 4 clusters
 
 ![Soil clusters, Bourgogne-Franche-Comté](docs/screenshots/bfc_soil_clusters.png)
 
-The app in night mode: the clusters on the map (zoomed in around Dijon, where the 250 m cells are visible; Mask
-layer off) and the observed Sentinel-2 LAI of cluster C1 over four seasons (upload the APSIM `.db` to add the
-simulated curve).
+The app in night mode: the clusters on the map (zoomed in around Besançon, where the 250 m cells are visible)
+and, in the **LAI** tab, the observed Sentinel-2 LAI of cluster C1 over four seasons. **Fetch Sentinel-2 LAI** and
+**Compare APSIM .db** are in that tab; add the APSIM `.db` to draw the simulated curve over it.
 
 ![Clusters and Sentinel-2 LAI in the app](docs/screenshots/bfc_app_clusters_lai_dark.png)
 
@@ -55,6 +62,41 @@ Step 2 (Area) in "Admin" mode: with France chosen in step 1, the departments lev
 (Doubs, Jura, Haute-Saône, Territoire de Belfort), which become the area drawn on the map.
 
 ![Area from administrative units](docs/screenshots/app_area_admin.png)
+
+### Defaults tab and presets
+
+The **Defaults** tab lists every value the soil builder does not take from the data (soil, management, PTF,
+layers, simulation), with its APSIM field, unit, default and meaning; each one can be edited. A **preset** fills
+them all at once: choose it (here *France wheat, Yuval Sadeh East*) and press **Apply**, change a value, then
+**Save**, **Save as new preset** or **Delete** (built-in presets are read-only). **Auto**, the default preset,
+makes the soil constants follow each soil. Build soils again to write the values into the `.apsimx`. Details in
+[Defaults tab and presets](#defaults-tab-and-presets-1).
+
+![Defaults tab with the preset bar](docs/screenshots/app_defaults.png)
+
+### Yield tab
+
+After **Build soils**, run the `.apsimx` files in APSIM NG and add the `.db` files it writes (all at once, or a
+.zip) in the **Yield** tab. Each cluster's (or region's) yield is its soils' yields weighted by their share, and the
+area yield is the clusters' yields weighted by their crop area under the mask. The tab gives the yield and
+production of the whole area, by year, region, cluster, soil and sowing date, plus biomass, harvest index, grain
+protein, thousand-kernel weight, grains/m², grain N and harvest date. A CSV of observed yields
+(`year, yield_t_ha [, region]`) adds bias, RMSE, MAPE and r.
+
+Example: Alsace (Bas-Rhin + Haut-Rhin, 5 soil clusters each, all wheat, 45,314 ha under the RPG mask), the 10
+simulations run in APSIM NG 2026.9 over the 2023–2026 harvests: mean **6.67 t/ha** (sd 2.32, CV 35 %), best year
+2024 at 9.86 t/ha, worst 2026 at 4.53 t/ha, **302,378 t per year** (1,209,510 t over the 4 harvests).
+
+![Yield of the whole area](docs/screenshots/app_yield.png)
+
+![Yield by harvest year](docs/screenshots/app_yield_chart.png)
+
+### Methods tab
+
+Every choice the tool makes (crop mask, SoilGrids, soil classes, clusters, PTF, DUL, weather, sowing, LAI…), why,
+the sources and how far it can be trusted, with the study's own values. The `?` next to each sidebar step opens it.
+
+![Methods tab](docs/screenshots/app_methods.png)
 
 > [!IMPORTANT]
 > **Before you start**
