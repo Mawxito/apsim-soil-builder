@@ -91,12 +91,21 @@ def test_region_over_two_departments_is_area_weighted():
 
 
 def test_eurostat_jsonstat(monkeypatch):
-    js = {"id": ["freq", "crops", "strucpro", "geo", "time"], "size": [1, 1, 2, 2, 2],
-          "dimension": {"freq": {"category": {"index": {"A": 0}}}, "crops": {"category": {"index": {"C1110": 0}}},
-                        "strucpro": {"category": {"index": {"AR": 0, "YI_HU_EU": 1}}},
+    """2025 codes: area (1000 ha) and production (1000 t) per crop, no yield at NUTS 2; all wheat = soft + durum."""
+    js = {"id": ["freq", "crops", "strucpro", "geo", "time"], "size": [1, 2, 3, 2, 2],
+          "dimension": {"freq": {"category": {"index": {"A": 0}}},
+                        "crops": {"category": {"index": {"C1110": 0, "C1120": 1}}},
+                        "strucpro": {"category": {"index": {"AR_THS_HA": 0, "HPRD_HUMD_EU_THS_T": 1, "HUMD_EU_PC": 2}}},
                         "geo": {"category": {"index": {"FRF1": 0, "DE13": 1}, "label": {"FRF1": "Alsace", "DE13": "Freiburg"}}},
-                        "time": {"category": {"index": {"2023": 0, "2024": 1}}}},
-          "value": {"0": 50.0, "1": 48.0, "4": 7.6, "5": 6.6, "6": 7.0, "7": 6.1, "2": 20.0}}
+                        "time": {"category": {"index": {"2024": 0, "2025": 1}}}}, "value": {}}
+    def put(crop, sp, geo, t, v):
+        idx = ((crop * 3 + sp) * 2 + geo) * 2 + t
+        js["value"][str(idx)] = v
+    put(0, 0, 0, 0, 47.0); put(0, 1, 0, 0, 310.2)        # soft wheat, Alsace 2024: 6.6 t/ha
+    put(1, 0, 0, 0, 1.0); put(1, 1, 0, 0, 5.0)           # durum
+    put(0, 0, 0, 1, 48.0); put(0, 1, 0, 1, 393.6)        # 2025 soft only: dropped for all wheat
+    put(1, 0, 0, 1, 1.0); put(1, 1, 0, 1, 6.0)
+    put(0, 2, 1, 0, 14.0)                                # Freiburg: humidity only -> no yield
 
     class R:
         status_code = 200
@@ -107,9 +116,12 @@ def test_eurostat_jsonstat(monkeypatch):
         def get(self, *a, **k):
             return R()
     monkeypatch.setattr(O, "_session", lambda: Sess())
-    d = O.read_eurostat("wheat", ["FRF1", "DE13"]).set_index(["unit", "year"])
-    assert d.loc[("FRF1", 2024)].yield_t_ha == 6.6 and d.loc[("FRF1", 2023)].area_ha == 50000
-    assert d.loc[("DE13", 2023)].unit_name == "Freiburg" and d.loc[("DE13", 2024)].yield_t_ha == 6.1
+    soft = O.read_eurostat("wheat", ["FRF1", "DE13"]).set_index(["unit", "year"])
+    assert soft.loc[("FRF1", 2024)].yield_t_ha == pytest.approx(6.6) and soft.loc[("FRF1", 2024)].area_ha == 47000
+    assert ("DE13", 2024) not in soft.index and soft.loc[("FRF1", 2024)].unit_name == "Alsace"
+    allw = O.read_eurostat("wheat_all", ["FRF1"]).set_index(["unit", "year"])
+    assert allw.loc[("FRF1", 2024)].yield_t_ha == pytest.approx(315.2 / 48)
+    assert allw.loc[("FRF1", 2025)].yield_t_ha == pytest.approx(399.6 / 49)
 
 
 def test_cybench_from_cache_and_centroids(cache):
@@ -120,7 +132,7 @@ def test_cybench_from_cache_and_centroids(cache):
                          geometry=[Point(-98.2, 38.2), Point(-98.4, 38.6), Point(-90, 40)])
     shp = cache / "shp"
     shp.mkdir()
-    c.to_file(shp / "centroids_US.shp")
+    c.to_file(shp / "US.shp")
     with zipfile.ZipFile(cache / "cybench_centroids.zip", "w") as z:
         for f in shp.iterdir():
             z.write(f, f"centroids/US/{f.name}")

@@ -950,7 +950,7 @@ class Study:
         d = self.p("yield", "db")
         for name, data in files:
             low = name.lower()
-            if low.endswith(".xlsx") or (low.endswith(".zip") and "saa" in low):   # Agreste SAA, dropped by hand
+            if observed.is_saa(name):                     # the Agreste SAA, dropped by hand
                 observed.save_saa(name, data)
                 continue
             if low.endswith(".csv"):
