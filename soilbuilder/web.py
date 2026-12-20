@@ -694,6 +694,13 @@ def create_app(studies_dir="studies"):
         except ValueError as e:
             raise HTTPException(400, str(e))
 
+    @app.post("/api/studies/{sid}/yield/observed")
+    def yield_observed(sid: str, body: dict = Body(default={})):
+        """Fetch the observed yields of the study's regions (Agreste, Eurostat, CY-Bench, FAOSTAT) and compare."""
+        st = study(sid)
+        return _job(sid, "observed", "observed yields · starting",
+                    lambda p: st.fetch_observed(body.get("source"), p), "Observed yields fetched")
+
     @app.delete("/api/studies/{sid}/yield")
     def yield_clear(sid: str, what: str = "all"):
         try:

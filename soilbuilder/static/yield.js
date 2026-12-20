@@ -10,7 +10,8 @@ const doyDate = d => { if (d == null) return "–"; const t = new Date(Date.UTC(
 function yieldActions(has) {
   return `<div class="laiact">
     <label class="file primary-file" title="The .db APSIM writes next to each .apsimx after Run (all of them at once, or a .zip)">Add APSIM .db / .zip<input id="yDb" type="file" accept=".db,.zip" multiple hidden></label>
-    <label class="file" title="Optional: observed yields to compare with, CSV with columns year, yield_t_ha (t/ha, q/ha or kg/ha) and optionally region">Observed yields (.csv)<input id="yObs" type="file" accept=".csv" hidden></label>
+    ${has ? `<button id="yObsGet" class="ghost" title="Real-life yields of your regions from the public statistics: France = Agreste SAA by département (2010 to last year), EU = Eurostat by NUTS 2 region, elsewhere CY-Bench (subnational statistics) or FAOSTAT (national). Source: Defaults tab, observed_source. Downloads are cached.">Fetch observed yields</button>` : ""}
+    <label class="file" title="Your own observed yields: CSV with columns year, yield_t_ha (t/ha, q/ha or kg/ha) and optionally region. Or the Agreste SAA séries longues zip / xlsx if the automatic download is refused.">Observed yields (.csv)<input id="yObs" type="file" accept=".csv,.zip,.xlsx" hidden></label>
     ${has ? `<button id="yRe" class="ghost">Recompute</button><button id="yClr" class="ghost">Clear</button>` : ""}
   </div>`;
 }
@@ -26,9 +27,9 @@ function yieldHtml() {
   const zones = [...new Set(Sm.map(x => x.zone))].sort((a, b) => (a === "Whole area" ? -1 : b === "Whole area" ? 1 : a.localeCompare(b)));
   if (!levels.includes(YLD.level)) YLD.level = levels[0];
   if (!zones.includes(YLD.zone)) YLD.zone = zones[0];
-  const s = Sm.find(x => x.sowing_level === YLD.level && x.zone === YLD.zone) || Sm[0];
+  const s = Sm.find(x => (x.sowing_level ?? "") === YLD.level && x.zone === YLD.zone) || Sm[0];
   const yrs = (r.yield_by_year || []).filter(x => x.zone === YLD.zone).sort((a, b) => a.harvest_year - b.harvest_year);
-  const cur = yrs.filter(x => x.sowing_level === YLD.level);
+  const cur = yrs.filter(x => (x.sowing_level ?? "") === YLD.level);
   const lvlName = l => l || "single sowing window";
   const sel = `<div class="laidl">
       ${zones.length > 1 ? `<label>Zone <select id="yZone">${zones.map(z => `<option ${z === YLD.zone ? "selected" : ""}>${esc(z)}</option>`).join("")}</select></label>` : ""}
@@ -53,17 +54,31 @@ function yieldHtml() {
     ${s.grain_n_kg_ha != null ? kpi("Grain N", `${f0(s.grain_n_kg_ha)} <small>kg/ha</small>`, "exported by the grain") : ""}
     ${s.harvest_doy != null ? kpi("Harvest", doyDate(s.harvest_doy), "mean date") : ""}</div>` : "";
   return yieldActions(true) + sel + kpis + crop +
-    `<h3>Yield by harvest year · ${esc(YLD.zone)}</h3>${yearChart(yrs, levels)}` +
+    `<h3>Yield by harvest year · ${esc(YLD.zone)}</h3>${yearChart(yrs, levels, obsOf(r))}` +
     yearTable(cur) + sowingHtml(r, levels) + regionHtml(r) + matrixHtml(r) + obsHtml(r) + soilHtml(r) +
     dlHtml() + notesHtml(info) + methodHint();
 }
 
 /* yield per harvest year: bars for one sowing date, lines for several (one colour per sowing date, fixed order) */
-function yearChart(yrs, levels) {
+/* observed yields of the zone shown (one row per year; the same for every sowing date) */
+function obsOf(r) {
+  const seen = new Set();
+  return (r.yield_observed || []).filter(x => x.region === YLD.zone && !seen.has(x.harvest_year) && seen.add(x.harvest_year));
+}
+function obsMarks(obs, X, Y) {
+  if (!obs.length) return "";
+  const o = obs.filter(x => X(x.harvest_year) != null).sort((a, b) => a.harvest_year - b.harvest_year);
+  let g = o.filter(x => x.obs_5y_mean != null).map(x => `<line class="y5" x1="${X(x.harvest_year) - 26}" x2="${X(x.harvest_year) + 26}" y1="${Y(x.obs_5y_mean)}" y2="${Y(x.obs_5y_mean)}"><title>${x.harvest_year}: 5-year mean ${f2(x.obs_5y_mean)} t/ha</title></line>`).join("");
+  g += `<path class="yobsl" d="${o.map((x, j) => (j ? "L" : "M") + X(x.harvest_year).toFixed(1) + " " + Y(x.obs_t_ha).toFixed(1)).join("")}"/>`;
+  g += o.map(x => `<circle class="yobs" cx="${X(x.harvest_year)}" cy="${Y(x.obs_t_ha)}" r="5"><title>${x.harvest_year} observed: ${f2(x.obs_t_ha)} t/ha${x.source ? " · " + x.source : ""}</title></circle>`).join("");
+  return g;
+}
+function yearChart(yrs, levels, obs = []) {
   if (!yrs.length) return `<p class="empty">No harvest.</p>`;
   const W = 760, H = 230, P = { l: 38, r: 10, t: 12, b: 24 };
   const years = [...new Set(yrs.map(x => x.harvest_year))].sort();
-  const ymax = Math.max(2, ...yrs.map(x => x.yield_t_ha || 0)) * 1.12, step = ymax > 8 ? 2 : 1;
+  const ymax = Math.max(2, ...yrs.map(x => x.yield_t_ha || 0), ...obs.map(x => Math.max(x.obs_t_ha || 0, x.obs_5y_mean || 0))) * 1.12, step = ymax > 8 ? 2 : 1;
+  const obsLeg = obs.length ? `<span><span class="swatch yobs-sw"></span>observed</span> <span><span class="swatch y5-sw"></span>observed 5-year mean</span>` : "";
   const bw = (W - P.l - P.r) / years.length, X = y => P.l + (years.indexOf(y) + .5) * bw, Y = v => H - P.b - v / ymax * (H - P.t - P.b);
   let g = "";
   for (let v = 0; v <= ymax; v += step) g += `<line x1="${P.l}" x2="${W - P.r}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${P.l - 6}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
@@ -75,14 +90,16 @@ function yearChart(yrs, levels) {
     g += yrs.map(x => { const y0 = Y(0), y1 = Y(x.yield_t_ha || 0), h = Math.max(0, y0 - y1), rr = Math.min(4, h);
       return `<g class="hov"><rect x="${X(x.harvest_year) - bw / 2}" y="${P.t}" width="${bw}" height="${H - P.t - P.b}" class="hit"/>
         <path class="bar" d="M${X(x.harvest_year) - w / 2} ${y0}V${y1 + rr}q0 -${rr} ${rr} -${rr}h${w - 2 * rr}q${rr} 0 ${rr} ${rr}V${y0}Z"/>
-        <text x="${X(x.harvest_year)}" y="${y1 - 5}" text-anchor="middle" class="val">${f1(x.yield_t_ha)}</text><title>${esc(tip(x))}</title></g>` }).join("");
-    return `<svg class="laichart ychart" viewBox="0 0 ${W} ${H}">${g}</svg>`;
+        <text x="${X(x.harvest_year) + (obs.length ? 14 : 0)}" y="${y1 - 5}" text-anchor="middle" class="val">${f1(x.yield_t_ha)}</text><title>${esc(tip(x))}</title></g>` }).join("");
+    g += obsMarks(obs, y => years.includes(y) ? X(y) : null, Y);
+    return `${obsLeg ? `<p class="hint ylegend"><span><span class="swatch"></span>simulated</span> ${obsLeg}</p>` : ""}<svg class="laichart ychart" viewBox="0 0 ${W} ${H}">${g}</svg>`;
   }
   const leg = levels.map((l, i) => `<span><span class="swatch" style="background:${SUBCOL[i]}"></span>${esc(l)}</span>`).join(" ");
-  levels.forEach((l, i) => { const p = yrs.filter(x => x.sowing_level === l);
+  levels.forEach((l, i) => { const p = yrs.filter(x => (x.sowing_level ?? "") === l);
     g += `<path class="yline" style="stroke:${SUBCOL[i]}" d="${p.map((x, j) => (j ? "L" : "M") + X(x.harvest_year).toFixed(1) + " " + Y(x.yield_t_ha).toFixed(1)).join("")}"/>`;
     g += p.map(x => `<circle cx="${X(x.harvest_year)}" cy="${Y(x.yield_t_ha)}" r="4.5" style="fill:${SUBCOL[i]}" class="ydot"><title>${esc(tip(x))}</title></circle>`).join("") });
-  return `<p class="hint ylegend">${leg}</p><svg class="laichart ychart" viewBox="0 0 ${W} ${H}">${g}</svg>`;
+  g += obsMarks(obs, y => years.includes(y) ? X(y) : null, Y);
+  return `<p class="hint ylegend">${leg} ${obsLeg}</p><svg class="laichart ychart" viewBox="0 0 ${W} ${H}">${g}</svg>`;
 }
 
 function yearTable(rows) {
@@ -104,12 +121,12 @@ function sowingHtml(r, levels) {
   const mostBest = Object.entries(wins).sort((a, b) => b[1] - a[1])[0][0];
   return `<h3>Sowing dates compared · whole area</h3><table class="ytab"><thead><tr><th>Harvest year</th>${levels.map(l => `<th class="num">${esc(l)}</th>`).join("")}<th>Best</th><th class="num">Spread t/ha</th></tr></thead><tbody>
     ${T.map(x => `<tr><td>${x.harvest_year}</td>${levels.map(l => `<td class="num">${l === x.best ? `<b>${f2(x[l])}</b>` : f2(x[l])}</td>`).join("")}<td>${esc(x.best)}${x.partial ? ` <span class="ywarn" title="${esc(x.partial)}: not every region harvested that year, so that yield is over part of the area">⚠ ${esc(x.partial)} partial</span>` : ""}</td><td class="num">${f2(x.spread_t_ha)}</td></tr>`).join("")}
-    <tr class="tot"><td>Mean</td>${levels.map(l => `<td class="num">${f2(Sm.find(s => s.sowing_level === l)?.yield_mean)}</td>`).join("")}<td>${esc(mostBest)} (most years)</td><td></td></tr>
+    <tr class="tot"><td>Mean</td>${levels.map(l => `<td class="num">${f2(Sm.find(s => (s.sowing_level ?? "") === l)?.yield_mean)}</td>`).join("")}<td>${esc(mostBest)} (most years)</td><td></td></tr>
     </tbody></table>`;
 }
 
 function regionHtml(r) {
-  const R = (r.yield_by_region || []).filter(x => x.sowing_level === YLD.level && (YLD.zone === "Whole area" || x.parent === YLD.zone));
+  const R = (r.yield_by_region || []).filter(x => (x.sowing_level ?? "") === YLD.level && (YLD.zone === "Whole area" || x.parent === YLD.zone));
   if (!R.length) return "";
   const mx = Math.max(...R.map(x => x.yield_mean || 0));
   const clusters = R.some(x => x.parent !== x.region);
@@ -126,7 +143,7 @@ function regionHtml(r) {
 
 /* region x year, cells shaded by yield (one hue, light -> dark) */
 function matrixHtml(r) {
-  const R = (r.yield_region_year || []).filter(x => x.sowing_level === YLD.level && (YLD.zone === "Whole area" || x.parent === YLD.zone));
+  const R = (r.yield_region_year || []).filter(x => (x.sowing_level ?? "") === YLD.level && (YLD.zone === "Whole area" || x.parent === YLD.zone));
   if (!R.length) return "";
   const years = [...new Set(R.map(x => x.harvest_year))].sort(), regs = [...new Set(R.map(x => x.region))];
   const v = R.map(x => x.yield_t_ha), lo = Math.min(...v), hi = Math.max(...v);
@@ -137,18 +154,28 @@ function matrixHtml(r) {
 }
 
 function obsHtml(r) {
-  const M = (r.yield_observed_metrics || []).filter(x => x.sowing_level === YLD.level), P = (r.yield_observed || []).filter(x => x.sowing_level === YLD.level);
+  const M = (r.yield_observed_metrics || []).filter(x => (x.sowing_level ?? "") === YLD.level), P = (r.yield_observed || []).filter(x => (x.sowing_level ?? "") === YLD.level);
   if (!M.length) return r.yield_info?.observed ? `<h3>Observed vs simulated</h3><p class="hint">Observed yields loaded, but no year or region in common with the simulations.</p>` : "";
-  return `<h3>Observed vs simulated</h3><table class="ytab"><thead><tr><th>Zone</th><th class="num">Years</th><th class="num">Observed t/ha</th><th class="num">Simulated t/ha</th>
-    <th class="num">Bias</th><th class="num">RMSE</th><th class="num">MAPE %</th><th class="num">r</th></tr></thead><tbody>
+  const pc = v => v == null ? "–" : `${v > 0 ? "+" : ""}${f0(v)} %`, sg = v => v == null ? "–" : `${v > 0 ? "+" : ""}${f2(v)}`;
+  const src = [...new Set(P.map(x => x.source).filter(Boolean))];
+  return `<h3>Observed vs simulated</h3>${src.length ? `<p class="hint">Observed: ${src.map(esc).join(" · ")}</p>` : ""}
+    <table class="ytab"><thead><tr><th>Zone</th><th class="num">Years</th><th class="num">Observed t/ha</th><th class="num">Simulated t/ha</th>
+    <th class="num">Bias</th><th class="num">RMSE</th><th class="num">MAPE %</th><th class="num">r</th>
+    <th class="num" title="RMSE of the observed 5-year mean used as the forecast (same years)">RMSE 5-yr mean</th>
+    <th class="num" title="1 − RMSE(APSIM) / RMSE(5-year mean): above 0, APSIM tells more about the year than the 5-year mean">Skill vs 5-yr</th>
+    <th class="num" title="Years where APSIM puts the year on the same side of the 5-year mean as reality (better / worse year)">Same direction</th></tr></thead><tbody>
     ${M.map(x => `<tr><td>${esc(x.region)}</td><td class="num">${x.n_years}</td><td class="num">${f2(x.obs_mean)}</td><td class="num">${f2(x.sim_mean)}</td>
-      <td class="num">${x.bias > 0 ? "+" : ""}${f2(x.bias)}</td><td class="num">${f2(x.rmse)}</td><td class="num">${f0(x.mape_pct)}</td><td class="num">${f2(x.r)}</td></tr>`).join("")}</tbody></table>
-    <table class="ytab"><thead><tr><th>Zone</th><th>Year</th><th class="num">Observed</th><th class="num">Simulated</th><th class="num">Sim − obs</th></tr></thead><tbody>
-    ${P.map(x => `<tr><td>${esc(x.region)}</td><td>${x.harvest_year}</td><td class="num">${f2(x.obs_t_ha)}</td><td class="num">${f2(x.yield_t_ha)}</td><td class="num">${x.error_t_ha > 0 ? "+" : ""}${f2(x.error_t_ha)}</td></tr>`).join("")}</tbody></table>`;
+      <td class="num">${sg(x.bias)}</td><td class="num">${f2(x.rmse)}</td><td class="num">${f0(x.mape_pct)}</td><td class="num">${f2(x.r)}</td>
+      <td class="num">${f2(x.rmse_5y)}</td><td class="num">${x.skill_vs_5y == null ? "–" : `<b class="${x.skill_vs_5y > 0 ? "ok" : "bad"}">${f2(x.skill_vs_5y)}</b>`}</td>
+      <td class="num">${x.n_years_5y ? `${x.same_direction} / ${x.n_years_5y}` : "–"}</td></tr>`).join("")}</tbody></table>
+    <table class="ytab"><thead><tr><th>Zone</th><th>Year</th><th class="num">Observed</th><th class="num">5-yr mean</th><th class="num">Obs vs 5-yr</th><th class="num">Simulated</th><th class="num">Sim vs 5-yr</th><th class="num">Sim − obs</th></tr></thead><tbody>
+    ${P.map(x => `<tr><td>${esc(x.region)}</td><td>${x.harvest_year}</td><td class="num">${f2(x.obs_t_ha)}</td><td class="num">${f2(x.obs_5y_mean)}</td><td class="num">${pc(x.obs_vs_5y_pct)}</td>
+      <td class="num">${f2(x.yield_t_ha)}</td><td class="num">${pc(x.sim_vs_5y_pct)}</td><td class="num">${sg(x.error_t_ha)}</td></tr>`).join("")}</tbody></table>
+    <p class="hint">5-yr mean = mean of the 5 previous observed years (Agreste's "moyenne quinquennale"). Observed yields are the official statistics of the administrative units under each region, weighted by their crop area; APSIM simulates neither diseases, lodging nor waterlogging.</p>`;
 }
 
 function soilHtml(r) {
-  const R = (r.yield_by_soil || []).filter(x => x.sowing_level === YLD.level); if (!R.length) return "";
+  const R = (r.yield_by_soil || []).filter(x => (x.sowing_level ?? "") === YLD.level); if (!R.length) return "";
   return `<details class="small ydet"><summary>By soil (${R.length})</summary><table class="ytab"><thead><tr><th>Region</th><th>Soil</th><th>Texture</th><th class="num">Weight</th>
     ${R.some(x => x.PAW_mm != null) ? `<th class="num">PAW mm</th>` : ""}<th class="num">Mean t/ha</th><th class="num">sd</th><th class="num">Min</th><th class="num">Max</th></tr></thead><tbody>
     ${R.map(x => `<tr><td>${esc(x.region)}</td><td>${esc(x.soil_id)}</td><td>${esc(x.soil_class)}</td><td class="num">${f0(100 * x.weight_used)} %</td>
@@ -177,6 +204,7 @@ function yieldBind() {
   const db = $("#yDb"), ob = $("#yObs");
   if (db) db.onchange = e => { yieldUpload(e.target.files); e.target.value = "" };
   if (ob) ob.onchange = e => { yieldUpload(e.target.files); e.target.value = "" };
+  const og = $("#yObsGet"); if (og) og.onclick = () => job(`/api/studies/${S.sid}/yield/observed`);
   const re = $("#yRe"); if (re) re.onclick = async () => { try { await api(`/api/studies/${S.sid}/yield/compute`, { method: "POST" }); await load(); toast("Recomputed.") } catch (e) { toast(e.message) } };
   const cl = $("#yClr"); if (cl) cl.onclick = async () => { const k = await menu(cl.getBoundingClientRect().left, cl.getBoundingClientRect().bottom + 4,
       [["db", "Forget the .db files"], ["observed", "Forget the observed yields"], ["all", "Forget both"]]);

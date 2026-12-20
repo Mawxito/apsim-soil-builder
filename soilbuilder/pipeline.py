@@ -28,7 +28,7 @@ from typing import Callable
 import numpy as np
 import pandas as pd
 
-from . import __version__, apsim, checks, weather, cropmask, hydraulics, layers, profiles, ptf_regions, soilgrids, lai, parcels
+from . import __version__, apsim, checks, weather, cropmask, hydraulics, layers, profiles, ptf_regions, soilgrids, lai, observed, parcels
 from . import presets, worldcereal, yields
 from .settings import Settings
 
@@ -949,13 +949,57 @@ class Study:
         Then compute_yield()."""
         d = self.p("yield", "db")
         for name, data in files:
-            if name.lower().endswith(".csv"):
+            low = name.lower()
+            if low.endswith(".xlsx") or (low.endswith(".zip") and "saa" in low):   # Agreste SAA, dropped by hand
+                observed.save_saa(name, data)
+                continue
+            if low.endswith(".csv"):
                 yields.read_observed(data)                        # fails early on a wrong file
                 self.p("yield").mkdir(exist_ok=True)
                 self.p("yield", "observed_input.csv").write_bytes(data)
             else:
                 yields.unpack(name, data, d)
         return self.compute_yield()
+
+    def fetch_observed(self, source: str | None = None, progress: Progress | None = None) -> dict:
+        """Observed yields of every region of the study from the public statistics (observed.py), written to
+        yield/observed_input.csv (one series per region and one for the whole area), then compute_yield()."""
+        import geopandas as gpd
+        prog = progress or (lambda m, f: None)
+        leg_p = self.p("apsimx", "simulations", "legend.csv")
+        if not leg_p.exists():
+            raise ValueError("no simulations yet: run Build soils first")
+        if self.regions_file:
+            reg = self.regions()
+        elif self.points:
+            reg = gpd.GeoDataFrame(dict(region=[p["name"] for p in self.points]), crs=4326,
+                                   geometry=gpd.points_from_xy([p["lon"] for p in self.points], [p["lat"] for p in self.points]))
+        else:
+            raise ValueError("no area: choose the regions or points first")
+        crop = self.settings.crop_type if self.settings.crop_type in observed.CROPS else \
+            observed.CROP_OF_APSIM.get(self.settings.crop, "wheat_all")
+        series, notes = observed.fetch(reg, crop, source or self.settings.observed_source,
+                                       say=lambda m: prog(m, 0.5), admin_units=parcels.admin_units)
+        if series.empty:
+            raise ValueError("no observed yields found: " + "; ".join(notes[-3:]))
+        leg = pd.read_csv(leg_p)
+        parent = leg.parent_region.fillna(leg.region) if "parent_region" in leg else leg.region
+        parents = sorted(set(parent))
+        chk = pd.read_csv(self.p("crop_check.csv")) if self.p("crop_check.csv").exists() else None
+        col = next((c for c in ("crop_ha_soilgrid", "crop_ha_mask", "crop_ha") if chk is not None and c in chk), None)
+        crop_ha = chk.set_index("region")[col].to_dict() if col else {}
+        series = series[series.region.isin(parents)]
+        zone = observed.whole_area(series, crop_ha, yields.ZONE)
+        out = zone if len(parents) == 1 else pd.concat([series, zone], ignore_index=True)
+        self.p("yield").mkdir(exist_ok=True)
+        out.rename(columns={"year": "harvest_year"})[["region", "harvest_year", "yield_t_ha", "source", "units"]] \
+            .round(3).to_csv(self.p("yield", "observed_input.csv"), index=False)
+        (self.p("yield", "observed_notes.json")).write_text(json.dumps(notes, indent=1))
+        prog("observed yields · comparing", 0.9)
+        info = self.compute_yield() if any(self.p("yield", "db").glob("*.db")) else {}
+        info["warnings"] = notes
+        info["observed_years"] = [int(series.year.min()), int(series.year.max())]
+        return info
 
     def clear_yield(self, what: str = "all") -> dict:
         """Forget the .db files (what='db'), the observed yields ('observed') or everything ('all')."""
@@ -964,6 +1008,7 @@ class Study:
             shutil.rmtree(y / "db")
         if what in ("observed", "all"):
             (y / "observed_input.csv").unlink(missing_ok=True)
+            (y / "observed_notes.json").unlink(missing_ok=True)
         for k in self.YIELD_TABLES:
             (y / f"{k}.csv").unlink(missing_ok=True)
         (y / "yield_info.json").unlink(missing_ok=True)
@@ -1002,7 +1047,9 @@ class Study:
                 r[k].round(4).to_csv(f, index=False)
             else:
                 f.unlink(missing_ok=True)
-        info = dict(notes=bad + r["notes"], levels=r["levels"], area_ha=r["area_ha"], dbs=[p.name for p in dbs],
+        on = self.p("yield", "observed_notes.json")
+        info = dict(notes=bad + r["notes"] + (json.loads(on.read_text()) if on.exists() and obs_p.exists() else []),
+                    levels=r["levels"], area_ha=r["area_ha"], dbs=[p.name for p in dbs],
                     observed=obs_p.exists(), computed=time.strftime("%Y-%m-%d %H:%M"))
         (y / "yield_info.json").write_text(json.dumps(info, indent=1, default=float))
         return info

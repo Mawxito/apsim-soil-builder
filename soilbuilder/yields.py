@@ -12,7 +12,9 @@ soil of which region (or cluster) and the soil's weight in it; the crop area of 
 crop_ha = crop area of the region under the mask (subregions.csv for clusters, crop_check.csv for the user's
 regions as they are). Computed per sowing date when the build has several (APSIM Experiment SowingDate).
 A region without a harvest a year (no Report row) is left out of that year and said so (n_regions < all).
-Observed yields (optional CSV: year, yield_t_ha [, region]) give bias, RMSE and r against the simulated ones.
+Observed yields (optional CSV: year, yield_t_ha [, region, source], or fetched by observed.py) give bias, RMSE and r
+against the simulated ones, and the 5-year mean of the observed yields (Agreste "moyenne quinquennale") as a
+naive forecast to beat.
 """
 from __future__ import annotations
 
@@ -119,6 +121,9 @@ def read_observed(data: bytes) -> pd.DataFrame:
         v = v / 10
     o = pd.DataFrame(dict(harvest_year=pd.to_numeric(d[yc], errors="coerce"), obs_t_ha=v,
                           region=d[rc].astype(str) if rc else ZONE)).dropna()
+    sc = next((c for c, l in cols.items() if l == "source"), None)
+    if sc:
+        o["source"] = d.loc[o.index, sc].fillna("").astype(str)
     o["harvest_year"] = o.harvest_year.astype(int)
     return o
 
@@ -151,6 +156,16 @@ def _stats(s: pd.Series, years: pd.Series | None = None) -> dict:
     elif years is not None and len(s):
         d["year_min"], d["year_max"] = int(years[s.idxmin()]), int(years[s.idxmax()])
     return d
+
+
+def five_year_mean(ob: pd.DataFrame) -> pd.Series:
+    """Mean of the 5 previous observed years of the same region (NaN when one is missing), as Agreste does."""
+    o = ob.groupby(["region", "harvest_year"]).obs_t_ha.mean()
+    def f(r):
+        prev = [o.get((r.region, r.harvest_year - k)) for k in range(1, 6)]
+        prev = [p for p in prev if p is not None and not pd.isna(p)]
+        return float(np.mean(prev)) if len(prev) == 5 else np.nan
+    return ob.apply(f, axis=1) if len(ob) else pd.Series(dtype=float)
 
 
 def _per_group(d: pd.DataFrame, keys: list, fn) -> pd.DataFrame:
@@ -295,15 +310,30 @@ def compute(rep: pd.DataFrame, legend: pd.DataFrame, areas: pd.DataFrame, observ
                 ob["region"] = ZONE                    # one observed series = the whole area
             else:
                 notes.append("observed regions not found in the study: " + ", ".join(unmatched[:5]))
+        ob["obs_5y_mean"] = five_year_mean(ob)         # 'moyenne quinquennale', from every observed year given
         comp = ob.merge(sim, on=["region", "harvest_year"])
         comp["error_t_ha"] = comp.yield_t_ha - comp.obs_t_ha
+        comp["obs_vs_5y_pct"] = 100 * (comp.obs_t_ha / comp.obs_5y_mean - 1)
+        comp["sim_vs_5y_pct"] = 100 * (comp.yield_t_ha / comp.obs_5y_mean - 1)
         m = []
         for (lvl, reg), g in comp.groupby(["sowing_level", "region"]):
             e = g.error_t_ha
-            m.append(dict(sowing_level=lvl, region=reg, n_years=len(g), obs_mean=g.obs_t_ha.mean(),
-                          sim_mean=g.yield_t_ha.mean(), bias=e.mean(), rmse=float(np.sqrt((e ** 2).mean())),
-                          mape_pct=float((e.abs() / g.obs_t_ha).mean() * 100),
-                          r=float(np.corrcoef(g.yield_t_ha, g.obs_t_ha)[0, 1]) if len(g) > 2 else np.nan))
+            d = dict(sowing_level=lvl, region=reg, n_years=len(g), obs_mean=g.obs_t_ha.mean(),
+                     sim_mean=g.yield_t_ha.mean(), bias=e.mean(), rmse=float(np.sqrt((e ** 2).mean())),
+                     mape_pct=float((e.abs() / g.obs_t_ha).mean() * 100),
+                     r=float(np.corrcoef(g.yield_t_ha, g.obs_t_ha)[0, 1])
+                     if len(g) > 2 and g.yield_t_ha.std() > 0 and g.obs_t_ha.std() > 0 else np.nan)
+            # the 5-year mean as a naive forecast: does APSIM say more about the year than the 5-year mean does?
+            h = g.dropna(subset=["obs_5y_mean"])
+            if len(h):
+                e5 = h.obs_5y_mean - h.obs_t_ha
+                d["rmse_5y"] = float(np.sqrt((e5 ** 2).mean()))
+                d["rmse_sim_5y_years"] = float(np.sqrt((h.error_t_ha ** 2).mean()))
+                d["skill_vs_5y"] = 1 - d["rmse_sim_5y_years"] / d["rmse_5y"] if d["rmse_5y"] > 0 else np.nan
+                # same sign of the anomaly: the year above / below its 5-year mean in both
+                d["same_direction"] = int((np.sign(h.yield_t_ha - h.obs_5y_mean) == np.sign(h.obs_t_ha - h.obs_5y_mean)).sum())
+                d["n_years_5y"] = len(h)
+            m.append(d)
         comp_m = pd.DataFrame(m)
         if comp.empty:
             notes.append("observed yields given, but no year in common with the simulations")
