@@ -88,7 +88,7 @@ def _csv_records(path):
 
 
 def _json_file(path):
-    return finite(json.loads(Path(path).read_text()))
+    return finite(json.loads(Path(path).read_text(encoding="utf-8")))
 
 
 STEPS = ["01 request", "02 SoilGrids", "03 crop mask", "04 main soils", "05 PTF choice", "06 hydraulics",
@@ -115,7 +115,7 @@ class Study:
             st = cls(folder)
             st.save()
             return st
-        d = json.loads(f.read_text())
+        d = json.loads(f.read_text(encoding="utf-8"))
         return cls(folder, Settings().update(d.get("settings", {})), regions_file=d.get("regions_file"),
                    mask_file=d.get("mask_file"), region_masks=d.get("region_masks"),
                    template_file=d.get("template_file"), points=d.get("points"))
@@ -205,7 +205,7 @@ class Study:
             land = np.isfinite(stack["clay_0-5cm"]).astype("float32")
             sig = self._crop_signature(reg, grid)
             sig_p = self.p("crop_signature.json")
-            if (sig_p.exists() and json.loads(sig_p.read_text()) == sig and self.p("crop_by_region.tif").exists()
+            if (sig_p.exists() and json.loads(sig_p.read_text(encoding="utf-8")) == sig and self.p("crop_by_region.tif").exists()
                     and self.p("crop_check.csv").exists()):
                 import rasterio
                 with rasterio.open(self.p("crop_by_region.tif")) as src:     # same mask, regions, grid: reuse
@@ -287,7 +287,7 @@ class Study:
         lay.round(5).to_csv(self.p("ptf_layers.csv"), index=False)
         prim.round(5).to_csv(self.p("ptf_primary.csv"), index=False)
         hydraulics.paw_table(lay).to_csv(self.p("paw_by_ptf.csv"))
-        self.p("ptf_plans.json").write_text(json.dumps(plans, indent=1, ensure_ascii=False, default=str))
+        self.p("ptf_plans.json").write_text(json.dumps(plans, indent=1, ensure_ascii=False, default=str), encoding="utf-8")
         done(6, plans={k: v["primary_used"] for k, v in plans.items()})
         if upto < 7:
             return self._finish(log)

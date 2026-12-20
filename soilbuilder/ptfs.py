@@ -227,7 +227,7 @@ def euptfv2(clay, sand, silt, oc, bd, topsoil, dul_kpa=33.0, depth_m=None, ph=No
         p = subprocess.run([_rscript(), str(scr), str(inp), str(out)], capture_output=True, text=True, timeout=900)
         if p.returncode or not out.exists():
             raise RuntimeError(f"euptf2 (R) failed: {(p.stderr or p.stdout)[-400:]}")
-        r = json.loads(out.read_text())
+        r = json.loads(out.read_text(encoding="utf-8"))
     vals = {k: np.array([np.nan if x is None else x for x in v], dtype=float) for k, v in r["values"].items()}
     LAST_EUPTF.clear()
     LAST_EUPTF.update(r.get("ptf", {}))

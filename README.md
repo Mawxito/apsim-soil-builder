@@ -118,6 +118,13 @@ the sources and how far it can be trusted, with the study's own values. The `?` 
 You need Python 3.10 or newer, git, and an internet connection (the app downloads SoilGrids, WorldCover,
 RPG parcels, NASA POWER weather and Sentinel-2 while it runs). Nothing to pay and no account to create.
 
+**Windows in one double-click.** Download the code (green *Code* button, *Download ZIP*, then extract it, or
+`git clone` as below), and double-click **`start_windows.bat`**. The first run creates the Python environment in
+`.venv` and installs the packages (a few minutes), then every run starts the app and opens
+http://127.0.0.1:8765 in your browser. Close the black window to stop it. `setup_r_windows.bat` installs euptf2 once
+R is installed (optional, step 3), and `update_windows.bat` updates a git clone. You need Python 3.10 to 3.13
+(https://www.python.org/downloads/windows/, tick "Add python.exe to PATH", or `winget install Python.Python.3.12`).
+
 **1. Get the code**
 
 ```bash
@@ -172,10 +179,6 @@ Stop it with Ctrl+C. Next time, only activate the environment (`source .venv/bin
 and Sentinel-2 (Microsoft Planetary Computer, anonymous token fetched by the app), IGN RPG, geoBoundaries,
 NASA POWER. The only optional key is the CARTO basemap key (free, see "Background map" below); each user gets
 their own, and it stays in their browser. Never put a key or token in this repository.
-
-**With Docker instead** (R and euptf2 included, nothing else to install):
-`docker build -t soilbuilder .` then `docker run -p 7860:7860 -v "$PWD/studies:/data/studies" soilbuilder`, and open
-http://127.0.0.1:7860 (the `-v` keeps the studies in `./studies`).
 
 ## 1. The 12 steps, and where each lives
 

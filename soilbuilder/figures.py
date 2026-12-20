@@ -180,7 +180,7 @@ def mask_figure(st, zoom_km: float = 5.0) -> bytes:
     share = 100 * a / cell_ha
     reg = _regions_in(st, crs)
     chk = pd.read_csv(st.p("crop_check.csv"))
-    info = json.loads(st.p("crop_mask_info.json").read_text()) if st.p("crop_mask_info.json").exists() else {}
+    info = json.loads(st.p("crop_mask_info.json").read_text(encoding="utf-8")) if st.p("crop_mask_info.json").exists() else {}
     src = st.mask_source()
     cmap = LinearSegmentedColormap.from_list("crop", ["#f3f8f3", "#a8d5a2", "#4f9a55", "#0f4d2a"])
     fig = plt.figure(figsize=(13, 5.6))
