@@ -134,7 +134,7 @@ def safe_name(s: str) -> str:
 def build_soil(prim: pd.DataFrame, plan: dict, meta: dict, s, template=None):
     """prim: the soil's layers (top_cm, bottom_cm, BD.. from hydraulics.compute, possibly re-layered).
     Returns (node, report, layer_rows)."""
-    tpl = copy.deepcopy(template or json.loads((DATA / "apsim_soil_template.json").read_text()))
+    tpl = copy.deepcopy(template or json.loads((DATA / "apsim_soil_template.json").read_text(encoding="utf-8")))
     rep = checks.Report(meta["soil_id"])
     prim = prim.sort_values("top_cm").reset_index(drop=True)
     thick = [float(10 * (b - t)) for t, b in zip(prim.top_cm, prim.bottom_cm)]

@@ -219,7 +219,7 @@ def create_app(studies_dir="studies"):
         """One study as the home screen lists it (read from study.json only: fast for hundreds of studies)."""
         sd = f.parent
         try:
-            j = json.loads(f.read_text())
+            j = json.loads(f.read_text(encoding="utf-8"))
         except ValueError:
             j = {"settings": {}}
         s = j.get("settings", {})
