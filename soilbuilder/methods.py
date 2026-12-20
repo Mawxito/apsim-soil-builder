@@ -10,7 +10,7 @@ from .settings import Settings
 
 # group order = order of the work, as in the sidebar
 GROUPS = ["Place & area", "Crop mask", "Soil data", "Soils & clusters", "Hydraulic properties (PTF)",
-          "APSIM soil", "Weather", "Simulation", "Sentinel-2 LAI", "Map & app"]
+          "APSIM soil", "Weather", "Simulation", "Sentinel-2 LAI", "Observed yields", "Map & app"]
 
 ENTRIES: list[dict] = [
     # ------------------------------------------------------------------ place & area
@@ -237,6 +237,27 @@ ENTRIES: list[dict] = [
                      "In practice the crop mask and leftover clouds weigh most: with WorldCover the curve looked like "
                      "maize; for wheat use RPG or WorldCereal.",
          settings=["lai_resolution", "lai_min_valid", "lai_crop_adjust", "lai_start", "lai_end"]),
+
+    # ------------------------------------------------------------------ observed yields
+    dict(id="observed_yields", group="Observed yields", title="Real-life yields compared with APSIM",
+         used="Button Fetch observed yields (tab Yield). France: Agreste Statistique agricole annuelle, séries longues "
+              "départementales (2010 to last year, the last one provisional). EU: Eurostat apro_cpshr by NUTS 2 "
+              "region. Elsewhere: CY-Bench subnational statistics (wheat, maize), then FAOSTAT national yields. Each "
+              "region takes the administrative units under it, weighted by overlap and by their crop area; the whole "
+              "area takes the regions weighted by their crop area under the mask. The 5-year mean is the mean of the "
+              "5 previous observed years (Agreste's moyenne quinquennale).",
+         why="Official statistics are the only yields known everywhere and every year. The 5-year mean is the naive "
+             "forecast that a crop model has to beat to say something about the year.",
+         source=[("Agreste SAA séries longues", "https://agreste.agriculture.gouv.fr/agreste-web/disaron/SAA-SeriesLongues/detail/"),
+                 ("Eurostat apro_cpshr", "https://ec.europa.eu/eurostat/databrowser/view/apro_cpshr/default/table"),
+                 ("CY-Bench (Zenodo)", "https://zenodo.org/records/17279151"),
+                 ("FAOSTAT crops (QCL)", "https://www.fao.org/faostat/en/#data/QCL")],
+         reliability="Statistics, not measurements: built from surveys and administrative data, often rounded to the "
+                     "quintal, revised the year after. They cover the whole département or region, not only the "
+                     "fields of the crop mask, and the farms' real practice (varieties, N, protection). APSIM "
+                     "simulates neither diseases, lodging nor waterlogging, so a wet year like 2024 in France comes "
+                     "out too high. CY-Bench stops around 2020-2023 depending on the country.",
+         settings=["observed_source"]),
 
     # ------------------------------------------------------------------ map & app
     dict(id="basemap", group="Map & app", title="Background map",

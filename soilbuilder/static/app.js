@@ -576,7 +576,7 @@ function watch() {
     if (j.state !== "running") { clearInterval(S.poll); btns.forEach(b => b.disabled = false);
       if (j.state === "cancelled") { $("#bar").style.width = "0"; $("#runMsg").textContent = "Cancelled."; toast("Cancelled."); load() }
       if (j.state === "done") { $("#bar").style.width = "100%"; S.fitCrop = ["mask", "clusters"].includes(j.kind);
-        const what = { lai: "Sentinel-2 LAI fetched.", mask: "Crop mask ready.", clusters: "Clusters ready." }[j.kind] || "Soils built.";
+        const what = { lai: "Sentinel-2 LAI fetched.", mask: "Crop mask ready.", clusters: "Clusters ready.", observed: "Observed yields fetched." }[j.kind] || "Soils built.";
         toast((j.warnings || []).length ? `${what} ${j.warnings.length} warning(s): ${j.warnings[0]}` : what); load() } }
   }, 700);
 }

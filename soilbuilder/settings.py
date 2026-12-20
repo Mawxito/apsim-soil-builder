@@ -91,6 +91,10 @@ class Settings:
     lai_workers: int = 6                    # dates read in parallel
     lai_daily_report: bool = True           # daily 'DailyLAI' report in the ready-to-run .apsimx
     lai_at_build: bool = False              # fetch the Sentinel-2 LAI at the end of Build soils (a few minutes)
+    # ----------------------------------------------------------------- 12 observed yields (tab Yield)
+    observed_source: str = "auto"           # "auto" (France: Agreste SAA by département; EU: Eurostat NUTS 2;
+                                            # elsewhere CY-Bench subnational, then FAOSTAT national), or one of
+                                            # "agreste", "eurostat", "cybench", "faostat"
     # ----------------------------------------------------------------- 10 ready-to-run simulations
     simulations: bool = True                # also write <Region>.apsimx + .met, ready to open and Run in APSIM
     weather: str = "nasa_power"             # "nasa_power" (one .met per region) or "template" (keep its weather)
