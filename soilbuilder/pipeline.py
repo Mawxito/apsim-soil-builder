@@ -29,7 +29,7 @@ import numpy as np
 import pandas as pd
 
 from . import __version__, apsim, checks, weather, cropmask, hydraulics, layers, profiles, ptf_regions, soilgrids, lai, observed, parcels
-from . import presets, worldcereal, yields
+from . import apsim_run, presets, worldcereal, yields
 from .settings import Settings
 
 Progress = Callable[[str, float], None]
@@ -360,6 +360,8 @@ class Study:
             keep.mkdir(parents=True, exist_ok=True)
             for f in old:
                 shutil.move(str(f), keep / f.name)
+            if (out / "apsim_logs").is_dir():
+                shutil.move(str(out / "apsim_logs"), keep / "apsim_logs")
         groups = list(w.groupby("region", sort=False))
         for i, (region, g) in enumerate(groups):
             k = kept.loc[g.soil_id]
@@ -1054,6 +1056,62 @@ class Study:
         (y / "yield_info.json").write_text(json.dumps(info, indent=1, default=float))
         return info
 
+    # ---------------------------------------------------------- run APSIM (tab APSIM)
+    def apsim_status(self) -> dict:
+        """Tab APSIM: where APSIM is, the .apsimx to run and the .db already there."""
+        d = self.p("apsimx", "simulations")
+        files = sorted({r for r in pd.read_csv(d / "legend.csv").file}) if (d / "legend.csv").exists() else []
+        return dict(models=apsim_run.find_models(self.settings.apsim_exe), files=files,
+                    dbs=[f for f in (Path(x).stem + ".db" for x in files) if (d / f).exists()],
+                    download=apsim_run.DOWNLOAD_URL)
+
+    def run_apsim(self, progress: Progress | None = None, stop: Callable[[], bool] | None = None) -> dict:
+        """Every <Region>.apsimx of the last Build soils through APSIM's Models, each .db checked (harvests),
+        then the .db with harvests -> yield/db/ and compute_yield(). Report in apsimx/simulations/apsim_run.json."""
+        prog = progress or (lambda m, f: None)
+        d = self.p("apsimx", "simulations")
+        if not (d / "legend.csv").exists():
+            raise ValueError("no simulations yet: run Build soils first")
+        names = sorted(set(pd.read_csv(d / "legend.csv").file))
+        files = [d / n for n in names if (d / n).exists()]
+        if not files:
+            raise ValueError("the .apsimx of the last Build soils are missing: run Build soils again")
+        models = apsim_run.find_models(self.settings.apsim_exe)
+        if not models["found"]:
+            raise ValueError(models["message"])
+        t0 = time.strftime("%Y-%m-%d %H:%M")
+        rep_p = d / "apsim_run.json"
+        rep_p.unlink(missing_ok=True)
+        say = lambda m, f: prog(m, 0.95 * f)                           # noqa: E731  the last 5 % = Yield
+        try:
+            runs = apsim_run.run_files(files, models, d / "apsim_logs", say, stop)
+        except apsim_run.Cancelled:
+            raise lai.Cancelled()
+        good = [r for r in runs if r["status"] == "ok"]
+        info = dict(started=t0, finished=time.strftime("%Y-%m-%d %H:%M"), models=models["path"],
+                    version=models["version"], files=runs, n_ok=len(good), n_files=len(runs),
+                    harvests=sum(r["harvests"] for r in runs))
+        warnings = [f"{r['file']}: {r['message']}" for r in runs if r["status"] != "ok"]
+        if good:
+            prog("APSIM · reading the yields", 0.96)
+            y = self.p("yield", "db")
+            if y.is_dir():
+                shutil.rmtree(y)                                        # the .db of this run only
+            y.mkdir(parents=True)
+            for r in good:
+                shutil.copy2(d / r["db"], y / r["db"])
+            try:
+                yi = self.compute_yield()
+                info["yield"] = dict(area_ha=yi.get("area_ha"), levels=yi.get("levels"))
+                warnings += yi.get("notes", [])
+            except ValueError as e:
+                warnings.append(f"Yield: {e}")
+        info["warnings"] = warnings
+        rep_p.write_text(json.dumps(info, indent=1, default=str))
+        if not good:
+            raise ValueError("APSIM ran but no .db holds a harvest: " + (warnings[0] if warnings else "?"))
+        return info
+
     # ---------------------------------------------------------- results for the UI
     def results(self) -> dict:
         """Every result file the app shows, parsed once and reused until the file changes (memo_read). Values
@@ -1063,7 +1121,8 @@ class Study:
         if sel is not None:
             r["soils"] = sel
         for key, f in (("plans", "ptf_plans.json"), ("checks", "apsim/checks.json"), ("log", "run_log.json"),
-                       ("trace", "apsim/traceability.json"), ("yield_info", "yield/yield_info.json")):
+                       ("trace", "apsim/traceability.json"), ("yield_info", "yield/yield_info.json"),
+                       ("apsim_run", "apsimx/simulations/apsim_run.json")):
             d = memo_read(self.p(f), "json", _json_file)
             if d is not None:
                 r[key] = d

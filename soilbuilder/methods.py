@@ -10,7 +10,7 @@ from .settings import Settings
 
 # group order = order of the work, as in the sidebar
 GROUPS = ["Place & area", "Crop mask", "Soil data", "Soils & clusters", "Hydraulic properties (PTF)",
-          "APSIM soil", "Weather", "Simulation", "Sentinel-2 LAI", "Observed yields", "Map & app"]
+          "APSIM soil", "Weather", "Simulation", "Sentinel-2 LAI", "Run APSIM", "Observed yields", "Map & app"]
 
 ENTRIES: list[dict] = [
     # ------------------------------------------------------------------ place & area
@@ -237,6 +237,21 @@ ENTRIES: list[dict] = [
                      "In practice the crop mask and leftover clouds weigh most: with WorldCover the curve looked like "
                      "maize; for wheat use RPG or WorldCereal.",
          settings=["lai_resolution", "lai_min_valid", "lai_crop_adjust", "lai_start", "lai_end"]),
+
+    # ------------------------------------------------------------------ run APSIM
+    dict(id="apsim_run", group="Run APSIM", title="Running the simulations on this computer",
+         used="Button Run APSIM (tab APSIM): APSIM Next Generation's command-line engine (Models.exe on Windows, "
+              "Models on Mac / Linux) runs each <Region>.apsimx of the last Build soils, one file after the other; "
+              "APSIM writes <Region>.db next to it. APSIM is found in the install folders (newest version first), "
+              "or at the path given in apsim_exe. Each .db is then checked (exit code, Report table, harvests) and "
+              "the ones with harvests are loaded in the Yield tab.",
+         why="The same engine as the Run button of the APSIM window, so the same .db, without opening each file by "
+             "hand. Checking the harvests at once tells why a .db is empty (APSIM error, a period with no full "
+             "season) instead of an empty Yield tab.",
+         source=[("APSIM Next Generation download", "https://www.apsim.info/download-apsim/")],
+         reliability="Results are APSIM's own. The files are written for APSIM 2025.11.7927 (file version 206); a "
+                     "newer APSIM converts them when it opens them and may give slightly different yields.",
+         settings=["apsim_exe"]),
 
     # ------------------------------------------------------------------ observed yields
     dict(id="observed_yields", group="Observed yields", title="Real-life yields compared with APSIM",

@@ -316,6 +316,7 @@ async function load(fit) {
   const [study, plist] = await Promise.all([api(`/api/studies/${sid}`),          // both at once
                                             api("/api/presets").catch(() => S.meta.presets || [])]);
   if (sid !== S.sid) return;                               // another study was chosen meanwhile
+  if (typeof AP !== "undefined") AP.info = null;           // tab APSIM asks again (files, .db, APSIM found)
   S.study = study;
   const st = S.study, s = st.settings;
   presetList(plist);
@@ -572,11 +573,13 @@ function watch() {
     $("#cancelJob").classList.toggle("hidden", j.state !== "running");
     $("#bar").style.width = `${Math.round(100 * (j.fraction || 0))}%`;
     $("#runMsg").textContent = j.state === "error" ? `Error: ${j.error}` : j.message || "";
-    if (j.kind === "lai" || S.job?.kind === "lai") { S.job = Object.assign({ t0: S.job?.t0 || Date.now() }, j, { kind: "lai" }); laiProgress() }
+    if (j.kind === "lai" || (S.job?.kind === "lai" && j.kind !== "apsim")) { S.job = Object.assign({ t0: S.job?.t0 || Date.now() }, j, { kind: "lai" }); laiProgress() }
+    if (j.kind === "apsim") { S.job = Object.assign({ t0: S.job?.kind === "apsim" && S.job.t0 || Date.now() }, j); apsimProgress() }
     if (j.state !== "running") { clearInterval(S.poll); btns.forEach(b => b.disabled = false);
       if (j.state === "cancelled") { $("#bar").style.width = "0"; $("#runMsg").textContent = "Cancelled."; toast("Cancelled."); load() }
       if (j.state === "done") { $("#bar").style.width = "100%"; S.fitCrop = ["mask", "clusters"].includes(j.kind);
-        const what = { lai: "Sentinel-2 LAI fetched.", mask: "Crop mask ready.", clusters: "Clusters ready.", observed: "Observed yields fetched." }[j.kind] || "Soils built.";
+        const what = { lai: "Sentinel-2 LAI fetched.", mask: "Crop mask ready.", clusters: "Clusters ready.", observed: "Observed yields fetched.",
+          apsim: `APSIM done: ${j.info?.n_ok ?? "?"} / ${j.info?.n_files ?? "?"} file(s) with harvests, loaded in Yield.` }[j.kind] || "Soils built.";
         toast((j.warnings || []).length ? `${what} ${j.warnings.length} warning(s): ${j.warnings[0]}` : what); load() } }
   }, 700);
 }
@@ -603,6 +606,7 @@ function render() {
   if (S.tab === "ranking") return out.innerHTML = rankingHtml();
   if (S.tab === "lai") { out.innerHTML = laiHtml(); return laiBind() }
   if (S.tab === "yield") { out.innerHTML = yieldHtml(); return yieldBind() }
+  if (S.tab === "apsim") { out.innerHTML = apsimHtml(); return apsimBind() }
   if (S.tab === "inputs") return inputsTab(out);
   if (S.tab === "defaults") return defaultsTab(out);
   if (S.tab === "methods") return methodsTab(out);
