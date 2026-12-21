@@ -17,15 +17,18 @@ auto (the default)
 none ("Fixed")
     soil_params = "fixed": one value of each soil constant for every soil (apsim.DEFAULTS, Defaults tab).
 
+Every france_wheat* preset is for WINTER WHEAT (APSIM Wheat, sown in autumn): their labels start with
+"Winter wheat, France" and the app shows the crop under the preset list. Auto and Fixed are for any crop.
+
 france_wheat_yuval_west / _south / _center / _north / _east
-    One preset per soil of Yuval Sadeh's file (West = Brittany, South = Toulouse area, Center = Beauce,
+    Winter wheat. One preset per soil of Yuval Sadeh's file (West = Brittany, South = Toulouse area, Center = Beauce,
     North = Hauts-de-France, East = Burgundy): his soil constants for that soil, fixed (SWCON by depth,
     DiffusConst / DiffusSlope, Salb, soil C:N, FInert, FOM, FBiom, and the U / Cona 6 / 2, CNCov 0 common to his
     soils), with the management of his plan that gave the best yield at that site (N 150 / 100 / 50 everywhere;
     cultivar, sowing window and density per site). For a study near one of his 5 sites.
 
 france_wheat_yuval
-    From the France winter-wheat APSIM file made by Yuval Sadeh (NASA Harvest), France_Wheat_21_8_26.apsimx,
+    Winter wheat. From the France winter-wheat APSIM file made by Yuval Sadeh (NASA Harvest), France_Wheat_21_8_26.apsimx,
     sent by Rohan Sawahn in Dec. 2026. His file is a factorial plan (cultivar Dekan / Cesario / Accroc, N at
     sowing 50 / 100 / 150, at Z31 0 / 50 / 100, at Z40 0 / 50, sowing Early / Mid / Late, 180 / 300 plants/m2,
     5 SoilGrids soils West / South / Center / North / East). The preset keeps, for each factor, the level of
@@ -51,7 +54,7 @@ france_wheat_yuval
     of the run on 30 July (the builder keeps one NASA POWER .met per region, a full profile, the whole period).
 
 france_wheat
-    French winter-wheat practice, for any French region, not limited to Yuval Sadeh's plan: no N at sowing
+    Winter wheat. French winter-wheat practice, for any French region, not limited to Yuval Sadeh's plan: no N at sowing
     (Nitrates directive), three splits (end of winter / tillering, Z31 1st node, Z39 flag leaf), 250 plants/m2,
     sowing from early October to early November. The amounts were chosen by running 50 kg N/ha on 15-feb /
     1-mar / 15-mar x 80 / 100 / 120 at Z31 x 40 / 60 at Z39 x three windows on the same 5 soils and weathers:
@@ -98,12 +101,14 @@ _YUVAL_BEST = {
     "East": ("Dekan", "Late", 180.0, "Est, Burgundy 46.6 N 5.1 E"),
     "South": ("Dekan", "Mid", 180.0, "Sud, Toulouse area 43.6 N 1.9 E"),
 }
+# crop a built-in preset is made for, shown in its label and under the preset list (user presets: none)
+WINTER_WHEAT = "Winter wheat (APSIM Wheat, sown in autumn)"
 _WINDOWS = {"Early": ["1-oct", "25-oct"], "Mid": ["20-oct", "15-nov"], "Late": ["10-nov", "1-dec"]}
 
 
 def _yuval_zone(zone: str) -> dict:
     cv, win, pop, where = _YUVAL_BEST[zone]
-    return dict(label=f"France wheat, Yuval Sadeh {zone} ({where.split(',')[0]})",
+    return dict(label=f"Winter wheat, France: Yuval Sadeh {zone} ({where.split(',')[0]})", crop=WINTER_WHEAT,
                 values=dict(cultivar=cv, population=pop, n_at_sowing=150.0, n_z31=100.0, n_z40=50.0,
                             sowing_dates={win: _WINDOWS[win]}, soil_params="fixed",
                             crop_ll="depth", indicators_report=True, layers_mm=_YUVAL_LAYERS),
@@ -111,17 +116,18 @@ def _yuval_zone(zone: str) -> dict:
 
 
 BUILTIN = {
-    "auto": dict(label="Auto (soil values follow each soil)", values={}, defaults={}),
-    "none": dict(label="Fixed (same soil values for every soil)", values=dict(soil_params="fixed"), defaults={}),
+    "auto": dict(label="Auto (any crop; soil values follow each soil)", crop="", values={}, defaults={}),
+    "none": dict(label="Fixed (any crop; same soil values for every soil)", crop="", values=dict(soil_params="fixed"),
+                 defaults={}),
     "france_wheat_yuval": dict(
-        label="France wheat (Yuval Sadeh, NASA Harvest)",
+        label="Winter wheat, France: Yuval Sadeh (NASA Harvest)", crop=WINTER_WHEAT,
         values=dict(cultivar="Dekan", population=300.0, n_at_sowing=150.0, n_z31=100.0, n_z40=50.0,
                     sowing_dates={"Early": ["1-oct", "25-oct"]},
                     crop_ll="depth", indicators_report=True, layers_mm=_YUVAL_LAYERS),
         defaults=dict(KL=_YUVAL_KL, **_YUVAL_COMMON)),
     **{f"france_wheat_yuval_{z.lower()}": _yuval_zone(z) for z in ("West", "South", "Center", "North", "East")},
     "france_wheat": dict(
-        label="France wheat (French practice, 3 N splits)",
+        label="Winter wheat, France: French practice (3 N splits)", crop=WINTER_WHEAT,
         values=dict(cultivar="Dekan", n_at_sowing=0.0, n_tillering=50.0, n_z31=120.0, n_z39=60.0,
                     sowing_dates={"Early": ["5-oct", "20-oct"], "Mid": ["20-oct", "5-nov"],
                                   "Late": ["5-nov", "25-nov"]},
@@ -312,5 +318,6 @@ def modified(s) -> bool:
 
 
 def table() -> list[dict]:
-    return [dict(id=k, label=v["label"], user=bool(v.get("user")), values=v["values"], defaults=v["defaults"])
+    return [dict(id=k, label=v["label"], crop=v.get("crop", ""), user=bool(v.get("user")), values=v["values"],
+                 defaults=v["defaults"])
             for k, v in all_presets().items()]

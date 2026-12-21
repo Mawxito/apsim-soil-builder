@@ -150,7 +150,7 @@ ENTRIES: list[dict] = [
               "(preset “Fixed”) every soil gets the same values. A value typed in the Defaults tab always wins.",
          why="Yuval Sadeh's France soils (NASA Harvest) change SWCON, Diffus, Salb and C:N from soil to soil; the "
              "soil builder makes every soil it builds do the same, from its own SoilGrids data. His exact values for "
-             "his 5 soils are kept in the presets “France wheat, Yuval Sadeh West / South / Center / North / East”.",
+             "his 5 soils are kept in the winter-wheat presets “Winter wheat, France: Yuval Sadeh West / South / Center / North / East”.",
          source=[("APSIM SoilWat documentation", "https://www.apsim.info"),
                  ("SoilGrids 2.0 (nitrogen, soc)", "https://www.isric.org/explore/soilgrids")],
          reliability="Class values are APSIM rules of thumb, not measurements; SoilGrids nitrogen is uncertain, so "

@@ -668,7 +668,7 @@ class Study:
                  for c in presets.catalogue() if c["key"] not in shown]
         cur = presets.all_presets().get(s.preset)
         return dict(rows=rows, preset=dict(id=s.preset, label=cur["label"] if cur else s.preset,
-                                           user=bool(cur and cur.get("user")), exists=cur is not None,
+                                           crop=(cur or {}).get("crop", ""), user=bool(cur and cur.get("user")), exists=cur is not None,
                                            modified=presets.modified(s)),
                     presets=presets.table())
 
