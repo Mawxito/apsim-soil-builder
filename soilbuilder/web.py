@@ -661,6 +661,31 @@ def create_app(studies_dir="studies"):
         _start(sid, work)
         return job
 
+    @app.get("/api/studies/{sid}/apsim")
+    def apsim_status(sid: str):
+        """Tab APSIM: is APSIM installed (where, which version), the .apsimx to run, the .db already written."""
+        return _clean(study(sid).apsim_status())
+
+    @app.post("/api/studies/{sid}/apsim/run")
+    def apsim_run_all(sid: str):
+        """Run every .apsimx of the last Build soils with APSIM (Models), check the .db, load them in Yield."""
+        st = study(sid)
+        job = _new_job(sid, dict(state="running", message="APSIM · starting", fraction=0.0, error=None, kind="apsim"))
+        prog = _prog(job)
+
+        def work():
+            try:
+                info = st.run_apsim(prog, stop=lambda: bool(job.get("cancel")))
+                _end(job, state="done", message="APSIM run done", fraction=1.0, kind="apsim",
+                     warnings=info.get("warnings", []), info=_clean(info))
+            except lai.Cancelled:
+                _end(job, state="cancelled", message="APSIM run cancelled", kind="apsim")
+            except Exception as e:  # noqa: BLE001
+                _end(job, state="error", error=str(e), trace=traceback.format_exc()[-2000:], kind="apsim")
+
+        _start(sid, work)
+        return job
+
     @app.post("/api/studies/{sid}/apsim_db")
     async def apsim_db(sid: str, files: list[UploadFile] = File(...)):
         st = study(sid)
@@ -739,6 +764,16 @@ def create_app(studies_dir="studies"):
     def get_zip(sid: str, what: str = "all"):
         st = study(sid)
         buf = io.BytesIO()
+        if what == "db":                                # the APSIM outputs (.db) of the last run, flat
+            d = st.folder / "apsimx" / "simulations"
+            dbs = sorted(d.glob("*.db")) if d.is_dir() else []
+            if not dbs:
+                raise HTTPException(404, "no .db yet: run APSIM first (tab APSIM)")
+            with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+                for f in dbs + [x for x in (d / "apsim_run.json", d / "legend.csv") if x.exists()]:
+                    z.write(f, f"{sid}_apsim_db/{f.name}")
+            return Response(buf.getvalue(), media_type="application/zip",
+                            headers={"Content-Disposition": f'attachment; filename="{sid}_apsim_db.zip"'})
         if what == "simulations":                       # just the ready-to-run APSIM files, flat
             d = st.folder / "apsimx" / "simulations"
             if not d.is_dir():

@@ -18,8 +18,8 @@ function yieldActions(has) {
 
 function yieldHtml() {
   const r = S.study?.results || {}, info = r.yield_info, Sm = r.yield_summary || [];
-  if (!r.simulations) return yieldActions(false) + `<p class="empty">No simulations yet. <b>Build soils</b>, run the .apsimx files in APSIM, then add the .db files here.</p>`;
-  if (!info || !Sm.length) return yieldActions(!!info) + `<div class="ydrop" id="yDrop"><b>Drop the APSIM .db files here</b><br>
+  if (!r.simulations) return yieldActions(false) + `<p class="empty">No simulations yet. <b>Build soils</b>, then <b>Run APSIM</b> in the <a href="#" data-goto="apsim">APSIM tab</a> (or run the .apsimx in APSIM yourself and add the .db files here).</p>`;
+  if (!info || !Sm.length) return yieldActions(!!info) + `<div class="ydrop" id="yDrop"><b>Run APSIM from the <a href="#" data-goto="apsim">APSIM tab</a>, or drop the APSIM .db files here</b><br>
       <span class="hint">APSIM writes one <code>&lt;Region&gt;.db</code> next to each <code>&lt;Region&gt;.apsimx</code> of the last Build soils
       (${new Set(r.simulations.map(x => x.file)).size} file(s) here). Add them all at once, or a .zip of them.</span></div>
       ${info ? notesHtml(info) : ""}${methodHint()}`;
@@ -209,6 +209,7 @@ function yieldBind() {
   const cl = $("#yClr"); if (cl) cl.onclick = async () => { const k = await menu(cl.getBoundingClientRect().left, cl.getBoundingClientRect().bottom + 4,
       [["db", "Forget the .db files"], ["observed", "Forget the observed yields"], ["all", "Forget both"]]);
     if (!k) return; try { await api(`/api/studies/${S.sid}/yield?what=${k}`, { method: "DELETE" }); await load() } catch (e) { toast(e.message) } };
+  $$("[data-goto]").forEach(a => a.onclick = e => { e.preventDefault(); S.tab = a.dataset.goto; syncTabs(); render() });
   const z = $("#yZone"); if (z) z.onchange = e => { YLD.zone = e.target.value; render() };
   const l = $("#yLvl"); if (l) l.onchange = e => { YLD.level = e.target.value; render() };
   const out = $("#out");

@@ -124,9 +124,10 @@ const saveUI = () => localStorage.setItem("ui", JSON.stringify(UI));
 })();
 
 /* ---------------------------------------------------------------- result tabs: drag to reorder, × to close, + to reopen */
-const TABS = { soils: "Soils", profile: "Profile", ptf: "PTF", checks: "Checks", files: "Files", lai: "LAI", yield: "Yield", ranking: "Ranking",
+const TABS = { soils: "Soils", profile: "Profile", ptf: "PTF", checks: "Checks", files: "Files", lai: "LAI", apsim: "APSIM", yield: "Yield", ranking: "Ranking",
   inputs: "APSIM inputs", defaults: "Defaults", methods: "Methods" };
 const TAB_TIPS = { methods: "Every choice the tool makes: what, why, source, reliability",
+  apsim: "Run the .apsimx with APSIM on this computer and get the .db (what you need, how it works)",
   yield: "After Run in APSIM: yield and production of the whole area from the .db files" };
 (() => {
   const T = UI.tabs || (UI.tabs = {});

@@ -471,3 +471,16 @@ body:not(.doc){overflow:hidden}
 .ylegend .swatch.y5-sw{background:none;border-top:2px dashed var(--text);height:0;border-radius:0}
 .ytab b.ok{color:var(--ok)}
 .ytab b.bad{color:var(--err)}
+
+/* tab APSIM */
+.apre{list-style:none;padding:0;margin:4px 0 12px}
+.apre>li{padding:8px 0;border-bottom:1px solid var(--line)}
+.apre .hint{margin:4px 0 0 26px}
+.apath{display:flex;gap:6px;align-items:center;margin:6px 0 0 26px;flex-wrap:wrap}
+.apath label{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
+.apath input{width:min(520px,60vw);font-family:ui-monospace,monospace;font-size:12px}
+.apath button{width:auto}
+.asteps{margin:4px 0 6px 18px;padding:0;line-height:1.6}
+.asteps li{margin:2px 0}
+.amsg{font-size:12px;color:var(--muted);max-width:420px;white-space:pre-wrap}
+.laiact a.file{text-decoration:none}

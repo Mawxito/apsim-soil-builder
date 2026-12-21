@@ -61,6 +61,12 @@ def read_db(path) -> pd.DataFrame:
     yc = _pick(c, "Yield")
     if dc is None or yc is None:
         raise ValueError(f"{Path(path).name}: table {tab} has no date or Yield column")
+    if tab != "Report":
+        # another table with a Yield column: a harvest table has a few rows a year, a daily one (Indicators,
+        # DailyLAI...) hundreds, and its rows are not harvests. No Report table = APSIM never harvested.
+        per_year = rep.groupby([rep.SimulationID, pd.to_datetime(rep[dc]).dt.year]).size()
+        if len(per_year) and per_year.max() > 20:
+            return pd.DataFrame()
     rep = rep.merge(sims, left_on="SimulationID", right_on="ID")
     out = pd.DataFrame(dict(simulation=rep.Name, date=pd.to_datetime(rep[dc]), yield_t_ha=rep[yc].astype(float) / 1000))
     if "SowingDate" in c:

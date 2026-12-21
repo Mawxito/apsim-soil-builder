@@ -95,6 +95,10 @@ class Settings:
     observed_source: str = "auto"           # "auto" (France: Agreste SAA by département; EU: Eurostat NUTS 2;
                                             # elsewhere CY-Bench subnational, then FAOSTAT national), or one of
                                             # "agreste", "eurostat", "cybench", "faostat"
+    # ----------------------------------------------------------------- 13 run APSIM (tab APSIM)
+    apsim_exe: str = "auto"                 # "auto" = newest APSIM found (Windows C:\Program Files\APSIM*\bin\Models.exe,
+                                            # Mac /Applications/APSIM*.app), or the full path of Models(.exe),
+                                            # or "docker" (image apsiminitiative/apsimng:7927)
     # ----------------------------------------------------------------- 10 ready-to-run simulations
     simulations: bool = True                # also write <Region>.apsimx + .met, ready to open and Run in APSIM
     weather: str = "nasa_power"             # "nasa_power" (one .met per region) or "template" (keep its weather)

@@ -81,10 +81,21 @@ makes the soil constants follow each soil. Build soils again to write the values
 
 ![Defaults tab with the preset bar](docs/screenshots/app_defaults.png)
 
+### APSIM tab
+
+Runs the simulations on your computer, without opening APSIM. **Needs** APSIM Next Generation installed
+([apsim.info/download-apsim](https://www.apsim.info/download-apsim/), free; the files are written for 2025.11.7927, a
+newer version opens them too). The app finds APSIM's engine on its own (`C:\Program Files\APSIM*\bin\Models.exe`
+on Windows, `/Applications/APSIM*.app` on a Mac, newest version first), or takes the path you give in the tab
+(setting `apsim_exe`; `docker` runs the `apsiminitiative/apsimng:7927` image). **Run APSIM** runs every `.apsimx`
+of the last Build soils one after the other, APSIM writing `<Region>.db` next to each file; each `.db` is checked
+(APSIM error, harvests in the Report table, with the simulated period when there is none), the ones with harvests
+are loaded in the **Yield** tab, and the tab offers the `.db` (or `.apsimx` + `.met` + `.db`) as a .zip.
+
 ### Yield tab
 
-After **Build soils**, run the `.apsimx` files in APSIM NG and add the `.db` files it writes (all at once, or a
-.zip) in the **Yield** tab. Each cluster's (or region's) yield is its soils' yields weighted by their share, and the
+After **Build soils**, click **Run APSIM** in the **APSIM** tab, or run the `.apsimx` files in APSIM NG yourself and
+add the `.db` files it writes (all at once, or a .zip) in the **Yield** tab. Each cluster's (or region's) yield is its soils' yields weighted by their share, and the
 area yield is the clusters' yields weighted by their crop area under the mask. The tab gives the yield and
 production of the whole area, by year, region, cluster, soil and sowing date, plus biomass, harvest index, grain
 protein, thousand-kernel weight, grains/m², grain N and harvest date. A CSV of observed yields
