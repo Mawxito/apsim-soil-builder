@@ -576,6 +576,7 @@ function watch() {
     if (j.kind === "lai" || (S.job?.kind === "lai" && j.kind !== "apsim")) { S.job = Object.assign({ t0: S.job?.t0 || Date.now() }, j, { kind: "lai" }); laiProgress() }
     if (j.kind === "apsim") { S.job = Object.assign({ t0: S.job?.kind === "apsim" && S.job.t0 || Date.now() }, j); apsimProgress() }
     if (j.state !== "running") { clearInterval(S.poll); btns.forEach(b => b.disabled = false);
+      if (j.state === "error") toast(`Error: ${j.error}`);
       if (j.state === "cancelled") { $("#bar").style.width = "0"; $("#runMsg").textContent = "Cancelled."; toast("Cancelled."); load() }
       if (j.state === "done") { $("#bar").style.width = "100%"; S.fitCrop = ["mask", "clusters"].includes(j.kind);
         const what = { lai: "Sentinel-2 LAI fetched.", mask: "Crop mask ready.", clusters: "Clusters ready.", observed: "Observed yields fetched.",

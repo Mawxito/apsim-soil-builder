@@ -992,7 +992,10 @@ class Study:
         crop_ha = chk.set_index("region")[col].to_dict() if col else {}
         series = series[series.region.isin(parents)]
         zone = observed.whole_area(series, crop_ha, yields.ZONE)
-        out = zone if len(parents) == 1 else pd.concat([series, zone], ignore_index=True)
+        # the Yield tab has a zone per user region when there are several, or when the region is split in
+        # clusters (zone "Whole area" + the region): the observed series go to every zone shown
+        per_region = len(parents) > 1 or bool((parent != leg.region).any())
+        out = pd.concat([series, zone], ignore_index=True) if per_region else zone
         self.p("yield").mkdir(exist_ok=True)
         out.rename(columns={"year": "harvest_year"})[["region", "harvest_year", "yield_t_ha", "source", "units"]] \
             .round(3).to_csv(self.p("yield", "observed_input.csv"), index=False)

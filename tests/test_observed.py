@@ -202,3 +202,28 @@ def test_study_fetch_observed_end_to_end(cache, tmp_path, monkeypatch):
     m = pd.read_csv(st.p("yield", "observed_metrics.csv"))
     assert set(m.region) == {"Bas-Rhin", "Haut-Rhin", Y.ZONE} and m.n_years_5y.min() == 3
     assert any("Agreste SAA crop" in n for n in info["notes"])
+
+
+def test_one_region_in_clusters_gets_both_zones(cache, tmp_path, monkeypatch):
+    """One user region split in clusters: the tab shows 'Whole area' and the region, both get the observed series."""
+    from soilbuilder import parcels
+    from soilbuilder.pipeline import Study
+    from test_yields import make_db
+    saa_zip(cache)
+    monkeypatch.setattr(parcels, "admin_units", deps)
+    st = Study.open(tmp_path / "st")
+    st.set_regions({"type": "FeatureCollection", "features": [{"type": "Feature", "properties": {"region": "Bas-Rhin"},
+        "geometry": json.loads(gpd.GeoSeries([box(7.2, 48.4, 8.0, 49.0)]).to_json())["features"][0]["geometry"]}]})
+    st.settings.crop_type = "wheat"
+    sims = st.p("apsimx", "simulations")
+    sims.mkdir(parents=True)
+    pd.DataFrame([dict(file=f"{c}.apsimx", simulation=f"{c}__S1", region=c, parent_region="Bas-Rhin", soil_id="S1",
+                       soil_class="loam", weight_used=1.0, start="2022-09-01", end="2025-12-31") for c in ("BR_C1", "BR_C2")]) \
+        .to_csv(sims / "legend.csv", index=False)
+    pd.DataFrame(dict(region=["BR_C1", "BR_C2"], crop_ha=[100.0, 300.0])).to_csv(st.p("subregions.csv"), index=False)
+    st.p("yield", "db").mkdir(parents=True)
+    for c in ("BR_C1", "BR_C2"):
+        make_db(st.p("yield", "db", f"{c}.db"), [(f"{c}__S1", "", f"{yr}-07-20", 8000, 1500) for yr in (2023, 2024, 2025)])
+    st.fetch_observed()
+    o = pd.read_csv(st.p("yield", "observed.csv"))
+    assert set(o.region) == {"Bas-Rhin", Y.ZONE} and len(o) == 6
