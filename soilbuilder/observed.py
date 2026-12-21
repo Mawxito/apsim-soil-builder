@@ -56,20 +56,20 @@ EU = {"AT", "BE", "BG", "CY", "CZ", "DE", "DK", "EE", "EL", "GR", "ES", "FI", "F
 
 # crop key of the study (parcels.CROPS) -> the name of that crop in each source
 #   saa: label keywords (accents dropped, lower case) of the SAA 'COP' sheet; several = summed
-#   eurostat: apro_cpshr 'crops' code; cybench: folder; fao: FAOSTAT item code
+#   eurostat: apro_cpshr 'crops' codes (production and area summed); cybench: folder; fao: FAOSTAT item code
 CROPS = {
-    "wheat": dict(saa=[["ble tendre"]], eurostat="C1110", cybench="wheat", fao=15),
-    "durum": dict(saa=[["ble dur"]], eurostat="C1120", cybench=None, fao=15),
-    "wheat_all": dict(saa=[["ble tendre"], ["ble dur"]], eurostat="C1100", cybench="wheat", fao=15),
-    "winter_cereals": dict(saa=[["ble tendre"], ["ble dur"]], eurostat="C1100", cybench="wheat", fao=15),
-    "spring_cereals": dict(saa=[["ble tendre"]], eurostat="C1100", cybench="wheat", fao=15),
-    "barley": dict(saa=[["orge"]], eurostat="C1300", cybench=None, fao=44),
-    "maize": dict(saa=[["mais grain"]], eurostat="C1500", cybench="maize", fao=56),
-    "oats": dict(saa=[["avoine"]], eurostat="C1410", cybench=None, fao=75),
-    "rapeseed": dict(saa=[["colza"]], eurostat="I1110", cybench=None, fao=270),
-    "sunflower": dict(saa=[["tournesol"]], eurostat="I1120", cybench=None, fao=267),
-    "soybean": dict(saa=[["soja"]], eurostat="I1130", cybench=None, fao=236),
-    "potato": dict(saa=[["pomme de terre"]], eurostat="R1000", cybench=None, fao=116),
+    "wheat": dict(saa=[["ble tendre"]], eurostat=["C1110"], cybench="wheat", fao=15),
+    "durum": dict(saa=[["ble dur"]], eurostat=["C1120"], cybench=None, fao=15),
+    "wheat_all": dict(saa=[["ble tendre"], ["ble dur"]], eurostat=["C1110", "C1120"], cybench="wheat", fao=15),
+    "winter_cereals": dict(saa=[["ble tendre"], ["ble dur"]], eurostat=["C1110", "C1120"], cybench="wheat", fao=15),
+    "spring_cereals": dict(saa=[["ble tendre"]], eurostat=["C1110"], cybench="wheat", fao=15),
+    "barley": dict(saa=[["orge"]], eurostat=["C1300"], cybench=None, fao=44),
+    "maize": dict(saa=[["mais grain"]], eurostat=["C1500"], cybench="maize", fao=56),
+    "oats": dict(saa=[["avoine"]], eurostat=["C1410"], cybench=None, fao=75),
+    "rapeseed": dict(saa=[["colza"]], eurostat=["I1110"], cybench=None, fao=270),
+    "sunflower": dict(saa=[["tournesol"]], eurostat=["I1120"], cybench=None, fao=267),
+    "soybean": dict(saa=[["soja"]], eurostat=["I1130"], cybench=None, fao=236),
+    "potato": dict(saa=[["pomme de terre"]], eurostat=["R1000"], cybench=None, fao=116),
 }
 CROP_OF_APSIM = {"Wheat": "wheat_all", "Maize": "maize", "Barley": "barley", "Oats": "oats", "Canola": "rapeseed",
                  "Sunflower": "sunflower", "Soybean": "soybean", "Potato": "potato"}
@@ -172,8 +172,25 @@ class _HttpFile(io.RawIOBase):
 
 def saa_file() -> Path | None:
     """The newest SAA 'séries longues' zip (or xlsx) in the cache, downloaded or given by the user."""
-    fs = sorted(CACHE.glob("SAA-SeriesLongues*.zip")) + sorted(CACHE.glob("*donnees_departementales*.xlsx"))
+    fs = sorted(CACHE.glob("SAA-SeriesLongues*.zip")) + sorted(CACHE.glob("*departementales*.xlsx"))
     return max(fs, key=lambda p: p.stat().st_mtime) if fs else None
+
+
+def _is_dep_xlsx(n: str) -> bool:
+    n = n.lower()
+    return n.endswith(".xlsx") and "departementales" in n and not Path(n).name.startswith(".")
+
+
+def _saa_name(name: str) -> str:
+    """Cache name of an SAA file, whatever Agreste called it ('SériesLongues_2010-2025_DonneesDefintives-...zip')."""
+    n = unicodedata.normalize("NFKD", Path(name).name).encode("ascii", "ignore").decode()
+    return "SAA-SeriesLongues_" + re.sub(r"^.*?SeriesLongues[-_]*", "", n, flags=re.I)
+
+
+def is_saa(name: str) -> bool:
+    """A file the user dropped that is the Agreste SAA (zip or départemental xlsx), not APSIM output."""
+    n = norm(name)
+    return n.endswith(" xlsx") or (n.endswith(" zip") and ("serieslongues" in n.replace(" ", "") or "saa" in n.split()))
 
 
 def save_saa(name: str, data: bytes) -> Path:
@@ -182,8 +199,9 @@ def save_saa(name: str, data: bytes) -> Path:
     CACHE.mkdir(parents=True, exist_ok=True)
     if name.lower().endswith(".zip"):
         with zipfile.ZipFile(io.BytesIO(data)) as z:
-            if not any(n.lower().endswith("donnees_departementales.xlsx") for n in z.namelist()):
+            if not any(_is_dep_xlsx(n) for n in z.namelist()):
                 raise ValueError(f"{name}: no '..._donnees_departementales.xlsx' inside (Agreste SAA séries longues)")
+        name = _saa_name(name)
     (CACHE / name).write_bytes(data)
     return CACHE / name
 
@@ -193,20 +211,29 @@ def fetch_saa(say=None) -> Path:
     if f is not None:
         return f
     import datetime as dt
+    from urllib.parse import quote, unquote, urljoin
+    tried, urls = [], []
+    try:                                             # the file name changes with each release (even its spelling):
+        say and say("Agreste SAA · reading the download page")   # read it on the page
+        page = _session().get(SAA_PAGE, timeout=60, verify=_agreste_verify())
+        for h in re.findall(r'href="([^"]+\.zip)"', page.text):
+            if "SAA-SeriesLongues" in h:
+                urls.append(urljoin(SAA_PAGE, quote(unquote(h), safe="/:")))
+    except Exception as e:  # noqa: BLE001
+        tried.append(f"page: {str(e)[:100]}")
     y0 = dt.date.today().year
-    tried = []
-    for y in (y0, y0 - 1, y0 - 2):                   # newest first, définitives before provisoires
-        for status in ("Definitives", "Provisoires"):
-            url = SAA_URL.format(y=y, status=status)
-            try:
-                if say:
-                    say(f"Agreste SAA 2010-{y} ({status.lower()})")
-                return _download(url, CACHE / url.rsplit("/", 1)[1], verify=_agreste_verify())
-            except SourceError as e:
-                tried.append(str(e))
-            except Exception as e:  # noqa: BLE001  SSL, network
-                tried.append(str(e)[:120])
-                break
+    urls += [SAA_URL.format(y=y, status=st) for y in (y0, y0 - 1) for st in ("Definitives", "Provisoires")]
+    for url in urls:
+        name = _saa_name(unquote(url.rsplit("/", 1)[1]))
+        try:
+            if say:
+                say(f"Agreste SAA · {name}")
+            return _download(url, CACHE / name, verify=_agreste_verify())
+        except SourceError as e:
+            tried.append(str(e))
+        except Exception as e:  # noqa: BLE001  SSL, network
+            tried.append(str(e)[:120])
+            break
     raise SourceError("Agreste SAA could not be downloaded (" + "; ".join(tried[-2:]) + "). Download the "
                       f"'séries longues départementales' zip from {SAA_PAGE} and drop it on the Yield tab")
 
@@ -216,7 +243,9 @@ def read_saa(path: Path, crop: str) -> tuple[pd.DataFrame, list[str]]:
     notes = []
     if path.suffix.lower() == ".zip":
         with zipfile.ZipFile(path) as z:
-            n = next(n for n in z.namelist() if n.lower().endswith("donnees_departementales.xlsx"))
+            n = next((n for n in z.namelist() if _is_dep_xlsx(n)), None)
+            if n is None:
+                raise SourceError(f"{path.name}: no départemental workbook inside ({', '.join(z.namelist()[:3])})")
             raw = io.BytesIO(z.read(n))
     else:
         raw = path
@@ -254,52 +283,61 @@ def read_saa(path: Path, crop: str) -> tuple[pd.DataFrame, list[str]]:
 
 
 def read_eurostat(crop: str, geos: list[str]) -> pd.DataFrame:
-    """Yield (t/ha, EU standard humidity) and area (1000 ha) per NUTS 2 region from the Eurostat API (JSON-stat)."""
-    code = CROPS[crop]["eurostat"]
-    params = [("format", "JSON"), ("lang", "EN"), ("crops", code), ("strucpro", "YI_HU_EU"), ("strucpro", "AR")]
-    params += [("geo", g) for g in geos]
+    """Yield per NUTS 2 region from the Eurostat API (JSON-stat): harvested production (EU standard humidity) / area,
+    summed over the crop's codes (soft + durum wheat for all wheat); the yield column itself where it is given.
+    The structure codes were renamed in 2025 (YI_HU_EU -> YLD_HUMD_EU_T_HA ...): both are read."""
+    codes = CROPS[crop]["eurostat"]
+    params = [("format", "JSON"), ("lang", "EN")] + [("crops", c) for c in codes] + [("geo", g) for g in geos]
     r = _session().get(EUROSTAT, params=params, timeout=120)
     if r.status_code != 200:
         raise SourceError(f"Eurostat answered {r.status_code}")
     js = r.json()
     ids, size = js["id"], js["size"]
-    lab = {k: {v: i for v, i in js["dimension"][k]["category"]["index"].items()} for k in ids}
-    inv = {k: {i: v for v, i in lab[k].items()} for k in ids}
+    inv = {k: {i: v for v, i in js["dimension"][k]["category"]["index"].items()} for k in ids}
     rows = []
     for flat, v in js.get("value", {}).items():
         flat, coord = int(flat), {}
         for k, n in zip(reversed(ids), reversed(size)):
             coord[k] = inv[k][flat % n]
             flat //= n
-        rows.append((coord["geo"], int(coord["time"][:4]), coord["strucpro"], float(v)))
-    if not rows:
-        raise SourceError(f"Eurostat: no {code} data for {', '.join(geos)}")
-    d = pd.DataFrame(rows, columns=["unit", "year", "what", "v"]).pivot_table(
-        index=["unit", "year"], columns="what", values="v").reset_index()
-    if "YI_HU_EU" not in d:
-        raise SourceError(f"Eurostat: no yield for {code} in {', '.join(geos)}")
+        rows.append((coord["geo"], coord["crops"], int(coord["time"][:4]), coord["strucpro"], float(v)))
+    d = pd.DataFrame(rows, columns=["unit", "crop", "year", "what", "v"])
+    alias = {"YI_HU_EU": "Y", "YLD_HUMD_EU_T_HA": "Y", "AR": "A", "AR_THS_HA": "A", "PR_HU_EU": "P", "HPRD_HUMD_EU_THS_T": "P"}
+    d = d[d.what.isin(alias) & d.crop.isin(codes)].assign(what=lambda x: x.what.map(alias))
+    if d.empty:
+        raise SourceError(f"Eurostat: no {'+'.join(codes)} data for {', '.join(geos)}")
+    w = d.pivot_table(index=["unit", "crop", "year"], columns="what", values="v").reset_index()
+    for c in "YAP":
+        if c not in w:
+            w[c] = np.nan
+    w["P"] = w.P.fillna(w.Y * w.A)                        # 1000 t; a yield given alone keeps its area
+    w = w[(w.A > 0) & (w.P > 0)]
+    g = w.groupby(["unit", "year"]).agg(P=("P", "sum"), A=("A", "sum"), n=("crop", "nunique")).reset_index()
+    if len(codes) > 1:                                  # all wheat: the soft wheat alone is not all wheat
+        g = g[g.n == g.groupby("unit").n.transform("max")]
+    if g.empty:
+        raise SourceError(f"Eurostat: no yield for {'+'.join(codes)} in {', '.join(geos)}")
     names = js["dimension"]["geo"]["category"].get("label", {})
-    return pd.DataFrame(dict(unit=d.unit, unit_name=d.unit.map(names).fillna(d.unit), year=d.year,
-                             yield_t_ha=d.YI_HU_EU, area_ha=d.get("AR", np.nan) * 1000)).dropna(subset=["yield_t_ha"])
+    return pd.DataFrame(dict(unit=g.unit, unit_name=g.unit.map(names).fillna(g.unit), year=g.year,
+                             yield_t_ha=g.P / g.A, area_ha=g.A * 1000))
 
 
-def cybench_centroids(say=None):
+def cybench_centroids(country: str, say=None):
+    """Centroids (adm_id, point) of a country's CY-Bench units (centroids.zip: centroids/<CC>/<CC>.shp)."""
     import geopandas as gpd
     f = CACHE / "cybench_centroids.zip"
     if not f.exists():
         _download(CYBENCH.format(f="centroids.zip"), f, say=say)
-    out = []
     with zipfile.ZipFile(f) as z:
-        shps = [n for n in z.namelist() if n.lower().endswith(".shp")]
-    for n in shps:
-        g = gpd.read_file(f"zip://{f}!{n}")
-        col = next((c for c in g.columns if c.lower() == "adm_id"), None)
-        if col is None:
-            continue
-        out.append(g.rename(columns={col: "adm_id"})[["adm_id", "geometry"]].to_crs(4326))
-    if not out:
-        raise SourceError("CY-Bench centroids: no adm_id")
-    return gpd.GeoDataFrame(pd.concat(out, ignore_index=True), crs=4326)
+        shps = [n for n in z.namelist() if n.lower().endswith(".shp") and Path(n).stem.upper() == country.upper()]
+    if not shps:
+        raise SourceError(f"CY-Bench has no units for {country}")
+    g = gpd.read_file(f"zip://{f}!{shps[0]}")
+    g = g.set_crs(4326) if g.crs is None else g.to_crs(4326)
+    col = next((c for c in g.columns if c.lower() == "adm_id"), None)
+    if col is None:
+        raise SourceError(f"CY-Bench centroids of {country}: no adm_id column")
+    return g.rename(columns={col: "adm_id"})[["adm_id", "geometry"]]
 
 
 def read_cybench(crop: str, country: str, say=None) -> pd.DataFrame:
@@ -464,6 +502,9 @@ def fetch(regions, crop: str, source: str = "auto", say: Callable | None = None,
         except SourceError as e:
             notes.append(f"{LABEL[src]}: {e}")
             continue
+        except Exception as e:  # noqa: BLE001  network, unexpected file: said, and the next source is tried
+            notes.append(f"{LABEL[src]}: {type(e).__name__}: {str(e)[:200]}")
+            continue
         if series.empty:
             notes.append(f"{LABEL[src]}: no unit with yields for {', '.join(part.region)}")
             continue
@@ -499,14 +540,14 @@ def _one(src, part, crop, say, admin_units) -> tuple[pd.DataFrame, list[str]]:
         return regional_series(read_eurostat(crop, sorted(w.unit.unique())), w), notes
     if src == "cybench":
         out = []
-        cents = cybench_centroids(say)
         for iso, g in part.groupby("iso"):
             try:
                 stats = read_cybench(crop, iso, say)
+                c = cybench_centroids(iso, say)
             except SourceError as e:
                 notes.append(f"CY-Bench: {e}")
                 continue
-            c = cents[cents.adm_id.isin(stats.unit.unique())]
+            c = c[c.adm_id.isin(stats.unit.unique())]
             out.append(regional_series(stats, centroid_weights(g, c)))
         return (pd.concat(out, ignore_index=True) if out else pd.DataFrame()), notes
     out = []
